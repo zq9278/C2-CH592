@@ -1,0 +1,37 @@
+# KiCad temporary & backup files
+*-backups/
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*.kicad_prl
+fp-info-cache
+~*.lck
+*.bak
+*.bck
+*.000
+
+# Embedded build outputs
+build/
+Build/
+Debug/
+Release/
+*.o
+*.d
+*.obj
+*.lst
+*.map
+*.crf
+*.dep
+*.axf
+*.uvguix.*
+.pio/
+
+# CAD temporary lock files
+~$*
+*.tmp
+
+# OS & Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/ipch/
+*.swp
