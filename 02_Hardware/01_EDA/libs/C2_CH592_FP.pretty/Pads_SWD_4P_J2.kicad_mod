@@ -1,0 +1,99 @@
+(footprint "Pads_SWD_4P_J2"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "J2"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "fac56ca4-9b8f-4d0b-bd3f-2bdf524562de")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "SWD_PADS_4P"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "1e2013df-def3-4625-b17a-6a1b7ce36787")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "de957b4e-e36e-4e82-baf1-2e8f6d820c01")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "b35008c6-fb7a-44ec-b771-bf034f3a65e0")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(sheetname "Remote")
+	(sheetfile "Remote.kicad_sch")
+	(attr smd exclude_from_pos_files exclude_from_bom)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -0.25 -2.155)
+		(end 0.25 2.155)
+		(stroke
+			(width 0.08)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "e434f479-70cc-4a5b-8750-c4bd22ae11c0")
+	)
+	(pad "1" thru_hole circle
+		(at 0 -1.905)
+		(size 1 1)
+		(drill 0.6)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "21ad9311-fc54-440a-929d-eec7e68b35fb")
+	)
+	(pad "2" thru_hole circle
+		(at 0 -0.635)
+		(size 1 1)
+		(drill 0.6)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "648eb0e6-2c66-4351-aec9-dc961066478a")
+	)
+	(pad "3" thru_hole circle
+		(at 0 0.635)
+		(size 1 1)
+		(drill 0.6)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "7b78578c-d709-4f8f-b7fe-2c30124fc8c1")
+	)
+	(pad "4" thru_hole rect
+		(at 0 1.905)
+		(size 1 1)
+		(drill 0.6)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "c99864cf-d06b-47db-9af5-b77422991541")
+	)
+	(embedded_fonts no)
+)

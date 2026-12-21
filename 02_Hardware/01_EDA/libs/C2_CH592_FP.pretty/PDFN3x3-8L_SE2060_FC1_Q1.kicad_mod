@@ -1,0 +1,174 @@
+(footprint "PDFN3x3-8L_SE2060_FC1_Q1"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "FC1_Q1"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ef3cc704-d034-4e82-a3b9-1f57de1daab9")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "SE2060"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "9ba00a65-bfaf-4123-9069-232893f7cdcf")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "93e8b503-fada-43db-b13e-114c0fdfdaa3")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ec3f17d6-3dfe-470a-99cb-ca44852e175a")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "LCSC" "C238663"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "f48fd7d5-797f-45d5-8ca3-ed26c462bdda")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Process" "SMT"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "f0427e16-c55f-4949-829f-83e4a2740de3")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "MPN" "SE2060"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "e64e6ecd-d6ab-4eb6-acae-1e0aa8cccf10")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Notes" "20V 60A 11mΩ@2.5V 电机驱动 N-MOS（立创已匹配现货 C238663）"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "55a05028-1482-4916-8886-1f25e3578542")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(sheetname "FC1")
+	(sheetfile "FC1.kicad_sch")
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -1.174999 -1.055)
+		(end 1.175001 1.65)
+		(stroke
+			(width 0.08)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "792088b4-b285-4bf1-9610-059209e3f19e")
+	)
+	(pad "1" smd roundrect
+		(at -0.974999 1.45 90)
+		(size 0.8 0.42)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "b107ed43-935b-4b43-8af0-23beabe3b10b")
+	)
+	(pad "2" smd roundrect
+		(at -0.324999 1.45 90)
+		(size 0.8 0.42)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "75b7cb03-edc6-40d8-9d19-17ce7ba9a2f2")
+	)
+	(pad "3" smd roundrect
+		(at 0.325001 1.45 90)
+		(size 0.8 0.42)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "e26376db-7118-444e-81ad-a8992c0c0ede")
+	)
+	(pad "4" smd roundrect
+		(at 0.975001 1.45 90)
+		(size 0.8 0.42)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "50f39aca-a856-4744-afd6-923e5b0ebf7e")
+	)
+	(pad "5" smd custom
+		(at 0.000001 -0.455)
+		(size 0.2 0.2)
+		(layers "F.Cu" "F.Mask")
+		(options
+			(clearance outline)
+			(anchor circle)
+		)
+		(primitives
+			(gr_poly
+				(pts
+					(xy -0.765 -1.395) (xy -0.765 -0.855) (xy -0.535 -0.855) (xy -0.535 -1.395) (xy -0.115 -1.395)
+					(xy -0.115 -0.855) (xy 0.115 -0.855) (xy 0.115 -1.395) (xy 0.535 -1.395) (xy 0.535 -0.855) (xy 0.765 -0.855)
+					(xy 0.765 -1.395) (xy 1.185 -1.395) (xy 1.185 0.855) (xy -1.185 0.855) (xy -1.185 -1.395) (xy -0.765 -1.395)
+				)
+				(width 0)
+				(fill yes)
+			)
+		)
+		(uuid "a6c22c15-7dc3-4e22-a5a2-b44c258a41d8")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Package_SON.3dshapes/VSON-8_3.3x3.3mm_P0.65mm_NexFET.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 90)
+		)
+	)
+)

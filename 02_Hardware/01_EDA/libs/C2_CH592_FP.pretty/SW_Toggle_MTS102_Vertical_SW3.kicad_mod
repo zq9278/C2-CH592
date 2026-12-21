@@ -1,0 +1,126 @@
+(footprint "SW_Toggle_MTS102_Vertical_SW3"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "SW3"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "7d94e074-c870-435b-99d3-88360f597660")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "MTS102 (HDL)"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "24e0a41e-60bc-4d53-9bc8-b4c33153088a")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "99588fe3-8ac9-427e-98cb-b0daf04ab89d")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "471f9a49-1491-4598-b471-cbe372d009c2")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Process" "THT(手焊)"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "86130911-f3da-4164-b9dd-af9eaf2f0fd0")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "MPN" "MTS102-BLUE-3P2P"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "8089b65f-e236-47d3-8010-07e11c67eb49")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Notes" "立式肩键 蓝色3脚2档钮子开关（原立创C4949834为错误待确认件，已清空走淘宝）"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "3cc8a7d4-41fe-4239-b68c-249fb0845fab")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(sheetname "Remote")
+	(sheetfile "Remote.kicad_sch")
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers yes)
+	(fp_rect
+		(start -3.2 -4.883717)
+		(end 3.2 4.883717)
+		(stroke
+			(width 0.08)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "d3930440-bb3c-499d-9273-50a55ed7072f")
+	)
+	(pad "1" thru_hole oval
+		(at 2.3 -3.983717 149.9999884)
+		(size 3.6 2.4)
+		(drill oval 2.400666 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "66348a28-a66e-41b5-b8dc-d9272f2ad826")
+	)
+	(pad "2" thru_hole oval
+		(at 0 0 149.9999884)
+		(size 3.6 2.4)
+		(drill oval 2.400666 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "d6142670-9c99-42d2-a611-44ac0edc6fa2")
+	)
+	(pad "3" thru_hole oval
+		(at -2.3 3.983717 149.9999884)
+		(size 3.6 2.4)
+		(drill oval 2.400666 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "8d5ee2f3-ee38-4103-b060-709aebab7bfd")
+	)
+	(embedded_fonts no)
+)

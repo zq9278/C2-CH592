@@ -1,0 +1,142 @@
+(footprint "LX_XDWF-1251-02P_Vertical_FC2_J6"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "FC2_J6"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "961c3503-80a2-4d8d-a631-688b576f88e1")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "PH1.25 2P XDWF"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "52b576e2-6760-4275-abfc-1a4aebd44b28")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ab55b46d-e11d-484b-8c99-48a6983dcfea")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "12943a62-97d1-4389-874d-96953bbaa595")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "LCSC" "C7527572"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "625bf1a4-5c3e-4f08-9d8b-a0a9111fcd2b")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Process" "SMT"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "1ce9144b-4255-4f90-83b4-042f56465a54")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "MPN" "XDWF-1251-02P"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "8cd96f1b-20ec-4b74-a945-3ba9c3719bd2")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Notes" "1.25mm 2P 立式电机插座（M1~M4）"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "02c1902f-79b3-4453-a194-3ac5505eb7cc")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(sheetname "FC2")
+	(sheetfile "FC2.kicad_sch")
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -3.902501 -1.8)
+		(end 3.902499 2.1825)
+		(stroke
+			(width 0.08)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "eb7373e0-e1eb-41b0-97dd-a948ed6183c6")
+	)
+	(pad "1" smd roundrect
+		(at 0.624999 -1.4)
+		(size 0.8 1.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.2)
+		(thermal_bridge_angle 45)
+		(uuid "8190ed67-781e-434d-b792-835e1951b199")
+	)
+	(pad "2" smd roundrect
+		(at -0.625001 -1.4)
+		(size 0.8 1.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.2)
+		(thermal_bridge_angle 45)
+		(uuid "a7bf4e3c-6afe-4d8d-ab79-343dbf5a6b2b")
+	)
+	(pad "MP" smd roundrect
+		(at -3.175001 1.455)
+		(size 2.1 2.91)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.2)
+		(thermal_bridge_angle 45)
+		(uuid "f651ea84-c807-4052-b215-5ad188a575ad")
+	)
+	(pad "MP" smd roundrect
+		(at 3.174999 1.455)
+		(size 2.1 2.91)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.2)
+		(thermal_bridge_angle 45)
+		(uuid "8dcd0e4b-4b2c-4140-b1ab-dfba7897747c")
+	)
+	(embedded_fonts no)
+)

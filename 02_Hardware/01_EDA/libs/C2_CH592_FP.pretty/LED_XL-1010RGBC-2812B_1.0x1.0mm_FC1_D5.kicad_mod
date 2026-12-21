@@ -1,0 +1,153 @@
+(footprint "LED_XL-1010RGBC-2812B_1.0x1.0mm_FC1_D5"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "FC1_D5"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "6d93543f-6153-442a-ba57-422f638b9368")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "XL-1010RGBC-2812B"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "a252db12-16ca-4295-b3dc-735c73c0a79f")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e71ebc2c-17da-4660-994e-6d0c54735e77")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "00ac080e-562e-4c11-b48b-91ac2d9ab494")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "LCSC" "C5349953"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "6bf30790-4bc2-4dbf-a768-9e38be11f1c2")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Process" "SMT"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "46958af6-c633-453f-800d-19b080a4cd65")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "MPN" "XL-1010RGBC-2812B"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "216ccc87-e318-4dfa-a51d-1c39f4a7b787")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Notes" "飞控板边 1010 RGB 幻彩灯珠"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "ca8889ad-9690-447a-9756-132a5815c109")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(sheetname "FC1")
+	(sheetfile "FC1.kicad_sch")
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -0.504999 -0.385)
+		(end 0.505001 0.385)
+		(stroke
+			(width 0.08)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "e7b9d903-6a66-460c-b1d8-a085515282f8")
+	)
+	(pad "1" smd roundrect
+		(at 0.400001 0.28)
+		(size 0.42 0.36)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.15)
+		(thermal_bridge_angle 45)
+		(uuid "e5c3ba5d-161e-4c10-bdcf-b772ae6c4f9f")
+	)
+	(pad "2" smd roundrect
+		(at 0.400001 -0.28)
+		(size 0.42 0.36)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.15)
+		(thermal_bridge_angle 45)
+		(uuid "616244e7-f56f-4fcb-b2b0-2abfe68e5612")
+	)
+	(pad "3" smd roundrect
+		(at -0.399999 -0.28)
+		(size 0.42 0.36)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.15)
+		(thermal_bridge_angle 45)
+		(uuid "dcbd0466-12a0-4709-a1cf-415bd55dc046")
+	)
+	(pad "4" smd roundrect
+		(at -0.399999 0.28)
+		(size 0.42 0.36)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.15)
+		(thermal_bridge_angle 45)
+		(uuid "94c78232-c507-49ba-ad58-17484e8a201a")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0402_1005Metric.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 90)
+		)
+	)
+)
