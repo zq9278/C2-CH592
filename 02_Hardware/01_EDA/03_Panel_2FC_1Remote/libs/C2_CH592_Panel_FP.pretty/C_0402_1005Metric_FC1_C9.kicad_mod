@@ -1,0 +1,137 @@
+(footprint "C_0402_1005Metric_FC1_C9"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "FC1_C9"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "b621d88f-204d-4490-b37b-c1dd871d30f5")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "4.7uF 10V X5R"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e43165af-2f23-4530-b563-07e04a34b973")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "fab24b66-82a0-4b83-987b-5b99f2674540")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "19c9b817-36c9-4343-9bb7-22f756e1bdb5")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "LCSC" "C23733"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "354f7dda-e049-48ca-a76d-56c54e97ebda")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Process" "SMT"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "816add47-9126-4d44-aa1e-c3c3e3cb0c53")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "MPN" "CL05A475MP5NRNC"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "20bddbc6-5527-470a-bf0a-f403ec24e75d")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Notes" "3.3V LDO / CH592 VDD33 & VDCIA 主滤波"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "f2dc0b90-7f3e-43d0-a113-6c4b3a159251")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(sheetname "FC1")
+	(sheetfile "FC1.kicad_sch")
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -0.634999 -0.155)
+		(end 0.635001 0.155)
+		(stroke
+			(width 0.08)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "05744e7d-e09e-40c3-b48b-ba2b37fec25f")
+	)
+	(pad "1" smd roundrect
+		(at 0.480001 0)
+		(size 0.56 0.62)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "330275b6-e742-4294-bf9c-837b4bc3781b")
+	)
+	(pad "2" smd roundrect
+		(at -0.479999 0)
+		(size 0.56 0.62)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "adf3084c-af65-476e-b813-51579754d0f2")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0402_1005Metric.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 180)
+		)
+	)
+)

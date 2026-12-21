@@ -1,0 +1,137 @@
+(footprint "SW_Toggle_MTS102_Vertical_SW2"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "SW2"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "763e91a3-1353-4bca-97bc-f5898615bb68")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "MTS102 (ARM)"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "c2a929ce-66b0-458c-92fb-07a168021f27")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "9ff031f6-5700-46e8-b935-aa7707d5e750")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "0f81ba4b-695f-4446-a78d-dd116099fb6b")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Process" "THT(手焊)"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "7e76ce76-74c6-41ac-b099-31ef16927598")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "MPN" "MTS102-BLUE-3P2P"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "23697d8f-4f63-4347-b36c-8cdbaf8a79f7")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Notes" "立式肩键 蓝色3脚2档钮子开关（原立创C4949834为错误待确认件，已清空走淘宝）"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "b4c44eb1-7db2-4c63-b4d2-fda4e12ef6c1")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(sheetname "C2-Remoter-CH592")
+	(sheetfile "C2-Remoter-CH592_V2.0.kicad_sch")
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers yes)
+	(fp_rect
+		(start -3.2 -4.883717)
+		(end 3.2 4.883717)
+		(stroke
+			(width 0.08)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "5c74dce0-8610-46d2-bf60-49f4fdbe665d")
+	)
+	(pad "1" thru_hole oval
+		(at -2.3 -3.983717 30.00001157)
+		(size 3.6 2.4)
+		(drill oval 2.400666 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "5b32548f-0ea7-40da-9aec-01ddaf6158f6")
+	)
+	(pad "2" thru_hole oval
+		(at 0 0 30.00001157)
+		(size 3.6 2.4)
+		(drill oval 2.400666 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "0c7ff9a0-6418-415c-b14e-642273e91a5d")
+	)
+	(pad "3" thru_hole oval
+		(at 2.3 3.983717 30.00001157)
+		(size 3.6 2.4)
+		(drill oval 2.400666 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "9e438c86-80f1-4889-86c6-65523fe6b5e7")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../_Shared_3DModels/SW-TH_MT-0-103-A101-M200-RS.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 60)
+		)
+	)
+)

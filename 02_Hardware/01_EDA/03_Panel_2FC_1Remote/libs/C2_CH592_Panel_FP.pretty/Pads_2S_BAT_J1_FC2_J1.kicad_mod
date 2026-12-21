@@ -1,0 +1,83 @@
+(footprint "Pads_2S_BAT_J1_FC2_J1"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "FC2_J1"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "31bc1090-1062-414d-a10d-d648026e8819")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "2S_BAT_PADS"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e4f4622b-6b23-4be6-a879-abae4f890282")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "7eed7fc4-3e9f-4f02-baa9-f3eadcc26f10")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "045d5352-52e8-4bc5-ae96-b8d12b40f53d")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(sheetname "FC2")
+	(sheetfile "FC2.kicad_sch")
+	(attr smd exclude_from_pos_files exclude_from_bom)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -0.55 -1.82)
+		(end 0.55 1.82)
+		(stroke
+			(width 0.08)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "2bb613b9-4726-4afd-97f0-5dd811de2bd9")
+	)
+	(pad "1" thru_hole circle
+		(at 0 -1.27)
+		(size 2.2 2.2)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "f5393d89-99b7-4dd0-a87b-5d04d919860f")
+	)
+	(pad "2" thru_hole rect
+		(at 0 1.27)
+		(size 2.2 2.2)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "70879e49-7bd6-4295-941b-ab1879f13445")
+	)
+	(embedded_fonts no)
+)

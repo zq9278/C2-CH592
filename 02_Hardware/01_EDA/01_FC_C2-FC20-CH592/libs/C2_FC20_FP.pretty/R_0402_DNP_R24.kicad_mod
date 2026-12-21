@@ -1,0 +1,82 @@
+(footprint "R_0402_DNP_R24"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "R24"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "7510e098-f8fe-48db-9eac-ba6fee1cbaab")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "DNP_10k"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "bbfc088a-9d02-4034-bc36-ec198b40d89d")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "c420f7d8-3a70-43ae-8690-d333374b1dbf")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "4d20b8c9-40ba-4bd4-afba-c8366569f276")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(sheetname "C2-FC20-CH592")
+	(sheetfile "C2-FC20-CH592_V2.0.kicad_sch")
+	(attr smd exclude_from_pos_files exclude_from_bom dnp)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -0.16 -0.67)
+		(end 0.16 0.67)
+		(stroke
+			(width 0.08)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "d9c973ce-0bcd-4cd6-b90a-1dd5c9c50e10")
+	)
+	(pad "1" smd roundrect
+		(at 0 0.51 90)
+		(size 0.54 0.64)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "48b89c5d-bbc0-48e3-be2a-5fae95bf77ab")
+	)
+	(pad "2" smd roundrect
+		(at 0 -0.51 90)
+		(size 0.54 0.64)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "c95abd52-55e7-462a-9a17-4d0b62f6f942")
+	)
+	(embedded_fonts no)
+)

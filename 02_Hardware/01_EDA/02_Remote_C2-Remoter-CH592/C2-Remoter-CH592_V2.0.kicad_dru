@@ -1,0 +1,19 @@
+(version 1)
+
+# JLCPCB 2-Layer Design Rules (calibrated from pcb-design-skill templates/rules/jlc_2layer.kicad_dru)
+
+(rule "JLC2L track width floor"
+  (constraint track_width (min 0.127mm))
+  (condition "A.Layer == 'F.Cu' || A.Layer == 'B.Cu'"))
+
+(rule "JLC2L clearance floor"
+  (constraint clearance (min 0.127mm)))
+
+(rule "JLC2L via diameter floor"
+  (constraint via_diameter (min 0.5mm)))
+
+(rule "JLC2L drill floor"
+  (constraint hole_size (min 0.3mm)))
+
+(rule "JLC2L copper to board edge"
+  (constraint edge_clearance (min 0.3mm)))

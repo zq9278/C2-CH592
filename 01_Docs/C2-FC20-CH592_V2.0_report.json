@@ -1,0 +1,360 @@
+{
+  "schema": "pcb-design.project-report.v1",
+  "generated_at": "2026-12-21T10:10:47.423646+00:00",
+  "project": "C:\\Users\\zq927\\Documents\\project\\DIY\\C2-CH592\\02_Hardware\\01_EDA\\01_FC_C2-FC20-CH592",
+  "observed": {
+    "boards": [
+      "C2-FC20-CH592_V2.0.kicad_pcb"
+    ],
+    "schematics": [
+      "C2-FC20-CH592_V2.0.kicad_sch"
+    ],
+    "projects": [
+      "C2-FC20-CH592_V2.0.kicad_pro"
+    ],
+    "root_schematic": "C2-FC20-CH592_V2.0.kicad_sch",
+    "sub_sheets": []
+  },
+  "checks": {
+    "erc": {
+      "command": [
+        "C:\\Users\\zq927\\AppData\\Local\\Programs\\KiCad\\10.0\\bin\\kicad-cli.EXE",
+        "sch",
+        "erc",
+        "--format",
+        "json",
+        "--severity-all",
+        "--exit-code-violations",
+        "--output",
+        "C:\\Users\\zq927\\AppData\\Local\\Temp\\pcb-report-b_2_koht\\erc.json",
+        "C:\\Users\\zq927\\Documents\\project\\DIY\\C2-CH592\\02_Hardware\\01_EDA\\01_FC_C2-FC20-CH592\\C2-FC20-CH592_V2.0.kicad_sch"
+      ],
+      "returncode": 5,
+      "stdout": "发现 1 条违规项\n已将 ERC 报告保存到文件 C:/Users/zq927/AppData/Local/Temp/pcb-report-b_2_koht/erc.json\n",
+      "stderr": "",
+      "report": {
+        "$schema": "https://schemas.kicad.org/erc.v1.json",
+        "coordinate_units": "mm",
+        "date": "2026-12-21T18:10:48",
+        "ignored_checks": [
+          {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+          },
+          {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+          },
+          {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+          },
+          {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+          }
+        ],
+        "included_severities": [
+          "error",
+          "warning",
+          "exclusion"
+        ],
+        "kicad_version": "10.0.9",
+        "sheets": [
+          {
+            "path": "/",
+            "uuid_path": "/00000000-0000-0000-0000-000000000001",
+            "violations": [
+              {
+                "description": "符号 'Crystal_GND24' 与来源库 'Device' 中的符号存在差异",
+                "items": [
+                  {
+                    "description": "符号 Y1 [Crystal_GND24]",
+                    "pos": {
+                      "x": 48.26,
+                      "y": 165.1
+                    },
+                    "uuid": "6a483990-b9c1-4271-af61-cb6edbeb961b"
+                  }
+                ],
+                "severity": "warning",
+                "type": "lib_symbol_mismatch"
+              }
+            ]
+          }
+        ],
+        "source": "C2-FC20-CH592_V2.0.kicad_sch"
+      },
+      "counts": {
+        "error": 0,
+        "warning": 1,
+        "exclusion": 0,
+        "ignore": 0
+      }
+    },
+    "drc": {
+      "command": [
+        "C:\\Users\\zq927\\AppData\\Local\\Programs\\KiCad\\10.0\\bin\\kicad-cli.EXE",
+        "pcb",
+        "drc",
+        "--format",
+        "json",
+        "--severity-all",
+        "--exit-code-violations",
+        "--refill-zones",
+        "--schematic-parity",
+        "--output",
+        "C:\\Users\\zq927\\AppData\\Local\\Temp\\pcb-report-b_2_koht\\drc.json",
+        "C:\\Users\\zq927\\Documents\\project\\DIY\\C2-CH592\\02_Hardware\\01_EDA\\01_FC_C2-FC20-CH592\\C2-FC20-CH592_V2.0.kicad_pcb"
+      ],
+      "returncode": 5,
+      "stdout": "发现 8 条违规项\n发现 0 个未连接的项目\n发现 5 个原理图一致性问题\n保存 DRC 报告到 C:/Users/zq927/AppData/Local/Temp/pcb-report-b_2_koht/drc.json\n",
+      "stderr": "",
+      "report": {
+        "$schema": "https://schemas.kicad.org/drc.v1.json",
+        "coordinate_units": "mm",
+        "date": "2026-12-21T18:10:50",
+        "ignored_checks": [
+          {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+          },
+          {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+          },
+          {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+          },
+          {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+          },
+          {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+          }
+        ],
+        "included_severities": [
+          "error",
+          "warning",
+          "exclusion"
+        ],
+        "kicad_version": "10.0.9",
+        "schematic_parity": [
+          {
+            "description": "焊盘缺少原理图 (unconnected-(U2-NC-Pad4)) 指定的网络",
+            "items": [
+              {
+                "description": "F.Cu 上 U2 的焊盘 4 [<no net>]",
+                "pos": {
+                  "x": 23.852501,
+                  "y": 14.5125
+                },
+                "uuid": "6ee836f3-6825-44c8-888d-db0d4aaea842"
+              }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+          },
+          {
+            "description": "焊盘缺少原理图 (unconnected-(U3-PB23{slash}RST#-Pad16)) 指定的网络",
+            "items": [
+              {
+                "description": "F.Cu 上 U3 的焊盘 16 [<no net>]",
+                "pos": {
+                  "x": 10.257501,
+                  "y": 15.37
+                },
+                "uuid": "b4e22e8a-c7cd-46c9-9b44-024acee32707"
+              }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+          },
+          {
+            "description": "焊盘缺少原理图 (unconnected-(U4-INT1-Pad4)) 指定的网络",
+            "items": [
+              {
+                "description": "F.Cu 上 U4 的焊盘 4 [<no net>]",
+                "pos": {
+                  "x": 20.332501,
+                  "y": 12.44
+                },
+                "uuid": "16fdd78c-2899-4336-8832-576165954359"
+              }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+          },
+          {
+            "description": "焊盘缺少原理图 (unconnected-(U4-RESV-Pad10)) 指定的网络",
+            "items": [
+              {
+                "description": "F.Cu 上 U4 的焊盘 10 [<no net>]",
+                "pos": {
+                  "x": 18.007501,
+                  "y": 13.44
+                },
+                "uuid": "98f12e37-0e45-46ec-9241-c700e7207cfa"
+              }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+          },
+          {
+            "description": "焊盘缺少原理图 (unconnected-(U4-NC-Pad11)) 指定的网络",
+            "items": [
+              {
+                "description": "F.Cu 上 U4 的焊盘 11 [<no net>]",
+                "pos": {
+                  "x": 18.007501,
+                  "y": 13.94
+                },
+                "uuid": "a0d48ad0-008c-4cfb-8842-824832c9bf6d"
+              }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+          }
+        ],
+        "source": "C2-FC20-CH592_V2.0.kicad_pcb",
+        "unconnected_items": [],
+        "violations": [
+          {
+            "description": "Via is not connected or connected on only one layer",
+            "items": [
+              {
+                "description": "过孔 [M1_D] (F.Cu - B.Cu)",
+                "pos": {
+                  "x": 9.880001,
+                  "y": 4.48
+                },
+                "uuid": "15f079dc-85fe-4eb0-a7cd-4269df9fa2a0"
+              }
+            ],
+            "severity": "warning",
+            "type": "via_dangling"
+          },
+          {
+            "description": "Via is not connected or connected on only one layer",
+            "items": [
+              {
+                "description": "过孔 [M1_D] (F.Cu - B.Cu)",
+                "pos": {
+                  "x": 9.880001,
+                  "y": 5.26
+                },
+                "uuid": "e164bb08-fc90-4c09-aa8a-8b513d46e312"
+              }
+            ],
+            "severity": "warning",
+            "type": "via_dangling"
+          },
+          {
+            "description": "Via is not connected or connected on only one layer",
+            "items": [
+              {
+                "description": "过孔 [M2_D] (F.Cu - B.Cu)",
+                "pos": {
+                  "x": 8.800001,
+                  "y": 24.96
+                },
+                "uuid": "1d70381a-f243-4c91-bfd6-03139f97a811"
+              }
+            ],
+            "severity": "warning",
+            "type": "via_dangling"
+          },
+          {
+            "description": "Via is not connected or connected on only one layer",
+            "items": [
+              {
+                "description": "过孔 [M2_D] (F.Cu - B.Cu)",
+                "pos": {
+                  "x": 8.730001,
+                  "y": 25.69
+                },
+                "uuid": "f7852616-0166-4e16-961c-3c51849115d2"
+              }
+            ],
+            "severity": "warning",
+            "type": "via_dangling"
+          },
+          {
+            "description": "Via is not connected or connected on only one layer",
+            "items": [
+              {
+                "description": "过孔 [M3_D] (F.Cu - B.Cu)",
+                "pos": {
+                  "x": 21.360001,
+                  "y": 4.4
+                },
+                "uuid": "197e6c13-e69d-47d0-b86d-bfedd20195c4"
+              }
+            ],
+            "severity": "warning",
+            "type": "via_dangling"
+          },
+          {
+            "description": "Via is not connected or connected on only one layer",
+            "items": [
+              {
+                "description": "过孔 [M3_D] (F.Cu - B.Cu)",
+                "pos": {
+                  "x": 21.410001,
+                  "y": 5.32
+                },
+                "uuid": "77814a6b-17f2-49ba-bfe4-313aadf31196"
+              }
+            ],
+            "severity": "warning",
+            "type": "via_dangling"
+          },
+          {
+            "description": "Via is not connected or connected on only one layer",
+            "items": [
+              {
+                "description": "过孔 [M4_D] (F.Cu - B.Cu)",
+                "pos": {
+                  "x": 20.130001,
+                  "y": 24.88
+                },
+                "uuid": "36806c82-a43e-4d55-8945-18bb93b3a4c2"
+              }
+            ],
+            "severity": "warning",
+            "type": "via_dangling"
+          },
+          {
+            "description": "Via is not connected or connected on only one layer",
+            "items": [
+              {
+                "description": "过孔 [M4_D] (F.Cu - B.Cu)",
+                "pos": {
+                  "x": 20.130001,
+                  "y": 25.55
+                },
+                "uuid": "e355bf8c-299a-496b-9470-60c547cd48a1"
+              }
+            ],
+            "severity": "warning",
+            "type": "via_dangling"
+          }
+        ]
+      },
+      "counts": {
+        "error": 0,
+        "warning": 13,
+        "exclusion": 0,
+        "ignore": 0
+      }
+    }
+  },
+  "assumptions": [
+    "This is a first-pass evidence report, not manufacturing sign-off"
+  ],
+  "blockers": [],
+  "status": "needs_review"
+}

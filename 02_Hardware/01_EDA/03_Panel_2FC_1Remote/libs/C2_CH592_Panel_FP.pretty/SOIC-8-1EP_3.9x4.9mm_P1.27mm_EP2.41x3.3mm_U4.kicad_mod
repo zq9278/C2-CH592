@@ -1,0 +1,193 @@
+(footprint "SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.3mm_U4"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "U4"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "0ef443ac-0726-43d0-ba06-8a12b6cc738b")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "TP4056"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "b334f23a-6ec0-4303-a481-3b5ee860a2e0")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e951bf9e-1ea8-4485-bb60-177e76e1d381")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "94754e53-07f5-45f2-905c-cb237b6eba4d")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "LCSC" "C16581"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "93def095-d795-4f32-b6d3-06f5dd1a2195")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Process" "SMT"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "5f179d3b-8295-4e00-882b-e1bd9fa01f5d")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "MPN" "TP4056-42-ESOP8"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "fffca7f9-debe-47f4-8c35-e416faec131b")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Notes" "1A 单节锂电线性充电 IC（R11=1k）"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "785edaf5-e70c-4941-9d31-fc6781ecb67d")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(sheetname "Remote")
+	(sheetfile "Remote.kicad_sch")
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -2.3925 -2.9625)
+		(end 2.3925 2.9625)
+		(stroke
+			(width 0.08)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "3aec56a3-3d0b-40f0-8ca5-cea62bafd6e4")
+	)
+	(pad "1" smd roundrect
+		(at -1.905 2.475 90)
+		(size 1.95 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "68e41565-e034-44b9-aa70-1c6c5cb7ea01")
+	)
+	(pad "2" smd roundrect
+		(at -0.635 2.475 90)
+		(size 1.95 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "085493a3-ddc1-4700-b45f-5bdba295b1a9")
+	)
+	(pad "3" smd roundrect
+		(at 0.635 2.475 90)
+		(size 1.95 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "2be99240-93b9-46fe-9d73-42831ccb1fb9")
+	)
+	(pad "4" smd roundrect
+		(at 1.905 2.475 90)
+		(size 1.95 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "98077d38-e726-4fd0-ac63-4d72e611b10b")
+	)
+	(pad "5" smd roundrect
+		(at 1.905 -2.475 90)
+		(size 1.95 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "8d5d0c8b-1cdb-4f7f-8055-bb2ae3e0feaa")
+	)
+	(pad "6" smd roundrect
+		(at 0.635 -2.475 90)
+		(size 1.95 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "0097e340-a5f4-421e-963a-c9a32db6ab8e")
+	)
+	(pad "7" smd roundrect
+		(at -0.635 -2.475 90)
+		(size 1.95 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "b7d83acb-8c24-4f93-af38-cd1bd560f700")
+	)
+	(pad "8" smd roundrect
+		(at -1.905 -2.475 90)
+		(size 1.95 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "317d5023-324d-4c30-8c67-3698f2f3d22f")
+	)
+	(pad "9" smd rect
+		(at 0 0)
+		(size 3.3 2.41)
+		(layers "F.Cu" "F.Mask")
+		(zone_connect 2)
+		(thermal_bridge_angle 45)
+		(uuid "bb2f290e-53f6-405b-80b4-8427d66d8ac5")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 270)
+		)
+	)
+)

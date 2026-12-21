@@ -1,0 +1,190 @@
+(footprint "Joystick_J16_6P_JS1"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "JS1"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "25a800e9-5312-4846-b85f-3cf2a3c93004")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "Left (THR/YAW)"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e99058f1-9592-4434-9e54-8ccdff38c60c")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ea3ed87a-6d20-4565-bdf0-72a73e9216db")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "4614a247-27f1-40b5-a1b5-c14fd1c57a7d")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Process" "THT(手焊)"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "2fccc89d-4eb5-4c04-ba4c-d4ac88429f79")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "MPN" "J16-B5K-THROTTLE"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "1b77eb10-7e12-404e-ae50-15f647507aef")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Notes" "左手电位器摇杆（油门不回中+航向自复位，B5K）"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "0e0fb94f-dace-4f67-bb8b-3b396d33d122")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(sheetname "Remote")
+	(sheetfile "Remote.kicad_sch")
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -10.3625 -11.3625)
+		(end 7.4625 7.4625)
+		(stroke
+			(width 0.08)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "e5d5358c-8fe7-40e2-a0bd-b8d6db1a587f")
+	)
+	(pad "" thru_hole circle
+		(at -9.75 -10.75)
+		(size 2.45 2.45)
+		(drill 1.55)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "72a55c3a-ea24-4cfb-a1f9-4226a42c657e")
+	)
+	(pad "" thru_hole circle
+		(at -9.75 4.75)
+		(size 2.45 2.45)
+		(drill 1.55)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "42ed6c88-8975-4b5e-a4f7-a3ebaeb3e096")
+	)
+	(pad "" thru_hole circle
+		(at 3.75 -10.75)
+		(size 2.45 2.45)
+		(drill 1.55)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "9358f939-a63f-4b2b-9f3b-0a9be109569d")
+	)
+	(pad "" thru_hole circle
+		(at 3.75 4.75)
+		(size 2.45 2.45)
+		(drill 1.55)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "e1531caa-a88c-406c-a8cd-ee2263d7f872")
+	)
+	(pad "1" thru_hole circle
+		(at -5.5 7)
+		(size 1.85 1.85)
+		(drill 1.05)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "7e22a891-a1ad-4fc9-9d2a-5147951cfe6e")
+	)
+	(pad "2" thru_hole circle
+		(at -3 7)
+		(size 1.85 1.85)
+		(drill 1.05)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "a593e86d-fafd-4a62-be41-2f21d3d83e52")
+	)
+	(pad "3" thru_hole circle
+		(at -0.5 7)
+		(size 1.85 1.85)
+		(drill 1.05)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "2d99be5e-c0fc-40ac-ac7a-ac50916a1865")
+	)
+	(pad "4" thru_hole circle
+		(at 7 -5.5)
+		(size 1.85 1.85)
+		(drill 1.05)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "d1afdabd-f9da-434d-a78e-64574633fd6f")
+	)
+	(pad "5" thru_hole circle
+		(at 7 -3)
+		(size 1.85 1.85)
+		(drill 1.05)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "7e1ecbac-d8c2-4104-9209-1837f4be9ffb")
+	)
+	(pad "6" thru_hole circle
+		(at 7 -0.5)
+		(size 1.85 1.85)
+		(drill 1.05)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "fe855a09-aa36-4ec4-ae11-beb0aa10db5a")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../_Shared_3DModels/JOYTICK-TH_YF16-DFL7.2-B5KO-45-10-B5KO-55--RG-A22.step"
+		(offset
+			(xyz -1.325 1.875 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

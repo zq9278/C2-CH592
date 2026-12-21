@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "C2_CH592_Panel_FP")(type "KiCad")(uri "${KIPRJMOD}/libs/C2_CH592_Panel_FP.pretty")(options "")(descr "Project local footprints"))
+)

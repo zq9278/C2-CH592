@@ -1,0 +1,97 @@
+(footprint "Pads_ISP_5P_TP_ISP_FC2_TP_ISP"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "FC2_TP_ISP"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "16619388-4795-459c-83b5-a45dd085a284")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "USB_ISP_PADS"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "9f781854-d37e-4f3b-b747-e9f87d5a633d")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "b2f245b2-6af7-4521-892e-2cf733c8ad65")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "b3634b43-876b-4318-ba66-673af5bc6741")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(sheetname "FC2")
+	(sheetfile "FC2.kicad_sch")
+	(attr smd exclude_from_pos_files exclude_from_bom)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -0.2625 -4.2625)
+		(end 0.2625 4.2625)
+		(stroke
+			(width 0.08)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "bea2d149-56c2-4ac8-af3f-f273eb523a35")
+	)
+	(pad "1" smd circle
+		(at 0 4)
+		(size 1.05 1.05)
+		(layers "B.Cu" "B.Mask")
+		(uuid "1cb1b462-50bd-4ba3-aa52-9c4f78a57cc9")
+	)
+	(pad "2" smd circle
+		(at 0 2)
+		(size 1.05 1.05)
+		(layers "B.Cu" "B.Mask")
+		(uuid "6785370e-7333-469b-b884-fb48a705eb06")
+	)
+	(pad "3" smd circle
+		(at 0 0)
+		(size 1.05 1.05)
+		(layers "B.Cu" "B.Mask")
+		(uuid "88512fa6-9f05-4e1c-929f-b84989fa0ca8")
+	)
+	(pad "4" smd rect
+		(at 0 -2)
+		(size 1.05 1.05)
+		(layers "B.Cu" "B.Mask")
+		(thermal_bridge_angle 45)
+		(uuid "f52856fe-f790-432d-a1cc-94baf0647b96")
+	)
+	(pad "5" smd circle
+		(at 0 -4)
+		(size 1.05 1.05)
+		(layers "B.Cu" "B.Mask")
+		(uuid "fabb58d4-9bf6-4021-9fa6-387461303a1e")
+	)
+	(embedded_fonts no)
+)

@@ -1,0 +1,169 @@
+(footprint "JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal_FC1_J9"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "FC1_J9"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "9209865d-b729-438f-8557-d071302272cd")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "GH1.25 4P SM04B"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "cabb8be2-eaa9-4275-81ff-7495a9221cba")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "7bed7960-2622-4a9d-afa8-9ecd61a2509b")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "921b7daa-7cc6-4cc8-8398-04d1dbdf0b6a")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "LCSC" "C189895"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "0bf578fc-5ee6-4622-850f-e3f8bebcbe30")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Process" "SMT"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "1f59806f-ccaf-4097-94f0-834f6a26a287")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "MPN" "SM04B-GHS-TB(LF)(SN)"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "3fc242cf-66fb-4292-a43b-eb744acc57a1")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Notes" "外置 ELRS / UART1 4P 带锁卧贴座"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "8979afdf-f3ff-46d4-a69c-fdc38e150725")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(sheetname "FC1")
+	(sheetfile "FC1.kicad_sch")
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -2.274999 -4.27)
+		(end 1.635001 4.27)
+		(stroke
+			(width 0.08)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "9bb8a1af-1af9-42e9-ac8b-72b2c8f32b55")
+	)
+	(pad "1" smd roundrect
+		(at -1.849999 1.875 90)
+		(size 0.6 1.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "63a54ca6-f0d6-426d-bfdd-ec31a93024d2")
+	)
+	(pad "2" smd roundrect
+		(at -1.849999 0.625 90)
+		(size 0.6 1.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "d7ea6daa-515c-4b1c-9fc6-28b0c186ee73")
+	)
+	(pad "3" smd roundrect
+		(at -1.849999 -0.625 90)
+		(size 0.6 1.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "45a81938-a2a1-43b7-9827-3fed86caa76d")
+	)
+	(pad "4" smd roundrect
+		(at -1.849999 -1.875 90)
+		(size 0.6 1.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "ff507170-6fe4-41a5-ad9b-aa7d09d08d0f")
+	)
+	(pad "MP" smd roundrect
+		(at 1.090001 -3.725 90)
+		(size 1 2.18)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "d2f6d24e-2a7f-4950-8b5e-2fe417751af9")
+	)
+	(pad "MP" smd roundrect
+		(at 1.090001 3.725 90)
+		(size 1 2.18)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "bfc99538-e89f-4933-9007-8a9e85f96efd")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Connector_JST.3dshapes/JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 270)
+		)
+	)
+)

@@ -1,0 +1,301 @@
+{
+  "schema": "pcb-design.project-report.v1",
+  "generated_at": "2026-12-21T10:10:54.095061+00:00",
+  "project": "C:\\Users\\zq927\\Documents\\project\\DIY\\C2-CH592\\02_Hardware\\01_EDA\\02_Remote_C2-Remoter-CH592",
+  "observed": {
+    "boards": [
+      "C2-Remoter-CH592_V2.0.kicad_pcb"
+    ],
+    "schematics": [
+      "C2-Remoter-CH592_V2.0.kicad_sch"
+    ],
+    "projects": [
+      "C2-Remoter-CH592_V2.0.kicad_pro"
+    ],
+    "root_schematic": "C2-Remoter-CH592_V2.0.kicad_sch",
+    "sub_sheets": []
+  },
+  "checks": {
+    "erc": {
+      "command": [
+        "C:\\Users\\zq927\\AppData\\Local\\Programs\\KiCad\\10.0\\bin\\kicad-cli.EXE",
+        "sch",
+        "erc",
+        "--format",
+        "json",
+        "--severity-all",
+        "--exit-code-violations",
+        "--output",
+        "C:\\Users\\zq927\\AppData\\Local\\Temp\\pcb-report-5p6du_mx\\erc.json",
+        "C:\\Users\\zq927\\Documents\\project\\DIY\\C2-CH592\\02_Hardware\\01_EDA\\02_Remote_C2-Remoter-CH592\\C2-Remoter-CH592_V2.0.kicad_sch"
+      ],
+      "returncode": 5,
+      "stdout": "发现 2 条违规项\n已将 ERC 报告保存到文件 C:/Users/zq927/AppData/Local/Temp/pcb-report-5p6du_mx/erc.json\n",
+      "stderr": "",
+      "report": {
+        "$schema": "https://schemas.kicad.org/erc.v1.json",
+        "coordinate_units": "mm",
+        "date": "2026-12-21T18:10:54",
+        "ignored_checks": [
+          {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+          },
+          {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+          },
+          {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+          },
+          {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+          }
+        ],
+        "included_severities": [
+          "error",
+          "warning",
+          "exclusion"
+        ],
+        "kicad_version": "10.0.9",
+        "sheets": [
+          {
+            "path": "/",
+            "uuid_path": "/00000000-0000-0000-0000-000000000001",
+            "violations": [
+              {
+                "description": "符号 'Crystal_GND24' 与来源库 'Device' 中的符号存在差异",
+                "items": [
+                  {
+                    "description": "符号 Y1 [Crystal_GND24]",
+                    "pos": {
+                      "x": 48.26,
+                      "y": 165.1
+                    },
+                    "uuid": "5c1e1eac-163c-48ee-8d82-e95b9f2af9e1"
+                  }
+                ],
+                "severity": "warning",
+                "type": "lib_symbol_mismatch"
+              },
+              {
+                "description": "符号 'AO3400A' 与来源库 'Transistor_FET' 中的符号存在差异",
+                "items": [
+                  {
+                    "description": "符号 Q1 [AO3400A]",
+                    "pos": {
+                      "x": 264.16,
+                      "y": 256.54
+                    },
+                    "uuid": "e535c80d-7a03-4604-a9fc-3ec6cf17639a"
+                  }
+                ],
+                "severity": "warning",
+                "type": "lib_symbol_mismatch"
+              }
+            ]
+          }
+        ],
+        "source": "C2-Remoter-CH592_V2.0.kicad_sch"
+      },
+      "counts": {
+        "error": 0,
+        "warning": 2,
+        "exclusion": 0,
+        "ignore": 0
+      }
+    },
+    "drc": {
+      "command": [
+        "C:\\Users\\zq927\\AppData\\Local\\Programs\\KiCad\\10.0\\bin\\kicad-cli.EXE",
+        "pcb",
+        "drc",
+        "--format",
+        "json",
+        "--severity-all",
+        "--exit-code-violations",
+        "--refill-zones",
+        "--schematic-parity",
+        "--output",
+        "C:\\Users\\zq927\\AppData\\Local\\Temp\\pcb-report-5p6du_mx\\drc.json",
+        "C:\\Users\\zq927\\Documents\\project\\DIY\\C2-CH592\\02_Hardware\\01_EDA\\02_Remote_C2-Remoter-CH592\\C2-Remoter-CH592_V2.0.kicad_pcb"
+      ],
+      "returncode": 5,
+      "stdout": "发现 2 条违规项\n发现 0 个未连接的项目\n发现 5 个原理图一致性问题\n保存 DRC 报告到 C:/Users/zq927/AppData/Local/Temp/pcb-report-5p6du_mx/drc.json\n",
+      "stderr": "",
+      "report": {
+        "$schema": "https://schemas.kicad.org/drc.v1.json",
+        "coordinate_units": "mm",
+        "date": "2026-12-21T18:10:57",
+        "ignored_checks": [
+          {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+          },
+          {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+          },
+          {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+          },
+          {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+          },
+          {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+          }
+        ],
+        "included_severities": [
+          "error",
+          "warning",
+          "exclusion"
+        ],
+        "kicad_version": "10.0.9",
+        "schematic_parity": [
+          {
+            "description": "焊盘缺少原理图 (unconnected-(SW2-A-Pad1)) 指定的网络",
+            "items": [
+              {
+                "description": "SW2 的PTH 焊盘 1 [<no net>]",
+                "pos": {
+                  "x": 5.2,
+                  "y": 4.816283
+                },
+                "uuid": "5b32548f-0ea7-40da-9aec-01ddaf6158f6"
+              }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+          },
+          {
+            "description": "焊盘缺少原理图 (unconnected-(SW3-C-Pad3)) 指定的网络",
+            "items": [
+              {
+                "description": "SW3 的PTH 焊盘 3 [<no net>]",
+                "pos": {
+                  "x": 100.2,
+                  "y": 12.783717
+                },
+                "uuid": "7f4e90ff-5877-47e9-b4a8-6b719bce9ef4"
+              }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+          },
+          {
+            "description": "焊盘缺少原理图 (unconnected-(U1-PA10{slash}NC-Pad1)) 指定的网络",
+            "items": [
+              {
+                "description": "F.Cu 上 U1 的焊盘 1 [<no net>]",
+                "pos": {
+                  "x": 50.38,
+                  "y": 29.325
+                },
+                "uuid": "1a0f0367-adc6-4665-8bf7-9d0ab870134a"
+              }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+          },
+          {
+            "description": "焊盘缺少原理图 (unconnected-(U1-PB23{slash}RST#-Pad19)) 指定的网络",
+            "items": [
+              {
+                "description": "F.Cu 上 U1 的焊盘 19 [<no net>]",
+                "pos": {
+                  "x": 52.38,
+                  "y": 25.35
+                },
+                "uuid": "d30b5f09-a9b1-438f-b866-91f518c4daae"
+              }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+          },
+          {
+            "description": "焊盘缺少原理图 (unconnected-(U2-NC-Pad4)) 指定的网络",
+            "items": [
+              {
+                "description": "F.Cu 上 U2 的焊盘 4 [<no net>]",
+                "pos": {
+                  "x": 65.19,
+                  "y": 44.3525
+                },
+                "uuid": "db7dee0a-9fd5-4438-bbf8-c2f0f1a46b75"
+              }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+          }
+        ],
+        "source": "C2-Remoter-CH592_V2.0.kicad_pcb",
+        "unconnected_items": [],
+        "violations": [
+          {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+              {
+                "description": "Edge.Cuts 上的 线段",
+                "pos": {
+                  "x": 107.0,
+                  "y": 52.0
+                },
+                "uuid": "74f32844-8f5d-4237-a589-f97875d332f9"
+              },
+              {
+                "description": "F.Silkscreen 上的 线段",
+                "pos": {
+                  "x": 61.9,
+                  "y": 51.942815
+                },
+                "uuid": "9f197dae-a112-4939-a230-9c409bcf4435"
+              }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+          },
+          {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+              {
+                "description": "Edge.Cuts 上的 线段",
+                "pos": {
+                  "x": 107.0,
+                  "y": 52.0
+                },
+                "uuid": "74f32844-8f5d-4237-a589-f97875d332f9"
+              },
+              {
+                "description": "F.Silkscreen 上的 线段",
+                "pos": {
+                  "x": 70.17,
+                  "y": 52.022815
+                },
+                "uuid": "9931c8fc-05a7-4c63-8ca3-26c8d8ebda87"
+              }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+          }
+        ]
+      },
+      "counts": {
+        "error": 0,
+        "warning": 7,
+        "exclusion": 0,
+        "ignore": 0
+      }
+    }
+  },
+  "assumptions": [
+    "This is a first-pass evidence report, not manufacturing sign-off"
+  ],
+  "blockers": [],
+  "status": "needs_review"
+}

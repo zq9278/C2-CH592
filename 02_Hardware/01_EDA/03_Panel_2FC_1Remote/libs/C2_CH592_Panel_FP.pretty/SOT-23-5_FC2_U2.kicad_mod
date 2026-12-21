@@ -1,0 +1,161 @@
+(footprint "SOT-23-5_FC2_U2"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "FC2_U2"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "db2ea4e9-cb91-4ca3-a996-03dae0b2db3d")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "RT9080-33GJ5"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "05c894b6-1a9d-48de-b98c-e5acf267b4d4")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "3f25c14b-955b-4910-afb8-a8c5765e90f2")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "2e0711af-33bd-41c5-8bde-45087813545e")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "LCSC" "C841192"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "485c7598-5a95-4ff2-97bb-631e861f8688")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Process" "SMT"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "02eb57ce-12c1-49ce-822c-1a011fa48bb7")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "MPN" "RT9080-33GJ5"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "3265d413-9cc7-4fc9-8492-5f6f1c2b3d2b")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Notes" "3.3V 600mA 2µA低功耗 LDO（控+飞控共用）"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "eb372ded-f646-4e49-a433-c7643bf44163")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(sheetname "FC2")
+	(sheetfile "FC2.kicad_sch")
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -1.281251 -1.46875)
+		(end 1.281249 1.46875)
+		(stroke
+			(width 0.08)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "30ee8932-4ced-4dd9-8e61-00157d856fb3")
+	)
+	(pad "1" smd roundrect
+		(at -0.950001 1.1375 90)
+		(size 1.325 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "a9caaf7a-6671-46c1-8bfd-f57431e3fb7d")
+	)
+	(pad "2" smd roundrect
+		(at -0.000001 1.1375 90)
+		(size 1.325 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "825916ed-0d93-4062-8e5f-f7980127dc27")
+	)
+	(pad "3" smd roundrect
+		(at 0.949999 1.1375 90)
+		(size 1.325 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "c9dfc722-26dd-4a57-9bde-6059df43044f")
+	)
+	(pad "4" smd roundrect
+		(at 0.949999 -1.1375 90)
+		(size 1.325 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "206a65b4-2ee7-46a4-8492-ea587d74c5f0")
+	)
+	(pad "5" smd roundrect
+		(at -0.950001 -1.1375 90)
+		(size 1.325 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "1452b130-cc59-426d-b6a9-9920deed03ca")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 270)
+		)
+	)
+)
