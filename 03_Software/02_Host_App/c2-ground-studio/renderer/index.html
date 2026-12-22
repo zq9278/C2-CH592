@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C2 Ground Studio — CH592 飞控航空电子调参站</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Custom Titlebar -->
+  <header class="titlebar">
+    <div class="titlebar-left">
+      <div class="logo-badge">
+        <svg width="31" height="31" viewBox="0 0 32 32" fill="currentColor"><path d="M16 1 31 29 16 21 1 29Z" fill="var(--cyan)"/><path d="M16 10v11L7 26Z" fill="#147f96"/></svg>
+        C2 Ground Studio
+        <span class="logo-tag">V2.0</span>
+      </div>
+    </div>
+
+    <div class="titlebar-center">
+      <select id="selPort" style="min-width:210px" title="选择串口">
+        <option value="SIM">SIM · 内置仿真</option>
+      </select>
+      <select id="selBaud" style="width:94px" title="波特率">
+        <option value="115200" selected>115200</option>
+        <option value="420000">420000</option>
+        <option value="921600">921600</option>
+      </select>
+      <button class="btn sm" id="btnRefreshPorts" title="刷新串口列表">↻ 扫描</button>
+      <button class="btn cyan sm" id="btnConnect">连接</button>
+      <button class="btn sm" id="btnSimToggle" title="一键进入/退出 3D 物理飞控演示模式">仿真演示</button>
+    </div>
+
+    <div class="titlebar-right">
+      <button class="btn red sm" id="btnGlobalEstop" title="紧急停桨 (空格键)">急停 <kbd>Space</kbd></button>
+      <div class="win-btns">
+        <button class="win-btn" id="btnWinMin">—</button>
+        <button class="win-btn" id="btnWinMax">□</button>
+        <button class="win-btn close" id="btnWinClose">✕</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar"><nav class="tabs">
+      <button type="button" class="nav-item active" data-tab="hud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v5m0 10v5M2 12h5m10 0h5M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0"/></svg>飞行总览</button>
+      <button type="button" class="nav-item" data-tab="scope"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>波形频谱</button>
+      <button type="button" class="nav-item" data-tab="pid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6m4 0h8M3 17h11m4 0h3M9 4h4v6H9zM14 14h4v6h-4z"/></svg>PID 调参</button>
+      <button type="button" class="nav-item" data-tab="motor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M7 17L17 7M2 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M2 19a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 19a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg>电机测试</button>
+      <button type="button" class="nav-item" data-tab="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l3 12-6-3H8l-6 3zM7 7L5 3m12 4 2-4M6 12h4m-2-2v4m8-3v.5m2 1v.5"/></svg>遥控与校准</button>
+      <button type="button" class="nav-item" data-tab="fw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>固件管理</button>
+      <button type="button" class="nav-item" data-tab="cli"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2zM6 9l3 3-3 3m6 0h5"/></svg>终端诊断</button>
+
+      </nav><div class="metric-group">
+      <span class="chip" id="chipRec" style="display:none"><span class="dot"></span>REC 0 帧</span>
+      <button class="btn sm purple" id="btnRecToggle">录制黑匣子</button>
+      <button class="btn sm" id="btnQuickSave" title="保存参数至 CH592 DataFlash">写 Flash</button>
+    </div></div>
+  <!-- Live Avionics Telemetry Strip -->
+  <div class="telem-strip">
+    <div class="metric-group">
+      <span class="chip" id="chipConn"><span class="dot"></span>未连接</span>
+      <span class="chip" id="chipState"><span class="dot"></span>IDLE</span>
+      <span class="chip" id="chipVbat"><span class="dot"></span>2S 电压　-- V</span>
+      <span class="chip" id="chipLq"><span class="dot"></span>链路　--%</span>
+      <span class="chip" id="chipLoop"><span class="dot"></span>控制环 800 Hz　-- µs</span>
+      <span class="chip" id="chipHz"><span class="dot"></span>接收　0 Hz</span>
+    </div>
+    <span class="device">C2-FC20　/　CH592F · CH592X　/　BMI270</span>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="app-body">
+
+    <main class="workspace">
+      <!-- ==================== TAB 1: 3D FLIGHT HUD ==================== -->
+      <section class="tab-pane active" id="tab-hud">
+        <div class="flight-stage">
+          <div class="card-hdr">
+            <div class="model"><small>FLIGHT VIEW</small><h1>C2-FC20</h1><span>190 mm　·　X 型四轴　·　BMI270</span></div>
+            <div class="camera">
+              <button class="btn sm" aria-pressed="true" data-camera="iso" id="btnCamIso">等轴视角</button>
+              <button class="btn sm" data-camera="top" id="btnCamTop">俯视机架</button>
+              <button class="btn sm" data-camera="chase" id="btnCamChase">机尾追随</button>
+            </div>
+          </div>
+          <div class="viewport-3d" id="vp3d">
+            <div class="angles">
+            <span>横滚 · ROLL <b id="angleRoll">0.0°</b></span>
+            <span>俯仰 · PITCH <b id="anglePitch">0.0°</b></span>
+            <span>偏航 · YAW <b id="angleYaw">0.0°</b></span>
+          </div>
+            <div id="vpHudText"></div>
+            <span class="orbit-hint">拖动旋转 · 滚轮缩放</span>
+            <div class="vp-overlay-br">
+              <span class="chip cyan" style="pointer-events:none">▲　机头 +X</span>
+            </div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="lbl"><strong>M1</strong> 前左 · PB4</div><div class="val" id="kpiM1">0%</div><div class="bar-track"><div class="bar-val" id="barM1"></div></div></div>
+            <div class="kpi"><div class="lbl"><strong>M2</strong> 后左 · PB7</div><div class="val" id="kpiM2">0%</div><div class="bar-track"><div class="bar-val" id="barM2"></div></div></div>
+            <div class="kpi"><div class="lbl"><strong>M3</strong> 前右 · PA9</div><div class="val" id="kpiM3">0%</div><div class="bar-track"><div class="bar-val" id="barM3"></div></div></div>
+            <div class="kpi"><div class="lbl"><strong>M4</strong> 后右 · PA11</div><div class="val" id="kpiM4">0%</div><div class="bar-track"><div class="bar-val" id="barM4"></div></div></div>
+          </div>
+        </div>
+
+        <div class="instruments">
+          <div class="card horizon"><div class="card-hdr">
+            <span class="card-title">人工地平仪</span>
+            <span class="sub">PFD</span>
+          </div>
+          <canvas class="hud-cv" id="cvPfd" width="480" height="270"></canvas>
+
+          </div>
+          <div class="card commands"><div class="card-hdr">
+            <span class="card-title">飞控操作</span>
+            <span class="sub" id="hudFaultSummary">等待遥测</span>
+          </div>
+          <div class="actions">
+            <button class="btn cyan sm" data-cmd="cal_gyro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 1v5m0 12v5M1 12h5m12 0h5M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg>陀螺仪校准</button>
+            <button class="btn cyan sm" data-cmd="cal_level"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M5 8l7-4 7 4M5 16l7 4 7-4"/></svg>水平面校准</button>
+            <button class="btn purple sm" data-cmd="bind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8a6 6 0 0 0 0 8m6-8a6 6 0 0 1 0 8M6 5a10 10 0 0 0 0 14M18 5a10 10 0 0 1 0 14M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0"/></svg>2.4G 对频</button>
+            <button class="btn sm" data-cmd="get"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 0 1 15-5l2 3m0-6v6h-6M21 14a9 9 0 0 1-15 5l-2-3m0 6v-6h6"/></svg>同步参数</button>
+            <button class="btn green sm" data-cmd="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h12l5 5v13H3V3zM7 3v6h9V3M7 21v-8h10v8"/></svg>写入 Flash</button>
+            <button class="btn amber sm" data-cmd="reboot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v9M7 5a9 9 0 1 0 10 0"/></svg>重启飞控</button>
+          </div>
+          <div id="hudSimCtrl" style="display:none;gap:7px;flex-wrap:wrap;padding-top:4px;border-top:1px dashed var(--border)">
+            <span class="sub" style="align-self:center">仿真控制</span>
+            <button class="btn green sm" data-cmd="arm">模拟解锁飞行</button>
+            <button class="btn amber sm" data-cmd="disarm">模拟上锁降落</button>
+          </div>
+          <div id="hudFaultBadges" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: OSCILLOSCOPE & FFT ==================== -->
+      <section class="tab-pane" id="tab-scope">
+        <div class="card c-12">
+          <div class="card-hdr">
+            <span class="card-title">实时示波器</span>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <select id="selScopeGroup">
+                <option value="gyro">BMI270 陀螺仪 (°/s)</option>
+                <option value="acc">BMI270 加速度 (g)</option>
+                <option value="euler">欧拉角 Roll/Pitch/Yaw (°)</option>
+                <option value="motor">四路电机 PWM (0~2000)</option>
+              </select>
+              <button class="btn sm" id="btnScopePause">暂停波形</button>
+              <button class="btn sm" id="btnScopeClear">清空</button>
+              <button class="btn sm green" id="btnExportCsv">导出黑匣子 CSV</button>
+              <button class="btn sm purple" id="btnReplayCsv">回放 CSV</button>
+            </div>
+          </div>
+          <canvas class="hud-cv" id="cvScope" width="1120" height="270"></canvas>
+        </div>
+
+        <div class="card c-8">
+          <div class="card-hdr">
+            <span class="card-title">机架振动频谱　·　FFT</span>
+            <span class="sub" id="fftPeakTxt">主峰频率: -- Hz | 建议滤波: -- Hz</span>
+          </div>
+          <canvas class="hud-cv" id="cvFft" width="760" height="210"></canvas>
+        </div>
+
+        <div class="card c-4">
+          <div class="card-hdr"><span class="card-title">振动与采样统计</span></div>
+          <div class="kpi"><div class="lbl">陀螺 RMS 震动强度 (X / Y / Z)</div><div class="val" id="statRms" style="font-size:14px">0.0 / 0.0 / 0.0 °/s</div></div>
+          <div class="kpi"><div class="lbl">加速度模长 |A| (静置应 ≈ 1.00g)</div><div class="val" id="statAccNorm">1.00 g</div></div>
+          <div class="kpi"><div class="lbl">飞控 800Hz 控制环执行耗时</div><div class="val" id="statCpu">-- µs (0%)</div></div>
+          <div class="kpi"><div class="lbl">黑匣子缓存帧数</div><div class="val" id="statBbFrames">0 帧</div></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: PID & FILTER LAB ==================== -->
+      <section class="tab-pane" id="tab-pid">
+        <div class="card c-7">
+          <div class="card-hdr">
+            <span class="card-title">串级 PID 参数整定（橙色高亮表示未写入飞控）</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn sm" id="btnPidIndoor">室内稳飞预设</button>
+              <button class="btn sm" id="btnPidSport">室外运动预设</button>
+              <button class="btn sm purple" id="btnPidAcro">激进特技预设</button>
+            </div>
+          </div>
+
+          <div id="pidControlsContainer" style="display:flex;flex-direction:column;gap:6px"></div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+            <button class="btn cyan" id="btnPidApply">下发生效</button>
+            <button class="btn green" id="btnPidSave">下发并写入 DataFlash</button>
+            <button class="btn sm" id="btnPidExport">导出配置 JSON</button>
+            <button class="btn sm" id="btnPidImport">导入配置 JSON</button>
+            <button class="btn amber sm" data-cmd="defaults">恢复默认</button>
+          </div>
+        </div>
+
+        <div class="card c-5">
+          <div class="card-hdr"><span class="card-title">滤波器、2S 压降补偿 &amp; 响应曲线</span></div>
+          <div id="filterControlsContainer" style="display:flex;flex-direction:column;gap:6px"></div>
+          <canvas class="hud-cv" id="cvRateCurve" width="460" height="220"></canvas>
+          <div class="sub">提示：2S 空心杯从 8.4V 放到 6.8V 推力下降超 35%，强烈建议保持「2S 电池压降补偿」开启。</div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: AIRFRAME & MOTOR BENCH ==================== -->
+      <section class="tab-pane" id="tab-motor">
+        <div class="card c-5">
+          <div class="card-hdr">
+            <span class="card-title">C2-FC20 V2.0 物理布局与 BMI270 方向校核</span>
+            <span class="sub">WS2812 = 机头 (+X)</span>
+          </div>
+          <canvas class="hud-cv" id="cvBoardMap" width="440" height="300"></canvas>
+          <div style="display:flex;gap:8px;align-items:center">
+            <label style="color:var(--muted);font-size:12px">BMI270 旋转矩阵 (align):</label>
+            <select id="selAlign" style="flex:1">
+              <option value="0">0: CW0</option>
+              <option value="1">1: CW90</option>
+              <option value="2">2: CW180</option>
+              <option value="3">3: CW270</option>
+              <option value="4">4: CW0_FLIP</option>
+              <option value="5">5: CW90_FLIP</option>
+              <option value="6">6: CW180_FLIP</option>
+              <option value="7" selected>7: CW270_FLIP (V2.0 默认)</option>
+            </select>
+            <button class="btn cyan sm" id="btnApplyAlign">应用方向</button>
+          </div>
+          <div class="sub">检验口诀：手抬起 WS2812 机头 → Pitch 变正(+)；向右歪 → Roll 变正(+)；顺时针水平转 → Yaw 变正(+)。</div>
+        </div>
+
+        <div class="card c-7">
+          <div class="card-hdr">
+            <span class="card-title">无桨电机单路测试台（30 kHz PWM · 内置 5 秒自动停转保护）</span>
+            <button class="btn red sm" id="btnMotorEstop">立即急停 (SPACE)</button>
+          </div>
+
+          <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,171,0,0.1);border:1px solid rgba(255,171,0,0.45);color:var(--amber);font-weight:700;cursor:pointer">
+            <input type="checkbox" id="chkMotorSafety" />
+            我确认已卸下全部螺旋桨，且飞控处于上锁态 (DISARMED)（测试限幅 50%）
+          </label>
+
+          <div class="motor-grid">
+            <div class="motor-card">
+              <div class="mh"><span>M1 · 前左 FL (PB4 / PWM7)</span><span class="dir-cw" id="mDir1">↻ CW</span></div>
+              <input type="range" class="m-slider" data-m="1" min="0" max="500" value="0" disabled />
+              <div style="display:flex;justify-content:space-between" class="sub"><span id="mVal1">0 / 2000</span><span id="mVib1">震动: --</span></div>
+            </div>
+            <div class="motor-card">
+              <div class="mh"><span>M3 · 前右 FR (PA9 / TMR0)</span><span class="dir-ccw" id="mDir3">↺ CCW</span></div>
+              <input type="range" class="m-slider" data-m="3" min="0" max="500" value="0" disabled />
+              <div style="display:flex;justify-content:space-between" class="sub"><span id="mVal3">0 / 2000</span><span id="mVib3">震动: --</span></div>
+            </div>
+            <div class="motor-card">
+              <div class="mh"><span>M2 · 后左 RL (PB7 / PWM9)</span><span class="dir-ccw" id="mDir2">↺ CCW</span></div>
+              <input type="range" class="m-slider" data-m="2" min="0" max="500" value="0" disabled />
+              <div style="display:flex;justify-content:space-between" class="sub"><span id="mVal2">0 / 2000</span><span id="mVib2">震动: --</span></div>
+            </div>
+            <div class="motor-card">
+              <div class="mh"><span>M4 · 后右 RR (PA11 / TMR2)</span><span class="dir-cw" id="mDir4">↻ CW</span></div>
+              <input type="range" class="m-slider" data-m="4" min="0" max="500" value="0" disabled />
+              <div style="display:flex;justify-content:space-between" class="sub"><span id="mVal4">0 / 2000</span><span id="mVib4">震动: --</span></div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;align-items:center;padding:8px 10px;background:var(--surface);border-radius:8px;border:1px solid var(--border)">
+            <span style="font-weight:700;font-size:12px">总推联动:</span>
+            <input type="range" id="mSliderAll" min="0" max="350" value="0" style="flex:1;accent-color:var(--red)" disabled />
+            <button class="btn cyan sm" id="btnSeqSpin" disabled>一键顺序点动 M1→M4</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: RC & ARMING MONITOR ==================== -->
+      <section class="tab-pane" id="tab-rc">
+        <div class="card c-7">
+          <div class="card-hdr">
+            <span class="card-title">遥控通道　·　Mode 2</span>
+            <div class="metric-group">
+              <button class="btn sm" data-cmd="bind">飞控进入对频</button>
+              <button class="btn cyan sm" id="btnCal" aria-expanded="false" aria-controls="rcCal">摇杆校准</button>
+            </div>
+          </div>
+          <section id="rcCal" hidden>
+            <div class="card-hdr">
+              <strong id="calSource">等待遥控器</strong>
+              <button class="btn sm" id="calDemo" hidden>演示流程</button>
+            </div>
+            <ol id="calSteps"><li>静置采样</li><li>全行程</li><li>回中确认</li><li>保存</li></ol>
+            <div class="cal-note">
+              <strong id="calTitle" role="status"></strong>
+              <div id="calHint"></div>
+            </div>
+            <table class="cal-table">
+              <thead><tr><th>通道</th><th>最小</th><th>当前 ADC</th><th>最大</th><th>行程</th><th>状态</th></tr></thead>
+              <tbody id="calRows"></tbody>
+            </table>
+            <div class="cal-help">保持 SW2 在上锁位，拆下桨叶，停止电机测试。确认保存前可长按 SW4 关机取消。关闭面板不会退出遥控器校准。</div>
+          </section>
+          <div id="rcMonitor">
+          <canvas class="hud-cv" id="cvGimbals" width="660" height="270"></canvas>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="lbl">横滚 · ROLL</div><div class="val" id="rcVal0">0</div><div class="bar-track"><div class="bar-val" id="rcBar0"></div></div></div>
+            <div class="kpi"><div class="lbl">俯仰 · PITCH</div><div class="val" id="rcVal1">0</div><div class="bar-track"><div class="bar-val" id="rcBar1"></div></div></div>
+            <div class="kpi"><div class="lbl">偏航 · YAW</div><div class="val" id="rcVal2">0</div><div class="bar-track"><div class="bar-val" id="rcBar2"></div></div></div>
+            <div class="kpi"><div class="lbl">油门 · THR</div><div class="val" id="rcVal3">0</div><div class="bar-track"><div class="bar-val green" id="rcBar3"></div></div></div>
+          </div>
+          <div class="sub" id="rcNotice"></div>
+          </div>
+        </div>
+
+        <div class="card c-5">
+          <div class="card-hdr"><span class="card-title">飞控 5 项安全解锁门禁（全绿方可拨上 SW2 解锁）</span></div>
+          <div class="gate-grid" style="grid-template-columns:1fr 1fr">
+            <div class="gate-item" id="gateImu">1. BMI270 陀螺已校准</div>
+            <div class="gate-item" id="gateRx">2. 2.4G 遥控链路在线</div>
+            <div class="gate-item" id="gateThr">3. 油门归零 (&lt; 5%)</div>
+            <div class="gate-item" id="gateTilt">4. 机身水平 (&lt; 25°)</div>
+            <div class="gate-item" id="gateVbat" style="grid-column:span 2">5. 2S 电池电压安全 (&gt; 6.6V)</div>
+          </div>
+
+          <div class="card-hdr" style="margin-top:6px"><span class="card-title">C2-Remoter V2.0 遥控手势速查</span></div>
+          <div class="hw-summary" style="font-size:11.5px;line-height:1.65">
+            • <b>软开关机</b>：长按左键 <code>SW4 (PWR)</code> 1.0s 开机 / 1.5s 关机 (~22µA)<br/>
+            • <b>摇杆校准</b>：点击左侧「摇杆校准」，跟随提示操作<br/>
+            • <b>一键对频</b>：关机按住右键 <code>SW5 (LED)</code> + 开机 → 四升音配对成功<br/>
+            • <b>飞行模式</b>：短按 <code>SW4</code> 切换 稳低(20°) / 稳高(40°) / Acro<br/>
+            • <b>微调操作</b>：五向键步进 0.5°；长按 <code>TRIM_OK</code> 2s 归零微调
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: FIRMWARE BUILD & FLASH HUB ==================== -->
+      <section class="tab-pane" id="tab-fw">
+        <div class="card c-12">
+          <div class="card-hdr">
+            <span class="card-title">CH592 双端固件编译与产物中心 (CMake + Ninja + riscv-none-embed-gcc)</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn sm" id="btnFwScan">↻ 刷新产物</button>
+              <button class="btn sm" id="btnFwOpenDir">打开 build 目录</button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="sub">工具链 bin 目录 (可选, PATH 已配置可留空):</span>
+            <input type="text" id="inpToolchainDir" style="flex:1" placeholder="例如 C:/MounRiver/.../RISC-V Embedded GCC/bin" />
+            <button class="btn cyan" id="btnFwBuild">一键重新编译双端固件</button>
+          </div>
+
+          <table class="fw-tbl">
+            <thead><tr><th>固件文件名</th><th>状态</th><th>大小</th><th>SHA-256 (前16位)</th><th>构建时间</th></tr></thead>
+            <tbody id="fwTableBody"><tr><td colspan="5" style="color:var(--muted)">点击「刷新产物」扫描 03_Software/01_Firmware/build/ ...</td></tr></tbody>
+          </table>
+
+          <pre class="terminal" id="fwBuildLog" style="height:210px">等待编译指令...</pre>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 7: PRO CLI & DIAGNOSTICS ==================== -->
+      <section class="tab-pane" id="tab-cli">
+        <div class="card c-12">
+          <div class="card-hdr">
+            <span class="card-title">飞控 CLI 专家终端 &amp; 诊断包导出</span>
+            <div style="display:flex;gap:8px;align-items:center">
+              <label class="sub" style="cursor:pointer"><input type="checkbox" id="chkShowRawT" /> 显示原始 $T 遥测帧</label>
+              <button class="btn sm purple" id="btnExportDiag">导出诊断报告 JSON</button>
+              <button class="btn sm" id="btnCliClear">清屏</button>
+            </div>
+          </div>
+          <div class="chip-bar">
+            <span class="cmd-chip" data-cmd="help">help</span>
+            <span class="cmd-chip" data-cmd="status">status</span>
+            <span class="cmd-chip" data-cmd="get">get</span>
+            <span class="cmd-chip" data-cmd="cal_gyro">cal_gyro</span>
+            <span class="cmd-chip" data-cmd="cal_level">cal_level</span>
+            <span class="cmd-chip" data-cmd="bind">bind</span>
+            <span class="cmd-chip" data-cmd="save">save</span>
+            <span class="cmd-chip" data-cmd="defaults">defaults</span>
+            <span class="cmd-chip" data-cmd="stop">stop</span>
+            <span class="cmd-chip" data-cmd="reboot">reboot</span>
+          </div>
+          <pre class="terminal" id="cliTerm" style="height:370px">C2 Ground Studio 终端就绪。请选择串口连接或点击顶部「仿真演示」体验全部功能。</pre>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="cliInput" style="flex:1;font-family:ui-monospace,Consolas,monospace" placeholder="输入飞控 CLI 命令（支持 ↑/↓ 历史记录）..." />
+            <button class="btn cyan" id="btnCliSend">发送</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

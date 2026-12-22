@@ -10,11 +10,13 @@ fp-info-cache
 *.bck
 *.000
 
-# Embedded build outputs
+# Embedded & Host App build outputs
 build/
 Build/
 Debug/
 Release/
+node_modules/
+dist/
 *.o
 *.d
 *.obj

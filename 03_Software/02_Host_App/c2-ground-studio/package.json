@@ -1,0 +1,17 @@
+{
+  "name": "c2-ground-studio",
+  "version": "2.0.0",
+  "description": "C2-CH592 Flight Controller & Remote Avionics Ground Control Station (Electron)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "dependencies": {
+    "serialport": "^12.0.0",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0"
+  }
+}

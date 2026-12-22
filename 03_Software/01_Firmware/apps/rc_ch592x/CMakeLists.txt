@@ -1,0 +1,16 @@
+add_c2_firmware(c2_rc_ch592x
+    SOURCES
+        ${CMAKE_SOURCE_DIR}/bsp/board_rc_v2/hal_rc_periph.c
+        rc_config.c
+        input/stick_input.c
+        input/switch_key.c
+        link/tx_rf_phy.c
+        hmi/buzzer_melody.c
+        hmi/led_pattern.c
+        main.c
+    INCLUDES
+        ${CMAKE_SOURCE_DIR}/bsp/board_rc_v2
+        ${CMAKE_CURRENT_SOURCE_DIR}
+    DEFINES
+        C2_TARGET_RC=1
+)
