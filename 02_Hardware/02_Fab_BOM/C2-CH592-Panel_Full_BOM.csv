@@ -1,0 +1,38 @@
+﻿序号,Comment,Designator,Footprint,JLCPCB Part #,Quantity,Mount,型号(MPN),品牌,采购渠道,立创参考单价(¥),小计(¥),立创链接,Note
+1,32MHz 10ppm 8pF,"FC1_Y1,FC2_Y1,Y1",Crystal_SMD_2016-4Pin_2.0x1.6mm,C2965582,3,SMT,XL7EL89CKI-111YLC-32M,YXC(扬兴),立创现货,0.4703,1.41,https://item.szlcsc.com/3357718.html,32MHz 8pF 2016无源晶振（控+飞控共用）
+2,SE2060,"FC1_Q1,FC1_Q2,FC1_Q3,FC1_Q4,FC2_Q1,FC2_Q2,FC2_Q3,FC2_Q4",PDFN3x3-8L_SE2060,C238663,8,SMT,SE2060,SINO-IC(光宇睿芯),立创现货,0.5092,4.07,https://item.szlcsc.com/237913.html,20V 60A 11mΩ@2.5V 电机驱动 N-MOS（立创已匹配现货 C238663）
+3,TP4056,U4,SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.3mm,C16581,1,SMT,TP4056-42-ESOP8,TOPPOWER(拓微),立创现货,1.1210,1.12,https://item.szlcsc.com/17264.html,1A 单节锂电线性充电 IC（R11=1k）
+4,RT9080-33GJ5,"FC1_U2,FC2_U2,U2",SOT-23-5,C841192,3,SMT,RT9080-33GJ5,RICHTEK(立锜),立创现货,0.7218,2.17,https://item.szlcsc.com/897967.html,3.3V 600mA 2µA低功耗 LDO（控+飞控共用）
+5,AMS1117-5.0V,"FC1_U1,FC2_U1",SOT-89-3,C7473143,2,SMT,AMS1117-5.0V,MSKSEMI(美森科),立创现货,0.2770,0.55,https://item.szlcsc.com/8533517.html,5V 1A 紧凑 SOT-89 LDO（2S→5V）
+6,DSK34,"FC1_D1,FC1_D2,FC1_D3,FC1_D4,FC2_D1,FC2_D2,FC2_D3,FC2_D4",SOD-123FL_MDD_DSK34,C41029,8,SMT,DSK34,MDD(辰达),立创现货,0.2222,1.78,https://item.szlcsc.com/42013.html,40V 3A 电机续流肖特基二极管
+7,AO3400A,Q1,SOT-23,C20917,1,SMT,AO3400A,AOS,立创现货,0.4794,0.48,https://item.szlcsc.com/21629.html,无源蜂鸣器 N-MOS 驱动管
+8,AO3401A,Q2,SOT-23,C15127,1,SMT,AO3401A,AOS,立创现货,0.4835,0.48,https://item.szlcsc.com/15801.html,P-MOS 休眠负载开关（关机断摇杆电）
+9,1N5819WS,"FC1_D6,FC2_D6",D_SOD-323,C191023,2,SMT,1N5819WS,HKT(合科泰),立创现货,0.0622,0.12,https://item.szlcsc.com/213850.html,5V→4.55V 板载灯珠降压二极管
+10,TS-1187A-B-A-B,"SW4,SW5",SW_Push_1P1T_XKB_TS-1187A,C318884,2,SMT,TS-1187A-B-A-B,XKB(星坤),立创现货,0.1195,0.24,https://item.szlcsc.com/299976.html,5.1×5.1mm 贴片轻触键（开关机/灯效）
+11,XL-1010RGBC-2812B,"FC1_D5,FC2_D5",LED_XL-1010RGBC-2812B_1.0x1.0mm,C5349953,2,SMT,XL-1010RGBC-2812B,XINGLIGHT(成兴光),立创现货,0.4558,0.91,https://item.szlcsc.com/6136402.html,飞控板边 1010 RGB 幻彩灯珠
+12,GH1.25 4P SM04B,"FC1_J9,FC2_J9",JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal,C189895,2,SMT,SM04B-GHS-TB(LF)(SN),JST,立创现货,1.8664,3.73,https://item.szlcsc.com/207060.html,外置 ELRS / UART1 4P 带锁卧贴座
+13,GH1.25 3P SM03B,"FC1_J10,FC2_J10",JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal,C514175,2,SMT,SM03B-GHS-TB(LF)(SN),JST,立创现货,1.2228,2.45,https://item.szlcsc.com/529631.html,外接灯带 3P 带锁卧贴座
+14,PH1.25 2P XDWF,"FC1_J5,FC1_J6,FC1_J7,FC1_J8,FC2_J5,FC2_J6,FC2_J7,FC2_J8",LX_XDWF-1251-02P_Vertical,C7527572,8,SMT,XDWF-1251-02P,LX(连欣),立创现货,0.2347,1.88,https://item.szlcsc.com/8623293.html,1.25mm 2P 立式电机插座（M1~M4）
+15,LED 0603 Blue,D2,LED_0603_1608Metric,C19712531,1,SMT,SZYY0603B1,yongyu(永裕光电),立创现货,0.0473,0.05,https://item.szlcsc.com/21025035.html,飞行模式蓝灯（PA11，已按立创单更新 C19712531）
+16,LED 0603 Green,D5,LED_0603_1608Metric,C12624,1,SMT,KT-0603G,KENTO,立创现货,0.0724,0.07,https://item.szlcsc.com/13258.html,充电充满绿灯（已按立创单更新 C12624）
+17,LED 0603 Red,"D1,D4",LED_0603_1608Metric,C2286,2,SMT,KT-0603R,KENTO,立创现货,0.0466,0.09,https://item.szlcsc.com/2659.html,D1=对频红灯，D4=充电红灯
+18,10uF 25V X5R,"C20,C22,FC1_C4,FC2_C4",C_0603_1608Metric,C96446,4,SMT,CL10A106MA8NRNC,SAMSUNG(三星),立创现货,0.1712,0.68,https://item.szlcsc.com/97651.html,2S VBAT / TP4056 电源主滤波
+19,4.7uF 10V X5R,"C2,C9,C12,FC1_C7,FC1_C9,FC1_C11,FC2_C7,FC2_C9,FC2_C11",C_0402_1005Metric,C23733,9,SMT,CL05A475MP5NRNC,SAMSUNG(三星),立创现货,0.0385,0.35,https://item.szlcsc.com/24469.html,3.3V LDO / CH592 VDD33 & VDCIA 主滤波
+20,470nF 10V X5R,"C13,FC1_C13,FC2_C13",C_0402_1005Metric,C47339,3,SMT,CL05A474KP5NNNC,SAMSUNG(三星),立创现货,0.0446,0.13,https://item.szlcsc.com/48344.html,CH592 VINTA 内部模拟稳压电容
+21,100nF 25V X7R,"C10,FC1_C10,FC1_C12,FC1_C18,FC2_C10,FC2_C12,FC2_C18",C_0402_1005Metric,C56392,7,SMT,0402B104K250NT,FH(风华),立创现货,0.0261,0.18,https://item.szlcsc.com/57421.html,MCU / IMU 电源退耦电容
+22,100k 1%,"FC1_R5,FC2_R5,R5,R6,R16",R_0402_1005Metric,C25741,5,SMT,0402WGF1003TCE,UNI-ROYAL(厚声),立创现货,0.0055,0.03,https://item.szlcsc.com/26484.html,电池分压 / Q2 休眠上拉电阻
+23,47k 1%,"FC1_R6,FC2_R6",R_0402_1005Metric,C25792,2,SMT,0402WGF4702TCE,UNI-ROYAL(厚声),立创现货,0.0102,0.02,https://item.szlcsc.com/26535.html,2S VBAT 电池分压下电阻
+24,22R 1%,"FC1_R13,FC1_R15,FC1_R17,FC1_R19,FC2_R13,FC2_R15,FC2_R17,FC2_R19",R_0402_1005Metric,C25092,8,SMT,0402WGF220JTCE,UNI-ROYAL(厚声),立创现货,0.0059,0.05,https://item.szlcsc.com/25835.html,MOSFET 栅极串联限流电阻
+25,10k 1%,"FC1_R14,FC1_R16,FC1_R18,FC1_R20,FC2_R14,FC2_R16,FC2_R18,FC2_R20,R8",R_0402_1005Metric,C25744,9,SMT,0402WGF1002TCE,UNI-ROYAL(厚声),立创现货,0.0055,0.05,https://item.szlcsc.com/26487.html,MOSFET 栅极下拉电阻
+26,0R 1%,"FC1_R23,FC2_R23",R_0402_1005Metric,C17168,2,SMT,0402WGF0000TCE,UNI-ROYAL(厚声),立创现货,0.0060,0.01,https://item.szlcsc.com/17853.html,R23=焊0Ω选QMI8658C（不焊选BMI270）
+27,1k 1%,"R1,R2,R9,R11,R13,R14",R_0402_1005Metric,C11702,6,SMT,0402WGF1001TCE,UNI-ROYAL(厚声),立创现货,0.0058,0.03,https://item.szlcsc.com/12256.html,LED 限流 + R9 蜂鸣器泄放 + R11 TP4056 PROG
+28,CH592X,U1,VQFN-32-1EP_4x4mm_P0.4mm_EP2.8x2.8mm,,1,SMT,CH592X,WCH(沁恒),淘宝自采,,,,原立创参考号 C42442063（改淘宝自采）；遥控器主控 MCU（RISC-V 2.4G + BLE 5.4，内置LDO）
+29,CH592F,"FC1_U3,FC2_U3",WQFN-28-1EP_4x4mm_P0.4mm_EP2.7x2.7mm,,2,SMT,CH592F,WCH(沁恒),淘宝自采,,,,原立创参考号 C39831287（改淘宝自采）；飞控主控 MCU（RISC-V 2.4G + BLE 5.4，内置LDO）
+30,TM-4175-B-A,SW1,SW_5Way_TM-4175-B-A,,1,SMT,TM-4175-B-A,XKB(星坤),淘宝自采,,,,原立创参考号 C465995（改淘宝自采）；7.5×7.5mm H5 五向微调按键
+31,QMI8658C,"FC1_U4,FC2_U4",LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y,,2,SMT,QMI8658C,QST(上海矽睿),淘宝自采,,,,原立创参考号 C2842151（改淘宝自采）；六轴 IMU（焊R23=0Ω选QMI8658C；不焊兼容BMI270；立创需询价MOQ50建议淘宝买）
+32,1207-P6.5MM Passive Buzzer,BZ1,Buzzer_1207_P6.5mm,C49246964,1,THT(手焊),1207-P6.5MM,XHXDZ(兴华鑫),立创现货,0.1947,0.19,https://item.szlcsc.com/51674933.html,Ø12×7mm 脚距6.5mm 4kHz 无源压电蜂鸣器
+33,J16_B5K Joystick Left,JS1,Joystick_J16_6P,,1,THT(手焊),J16-B5K-THROTTLE,国产,淘宝自采,,,,左手电位器摇杆（油门不回中+航向自复位，B5K）
+34,J16_B5K Joystick Right,JS2,Joystick_J16_6P,,1,THT(手焊),J16-B5K-CENTER,国产,淘宝自采,,,,右手电位器摇杆（俯仰/横滚双轴自复位，B5K）
+35,MTS102 3P2P Toggle Blue,"SW2,SW3",SW_Toggle_MTS102_Vertical,,2,THT(手焊),MTS102-BLUE-3P2P,国产,淘宝自采,,,,立式肩键 蓝色3脚2档钮子开关（原立创C4949834为错误待确认件，已清空走淘宝）
+36,220uF 16V Electrolytic Cap,"FC1_J1_CAP,FC2_J1_CAP",Radial_D6.3mm,C2833300,2,外接手焊,01EC1801,KNSCHA(科尼盛),立创现货,0.1475,0.29,https://item.szlcsc.com/2993435.html,Ø6.3×11mm 220uF 16V 插件电解（后期并焊2S焊盘替代C42）
+DNP,DNP_10k,"FC1_R24,FC2_R24",R_0402_1005Metric,,0,DNP(不焊),,,不采购,,,,预留位（焊R23=0Ω选QMI8658C，R24不焊）

@@ -35,6 +35,8 @@
 	)
 	(setup
 		(pad_to_mask_clearance 0)
+		(aux_axis_origin 90 141)
+		(grid_origin 90 141)
 		(allow_soldermask_bridges_in_footprints no)
 		(tenting
 			(front yes)
@@ -63,7 +65,7 @@
 			(svgprecision 4)
 			(plotframeref no)
 			(mode 1)
-			(useauxorigin no)
+			(useauxorigin yes)
 			(pdf_front_fp_property_popups yes)
 			(pdf_back_fp_property_popups yes)
 			(pdf_metadata yes)
