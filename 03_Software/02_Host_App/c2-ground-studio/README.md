@@ -16,7 +16,7 @@
 3. **串级 PID 调参台**：滑块/微调联动、未写参橙色 Diff 高亮、3 套飞行预设（室内稳飞/室外运动/激进特技）、JSON 配置导入导出、2S 压降补偿开关。
 4. **机架方向 & 电机台**：C2-FC20 V2.0 物理 PCB 映射图（`M1=FL / M2=RL / M3=FR / M4=RR`）、BMI270 方向在线校核、无桨单路/总推/顺序点动测试 + 单电机震动 RMS 检测 + 全局空格键急停。
 5. **遥控器 & 解锁门禁**：双虚拟摇杆（美国手 Mode 2）+ 飞控 5 项安全解锁门禁实时红绿灯 + 遥控手势速查。
-6. **固件编译与烧录中心**：自动扫描 `03_Software/01_Firmware/build/` 中的 `.hex/.bin`（含大小与 SHA-256），支持在上位机内一键调用 `CMake + Ninja` 重新编译双端固件。
+6. **固件编译与 WCH-Link 烧录中心**：自动扫描 `03_Software/01_Firmware/build/` 中的 `.hex/.bin`（含大小与 SHA-256），支持在上位机内一键调用 `CMake + Ninja` 重新编译双端固件，并内置 **WCH-Link / WCH-LinkE (SWD) 在线烧录台**（通过 `05_Tools/wlink/wlink.exe` 一键烧录飞控 `CH592F` / 遥控器 `CH592X`、读取芯片状态、擦除、复位、DAP→RV 模式切换、探针供电控制及 Windows 驱动诊断）。
 7. **CLI 终端 & 诊断**：命令历史（`↑/↓`）、快捷指令片、原始 `$T` 抓包开关、一键导出诊断报告 JSON。
 8. **内置物理仿真演示模式 (`SIM`)**：不接硬件即可点击顶部「🎮 仿真演示」体验全部 3D 姿态、FFT 频谱、PID、电机测试与黑匣子回放功能。
 
@@ -38,4 +38,13 @@
 
 ## 验证
 
-运行 `npm.cmd start -- --smoke-dir <输出目录>` 可检查仿真界面、校准演示和模拟串口事件。固件主机测试位于 [tests](../../01_Firmware/tests/)，模拟 ADC、存储和状态输入，不覆盖射频时序、实际 Flash 写入与电机输出。
+运行 `npm.cmd start -- --smoke-dir <输出目录>` 可检查仿真界面、校准演示、模拟串口事件与 WCH-Link 固件管理页。固件主机测试位于 [tests](../../01_Firmware/tests/)，模拟 ADC、存储和状态输入，不覆盖射频时序、实际 Flash 写入与电机输出。
+
+## 打包独立 EXE（仅附带最新固件）
+
+```powershell
+cd 03_Software\02_Host_App\c2-ground-studio
+npm.cmd run pack:win
+```
+
+`stage_release.js` 会在每次打包前清空暂存目录，仅从 `03_Software/01_Firmware/build/` 收集最新 4 份双端固件（`c2_fc_ch592f.hex/.bin` 与 `c2_rc_ch592x.hex/.bin` + `manifest.json`）以及内置 `wlink.exe` 与 WHQL 签名驱动，最终生成免安装单文件 `dist/C2-Ground-Studio-v2.0.0-win-x64.exe`（发布归档位于 `07_Releases/`）。独立版运行后自动隐藏源码编译栏，并支持直接一键烧录随包固件或打开内置固件目录。

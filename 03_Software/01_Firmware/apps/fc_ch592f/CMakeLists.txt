@@ -1,3 +1,5 @@
+option(C2_FC_ENABLE_ELRS "Allow CRSF to take over the Studio UART" OFF)
+
 add_c2_firmware(c2_fc_ch592f
     SOURCES
         ${CMAKE_SOURCE_DIR}/bsp/board_fc_v2/hal_motor_fc.c
@@ -17,6 +19,7 @@ add_c2_firmware(c2_fc_ch592f
         ${CMAKE_CURRENT_SOURCE_DIR}
     DEFINES
         C2_TARGET_FC=1
+        C2_FC_ENABLE_ELRS=$<BOOL:${C2_FC_ENABLE_ELRS}>
 )
 
 # Enable float formatting/parsing in newlib-nano for WebSerial JSON telemetry & CLI

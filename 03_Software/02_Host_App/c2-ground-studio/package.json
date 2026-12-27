@@ -2,16 +2,77 @@
   "name": "c2-ground-studio",
   "version": "2.0.0",
   "description": "C2-CH592 Flight Controller & Remote Avionics Ground Control Station (Electron)",
+  "author": "C2-CH592 DIY",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dev": "electron . --dev"
+    "dev": "electron . --dev",
+    "stage:release": "node scripts/stage_release.js",
+    "pack:win": "node scripts/stage_release.js && electron-builder --win portable --x64"
   },
   "dependencies": {
     "serialport": "^12.0.0",
     "three": "^0.170.0"
   },
   "devDependencies": {
-    "electron": "^33.2.0"
+    "electron": "^33.2.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.c2ch592.groundstudio",
+    "productName": "C2 Ground Studio",
+    "directories": {
+      "output": "dist"
+    },
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/@serialport/bindings-cpp/prebuilds/win32-x64/**"
+    ],
+    "npmRebuild": false,
+    "files": [
+      "main.js",
+      "preload.js",
+      "wlink_bridge.js",
+      "package.json",
+      "renderer/**/*",
+      "assets/icon.ico",
+      "node_modules/**/*",
+      "!node_modules/three/examples/**",
+      "!node_modules/three/src/**",
+      "!node_modules/three/build/three.cjs",
+      "!node_modules/three/build/three.module.min.js",
+      "!node_modules/three/build/three.webgpu*",
+      "!node_modules/@serialport/bindings-cpp/prebuilds/android-*/**",
+      "!node_modules/@serialport/bindings-cpp/prebuilds/darwin-*/**",
+      "!node_modules/@serialport/bindings-cpp/prebuilds/linux-*/**",
+      "!node_modules/@serialport/bindings-cpp/prebuilds/win32-ia32/**",
+      "!node_modules/@serialport/bindings-cpp/src/**",
+      "!dist/**",
+      "!release_stage/**",
+      "!scripts/**"
+    ],
+    "extraResources": [
+      {
+        "from": "release_stage/firmware",
+        "to": "firmware"
+      },
+      {
+        "from": "release_stage/tools",
+        "to": "tools"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "artifactName": "C2-Ground-Studio-v${version}-win-x64.exe",
+      "requestedExecutionLevel": "asInvoker"
+    }
   }
 }

@@ -92,6 +92,7 @@ void rx_mgr_init(void) {
         pt1_init(&s_rc_lpf[i], 45.0f, 1.0f / 800.0f);
     }
 
+#if defined(C2_FC_ENABLE_ELRS) && C2_FC_ENABLE_ELRS
     /* Decide internal RF_PHY vs external ELRS CRSF */
     if (g_fc_cfg.rx_src == C2_RX_SRC_CRSF) {
         s_rx.using_crsf = true;
@@ -101,6 +102,10 @@ void rx_mgr_init(void) {
         /* AUTO: sample PB10 RX_SEL hardware strap (HIGH=internal RF_PHY, LOW=external ELRS) */
         s_rx.using_crsf = !hal_fc_rx_sel_internal();
     }
+#else
+    /* Reserve J9 for Studio even with a low PB10 or a saved CRSF setting. */
+    s_rx.using_crsf = false;
+#endif
 
     if (s_rx.using_crsf) {
         hal_fc_uart1_init(CRSF_BAUDRATE);

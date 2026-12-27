@@ -1,4 +1,5 @@
 import { setupCalibration } from './calibration.js';
+import { setupWlinkFlasher } from './wlink.js';
 import { QuadScene3D } from './scene3d.js';
 import {
   drawPfd, drawScope, computeFftMagnitude, drawFft,
@@ -66,6 +67,7 @@ state.draftParams = { ...state.fcParams };
 const $ = (id) => document.getElementById(id);
 
 const calibration=setupCalibration();
+const wlink = setupWlinkFlasher({ showToast });
 let staleTimer;
 let liveState = null;
 function invalidateTelemetry(message) {
@@ -523,7 +525,7 @@ function wireEvents() {
       document.querySelector('.workspace').scrollTop = 0;
       $(`tab-${tab}`).classList.add('active');
       if (tab === 'hud') setTimeout(() => quad3d.resize(), 40);
-      if (tab === 'fw') scanFirmwareArtifacts();
+      if (tab === 'fw') { scanFirmwareArtifacts(); wlink.probe(true); }
     };
   });
 
@@ -772,6 +774,35 @@ function wireEvents() {
 
 async function scanFirmwareArtifacts() {
   const res = await window.c2.fw.scan();
+  wlink.syncArtifacts(res.items);
+
+  const canBuild = res.canBuild !== false;
+  const buildCtrl = $('fwBuildControls');
+  const buildLog = $('fwBuildLog');
+  const titleEl = $('fwCardTitle');
+  const openBtn = $('btnFwOpenDir');
+  const manifestChip = $('chipFwManifest');
+
+  if (buildCtrl) buildCtrl.hidden = !canBuild;
+  if (buildLog) buildLog.hidden = !canBuild;
+  if (titleEl) {
+    titleEl.textContent = canBuild
+      ? 'CH592 双端固件编译与产物中心 (CMake + Ninja + riscv-none-embed-gcc)'
+      : '随包最新固件清单 (CH592F 飞控 · CH592X 遥控器)';
+  }
+  if (openBtn) openBtn.textContent = canBuild ? '打开 build 目录' : '打开固件目录';
+  if (manifestChip) {
+    if (res.manifest && res.manifest.gitCommit) {
+      manifestChip.hidden = false;
+      manifestChip.innerHTML = `<span class="dot"></span>最新固件 · ${res.manifest.gitCommit}`;
+    } else if (res.packaged) {
+      manifestChip.hidden = false;
+      manifestChip.innerHTML = '<span class="dot"></span>随包内置最新固件';
+    } else {
+      manifestChip.hidden = true;
+    }
+  }
+
   const tbody = $('fwTableBody');
   tbody.innerHTML = '';
   res.items.forEach(it => {
@@ -783,9 +814,11 @@ async function scanFirmwareArtifacts() {
         <td>${(it.size / 1024).toFixed(1)} KB (${it.size} B)</td>
         <td>${it.sha256}</td>
         <td>${new Date(it.mtime).toLocaleString()}</td>
+        <td><button class="btn cyan sm btn-row-flash">WCH-Link 烧录</button></td>
       `;
+      tr.querySelector('.btn-row-flash').onclick = () => wlink.flashArtifact(it);
     } else {
-      tr.innerHTML = `<td>${it.name}</td><td style="color:var(--muted)">未构建</td><td>--</td><td>--</td><td>--</td>`;
+      tr.innerHTML = `<td>${it.name}</td><td style="color:var(--muted)">未构建</td><td>--</td><td>--</td><td>--</td><td style="color:var(--muted)">--</td>`;
     }
     tbody.appendChild(tr);
   });
@@ -796,7 +829,8 @@ buildParamSliders();
 syncDraftToInputs();
 wireEvents();
 await refreshPorts();
-scanFirmwareArtifacts();
+await scanFirmwareArtifacts();
+wlink.probe(true);
 requestAnimationFrame(animLoop);
 
 /* Auto-start Simulation Demo when no physical COM port is connected so UI comes alive instantly */

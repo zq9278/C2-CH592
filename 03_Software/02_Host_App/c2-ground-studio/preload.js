@@ -23,5 +23,20 @@ contextBridge.exposeInMainWorld('c2', {
     openBuildDir: () => ipcRenderer.invoke('fw:openBuildDir'),
     build:        (toolchainDir) => ipcRenderer.invoke('fw:build', { toolchainDir }),
     onLog:        (cb) => ipcRenderer.on('fw:log', (_e, chunk) => cb(chunk))
+  },
+  wlink: {
+    probe:      (opts) => ipcRenderer.invoke('wlink:probe', opts),
+    status:     (opts) => ipcRenderer.invoke('wlink:status', opts),
+    flash:      (opts) => ipcRenderer.invoke('wlink:flash', opts),
+    erase:      (opts) => ipcRenderer.invoke('wlink:erase', opts),
+    reset:      (opts) => ipcRenderer.invoke('wlink:reset', opts),
+    modeSwitch: (opts) => ipcRenderer.invoke('wlink:modeSwitch', opts),
+    setPower:   (opts) => ipcRenderer.invoke('wlink:setPower', opts),
+    cancel:        ()     => ipcRenderer.invoke('wlink:cancel'),
+    pickFile:      ()     => ipcRenderer.invoke('wlink:pickFile'),
+    pickTool:      ()     => ipcRenderer.invoke('wlink:pickTool'),
+    installDriver: ()     => ipcRenderer.invoke('wlink:installDriver'),
+    onLog:         (cb)   => ipcRenderer.on('wlink:log', (_e, chunk) => cb(chunk)),
+    onProgress: (cb)   => ipcRenderer.on('wlink:progress', (_e, info) => cb(info))
   }
 });

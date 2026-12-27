@@ -17,6 +17,7 @@ Debug/
 Release/
 node_modules/
 dist/
+release_stage/
 *.o
 *.d
 *.obj

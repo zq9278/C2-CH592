@@ -330,27 +330,148 @@
 
       <!-- ==================== TAB 6: FIRMWARE BUILD & FLASH HUB ==================== -->
       <section class="tab-pane" id="tab-fw">
+        <!-- WCH-Link / WCH-LinkE SWD Flasher -->
         <div class="card c-12">
           <div class="card-hdr">
-            <span class="card-title">CH592 双端固件编译与产物中心 (CMake + Ninja + riscv-none-embed-gcc)</span>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <span class="card-title">WCH-Link / WCH-LinkE 在线烧录台 (CH592F 飞控 · CH592X 遥控器)</span>
+              <span class="chip" id="chipWlinkState"><span class="dot"></span>正在检测探针...</span>
+              <span class="chip cyan" id="chipWlinkUart" hidden><span class="dot"></span>板载串口</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn sm" id="btnWlinkProbe">↻ 检测探针</button>
+              <button class="btn sm" id="btnWlinkStatus">读取芯片</button>
+              <button class="btn sm green" id="btnWlinkReset">复位运行</button>
+              <button class="btn sm amber" id="btnWlinkErase">擦除 Flash</button>
+              <button class="btn sm purple" id="btnWlinkModeRv" hidden>切换 RV 模式</button>
+              <button class="btn sm" id="btnWlinkLogClear">清空日志</button>
+            </div>
+          </div>
+
+          <div class="wlink-alert" id="wlinkAlert" hidden></div>
+
+          <div class="wlink-targets">
+            <div class="wlink-target-card">
+              <div class="wlink-target-hdr">
+                <div>
+                  <strong>飞控主板 · C2-FC20-CH592</strong>
+                  <span class="sub">CH592F (448KB Flash @ 0x00000000) · J2 4P SWD</span>
+                </div>
+                <button class="btn cyan" id="btnFlashFc" disabled>烧录飞控固件</button>
+              </div>
+              <div class="sub wlink-meta" id="fcFlashMeta">等待扫描构建产物...</div>
+            </div>
+
+            <div class="wlink-target-card">
+              <div class="wlink-target-hdr">
+                <div>
+                  <strong>遥控手柄 · C2-Remoter-CH592</strong>
+                  <span class="sub">CH592X (448KB Flash @ 0x00000000) · J2 4P SWD</span>
+                </div>
+                <button class="btn cyan" id="btnFlashRc" disabled>烧录遥控固件</button>
+              </div>
+              <div class="sub wlink-meta" id="rcFlashMeta">等待扫描构建产物...</div>
+            </div>
+          </div>
+
+          <div class="wlink-opts">
+            <label class="wlink-field">
+              <span>WCH-Link 探针</span>
+              <select id="selWlinkProbe" style="min-width:230px">
+                <option value="auto">自动检测...</option>
+              </select>
+            </label>
+            <label class="wlink-field">
+              <span>目标系列</span>
+              <select id="selWlinkChip">
+                <option value="CH59X" selected>CH59X (CH592F / CH592X)</option>
+                <option value="CH582">CH582</option>
+                <option value="CH585">CH585</option>
+                <option value="CH57X">CH57X</option>
+              </select>
+            </label>
+            <label class="wlink-field">
+              <span>SWD 速率</span>
+              <select id="selWlinkSpeed">
+                <option value="high" selected>High (6 MHz)</option>
+                <option value="medium">Medium (4 MHz)</option>
+                <option value="low">Low (400 kHz)</option>
+              </select>
+            </label>
+            <label class="wlink-chk"><input type="checkbox" id="chkWlinkErase" checked /> 烧录前擦除</label>
+            <label class="wlink-chk"><input type="checkbox" id="chkWlinkRun" checked /> 烧录后自动复位运行</label>
+            <span class="sub" id="wlinkToolVer" style="margin-left:auto"></span>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="sub">自定义固件 (.hex / .bin / .elf):</span>
+            <input type="text" id="inpWlinkCustomFile" style="flex:1;min-width:220px" placeholder="点击右侧选择任意 .hex / .bin / .elf 文件..." />
+            <button class="btn sm" id="btnWlinkPickFile">浏览文件...</button>
+            <button class="btn green sm" id="btnFlashCustom" disabled>烧录选定文件</button>
+            <button class="btn red sm" id="btnWlinkCancel" hidden>取消操作</button>
+          </div>
+
+          <div class="wlink-progress">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <span class="sub" id="wlinkProgText">就绪 · 烧录飞控前请确认已拆下螺旋桨</span>
+              <span class="sub">J2 SWD 接线：<code>3V3</code> · <code>GND</code> · <code>SWDIO(PB14)</code> · <code>SWDCK(PB15)</code></span>
+            </div>
+            <div class="bar-track"><div class="bar-val" id="wlinkProgBar"></div></div>
+          </div>
+
+          <details class="wlink-adv">
+            <summary>高级选项：探针供电控制、强制擦除与 wlink 路径</summary>
+            <div class="wlink-adv-body">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <span class="sub">自定义 wlink 路径 (留空自动使用内置 wlink.exe):</span>
+                <input type="text" id="inpWlinkPath" style="flex:1;min-width:220px" placeholder="自动定位内置 wlink.exe" />
+                <button class="btn sm" id="btnWlinkPickTool">选择 wlink...</button>
+                <button class="btn sm cyan" id="btnWlinkInstallDrv">一键安装官方驱动</button>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <span class="sub">探针供电输出 (仅 WCH-LinkE):</span>
+                <button class="btn sm" id="btnWlinkPwr3v3On">开启 3.3V</button>
+                <button class="btn sm" id="btnWlinkPwr3v3Off">关闭 3.3V</button>
+                <button class="btn sm" id="btnWlinkPwr5vOn">开启 5V</button>
+                <button class="btn sm" id="btnWlinkPwr5vOff">关闭 5V</button>
+                <span class="sub" style="margin-left:8px">锁死救砖擦除:</span>
+                <button class="btn sm amber" id="btnWlinkErasePower">断电擦除 (power-off)</button>
+                <button class="btn sm amber" id="btnWlinkEraseRst">RST 擦除 (pin-rst)</button>
+              </div>
+              <div class="sub">
+                提示：全新未启用调试口的 CH592 出厂默认关闭两线调试接口，需先按住 <code>BOOT</code> 接 USB 用 <code>WCHISPTool</code> 开启一次「两线仿真调试接口」，此后即可持续通过 WCH-Link 直接烧录。
+              </div>
+            </div>
+          </details>
+
+          <pre class="terminal" id="wlinkLog" style="height:180px">WCH-Link 烧录台就绪。点击上方「烧录飞控固件」或「烧录遥控固件」即可一键烧录。</pre>
+        </div>
+
+        <!-- CMake + Ninja Firmware Build Center / Bundled Firmware Inventory -->
+        <div class="card c-12">
+          <div class="card-hdr">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <span class="card-title" id="fwCardTitle">CH592 双端固件编译与产物中心 (CMake + Ninja + riscv-none-embed-gcc)</span>
+              <span class="chip cyan" id="chipFwManifest" hidden><span class="dot"></span>随包最新固件</span>
+            </div>
             <div style="display:flex;gap:8px">
               <button class="btn sm" id="btnFwScan">↻ 刷新产物</button>
               <button class="btn sm" id="btnFwOpenDir">打开 build 目录</button>
             </div>
           </div>
 
-          <div style="display:flex;gap:8px;align-items:center">
+          <div id="fwBuildControls" style="display:flex;gap:8px;align-items:center">
             <span class="sub">工具链 bin 目录 (可选, PATH 已配置可留空):</span>
             <input type="text" id="inpToolchainDir" style="flex:1" placeholder="例如 C:/MounRiver/.../RISC-V Embedded GCC/bin" />
             <button class="btn cyan" id="btnFwBuild">一键重新编译双端固件</button>
           </div>
 
           <table class="fw-tbl">
-            <thead><tr><th>固件文件名</th><th>状态</th><th>大小</th><th>SHA-256 (前16位)</th><th>构建时间</th></tr></thead>
-            <tbody id="fwTableBody"><tr><td colspan="5" style="color:var(--muted)">点击「刷新产物」扫描 03_Software/01_Firmware/build/ ...</td></tr></tbody>
+            <thead><tr><th>固件文件名</th><th>状态</th><th>大小</th><th>SHA-256 (前16位)</th><th>构建时间</th><th>操作</th></tr></thead>
+            <tbody id="fwTableBody"><tr><td colspan="6" style="color:var(--muted)">点击「刷新产物」扫描固件目录 ...</td></tr></tbody>
           </table>
 
-          <pre class="terminal" id="fwBuildLog" style="height:210px">等待编译指令...</pre>
+          <pre class="terminal" id="fwBuildLog" style="height:170px">等待编译指令...</pre>
         </div>
       </section>
 
