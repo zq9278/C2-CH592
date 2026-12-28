@@ -8,7 +8,7 @@ const ALLOWED_CHIPS = new Set([
   'CH59X', 'CH582', 'CH585', 'CH57X', 'CH570', 'CH586',
   'CH32V003', 'CH32V103', 'CH32V20X', 'CH32V30X', 'CH32X035', 'CH32L103'
 ]);
-const ALLOWED_SPEEDS = new Set(['high', 'medium', 'low']);
+const ALLOWED_SPEEDS = new Set(['high', 'medium', '2m', 'low']);
 const ALLOWED_ERASE_METHODS = new Set(['default', 'power-off', 'pin-rst']);
 const ALLOWED_RESET_MODES = new Set(['run', 'quit', 'halt', 'dm']);
 const ALLOWED_POWER_CMDS = new Set(['enable3v3', 'disable3v3', 'enable5v', 'disable5v']);
@@ -16,7 +16,10 @@ const ALLOWED_FW_EXTS = new Set(['.hex', '.bin', '.elf', '.ihex']);
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
 const WLINK_EXE_NAME = process.platform === 'win32' ? 'wlink.exe' : 'wlink';
+const OPENOCD_EXE_NAME = process.platform === 'win32' ? 'openocd.exe' : 'openocd';
 const REPO_WLINK = path.join(REPO_ROOT, '05_Tools', 'wlink', WLINK_EXE_NAME);
+const REPO_RAM_FLASHER = path.join(REPO_ROOT, '05_Tools', 'wlink', 'ram_flasher', 'ch592_ram_flasher.bin');
+const REPO_OPENOCD_DIR = path.join(REPO_ROOT, '05_Tools', 'openocd-wch', 'openocd-wch', 'bin');
 
 function getPackagedWlinkCandidates() {
   const list = [];
@@ -48,6 +51,45 @@ function resolveWlinkDriverInf() {
     if (fs.existsSync(p)) return p;
   }
   return null;
+}
+
+function resolveRamFlasherBin() {
+  const candidates = [];
+  if (process.env.PORTABLE_EXECUTABLE_DIR) {
+    candidates.push(path.join(process.env.PORTABLE_EXECUTABLE_DIR, 'tools', 'wlink', 'ram_flasher', 'ch592_ram_flasher.bin'));
+  }
+  if (process.resourcesPath) {
+    candidates.push(path.join(process.resourcesPath, 'tools', 'wlink', 'ram_flasher', 'ch592_ram_flasher.bin'));
+  }
+  candidates.push(REPO_RAM_FLASHER);
+  for (const p of candidates) {
+    if (fs.existsSync(p)) return { found: true, binPath: p };
+  }
+  return { found: false, binPath: REPO_RAM_FLASHER };
+}
+
+function resolveOpenOcdRuntime() {
+  const dirCandidates = [];
+  if (process.env.PORTABLE_EXECUTABLE_DIR) {
+    dirCandidates.push(path.join(process.env.PORTABLE_EXECUTABLE_DIR, 'tools', 'openocd'));
+  }
+  if (process.resourcesPath) {
+    dirCandidates.push(path.join(process.resourcesPath, 'tools', 'openocd'));
+  }
+  dirCandidates.push(REPO_OPENOCD_DIR);
+  for (const d of dirCandidates) {
+    const exe = path.join(d, OPENOCD_EXE_NAME);
+    const cfg = path.join(d, 'wch-riscv.cfg');
+    if (fs.existsSync(exe) && fs.existsSync(cfg)) {
+      return { found: true, dir: d, exePath: exe, cfgPath: cfg };
+    }
+  }
+  return {
+    found: false,
+    dir: REPO_OPENOCD_DIR,
+    exePath: path.join(REPO_OPENOCD_DIR, OPENOCD_EXE_NAME),
+    cfgPath: path.join(REPO_OPENOCD_DIR, 'wch-riscv.cfg')
+  };
 }
 
 const BUNDLED_WLINK = (() => {
@@ -318,9 +360,11 @@ function buildWlinkArgs(action, opts = {}) {
   const chip = ALLOWED_CHIPS.has(String(opts.chip || '').toUpperCase())
     ? String(opts.chip).toUpperCase()
     : 'CH59X';
-  const speed = ALLOWED_SPEEDS.has(String(opts.speed || '').toLowerCase())
+  const rawSpeed = ALLOWED_SPEEDS.has(String(opts.speed || '').toLowerCase())
     ? String(opts.speed).toLowerCase()
-    : 'high';
+    : 'medium';
+  // wlink CLI accepts high/medium/low; map '2m' to 'medium' for wlink CLI while OpenOCD uses 2000 kHz
+  const speed = rawSpeed === '2m' ? 'medium' : rawSpeed;
 
   const devArgs = resolveDeviceFlag(opts.device, opts.probes, opts.pnp);
   const chipArgs = ['--chip', chip, '--speed', speed];
@@ -338,7 +382,13 @@ function buildWlinkArgs(action, opts = {}) {
         throw new Error(`不支持的固件格式 "${ext}"（仅支持 .hex / .bin / .elf）`);
       }
       const args = [...devArgs, ...chipArgs, 'flash'];
-      if (opts.erase !== false) args.push('--erase');
+      // On CH59X, `wlink flash` already erases target sectors inside WriteFlashOP,
+      // whereas `--erase` invokes whole-chip EraseCodeFlash (0x02) which triggers 0x55 on CH592F.
+      if (chip === 'CH59X') {
+        if (opts.fullChipErase === true) args.push('--erase');
+      } else if (opts.erase !== false) {
+        args.push('--erase');
+      }
       if (opts.noRun === true) args.push('--no-run');
       if (ext === '.bin') {
         const addr = String(opts.address || '0x00000000').trim();
@@ -356,7 +406,8 @@ function buildWlinkArgs(action, opts = {}) {
 
     case 'reset': {
       const mode = ALLOWED_RESET_MODES.has(opts.mode) ? opts.mode : 'run';
-      return [...devArgs, ...chipArgs, 'reset', mode];
+      const extra = opts.noDetach === true ? ['--no-detach'] : [];
+      return [...devArgs, ...chipArgs, ...extra, 'reset', mode];
     }
 
     case 'modeSwitch': {
@@ -389,6 +440,17 @@ function classifyProgress(line) {
 
 function diagnoseWlinkFailure(combinedOutput, pnp) {
   const text = String(combinedOutput || '');
+  if (/Error: Flash verify failed/i.test(text)) return '整段 Flash 校验不一致，已停止自动启动。请检查调试连接与供电后重新烧录。';
+  if (/Error: RAM readback failed/i.test(text)) return '烧录器或命令在 RAM 回读时不一致，请检查调试连接与供电。';
+  const chunk = text.match(/Chunk (\d+) \((0x[\da-f]+)\) failed after \d+ attempts([^\r\n]*)/i);
+  if (chunk) {
+    const reason = chunk[3].trim();
+    const stage = /status=0xee03/i.test(reason) ? 'RAM 数据校验失败'
+      : /status=0xee04/i.test(reason) ? 'Flash 写入失败'
+      : /status=0xee05/i.test(reason) ? 'Flash 回读校验失败'
+      : '分块烧录失败';
+    return `第 ${chunk[1]} 块（${chunk[2]}）${stage}。固件不完整，请勿运行。${reason || '请查看分块重试日志。'}`;
+  }
   if (/could not determine driver for interface|LIBUSB_ERROR_NOT_SUPPORTED|WinUSB|WCHLinkDrv/i.test(text) ||
       (pnp && pnp.driverStatus === 'missing_driver')) {
     return 'Windows 尚未给 WCH-Link 调试接口（Interface 0, VID_1A86:PID_8010）安装驱动。请安装沁恒官方 WCH-Link 驱动（WCHLinkDrv），或使用 Zadig 选择「WCH-Link (Interface 0)」安装 WinUSB 驱动后再试。';
@@ -474,10 +536,966 @@ function runWlinkCommand({ binPath, args, onLog, onProgress, onProcess }) {
   });
 }
 
+function parseIntelHexToBinary(hexText) {
+  const chunks = [];
+  let upperAddr = 0;
+  let minAddr = Infinity;
+  let maxAddr = 0;
+
+  const lines = String(hexText || '').split(/\r?\n/);
+  for (let ln = 0; ln < lines.length; ln++) {
+    const line = lines[ln].trim();
+    if (!line) continue;
+    if (!line.startsWith(':')) {
+      throw new Error(`Intel HEX 第 ${ln + 1} 行格式错误`);
+    }
+    const byteCount = parseInt(line.slice(1, 3), 16);
+    const addr16 = parseInt(line.slice(3, 7), 16);
+    const recType = parseInt(line.slice(7, 9), 16);
+    if (Number.isNaN(byteCount) || Number.isNaN(addr16) || Number.isNaN(recType)) {
+      throw new Error(`Intel HEX 第 ${ln + 1} 行解析失败`);
+    }
+    const rawBytes = Buffer.from(line.slice(1, 9 + byteCount * 2 + 2), 'hex');
+    if (rawBytes.length !== byteCount + 5) {
+      throw new Error(`Intel HEX 第 ${ln + 1} 行长度不匹配`);
+    }
+    let sum = 0;
+    for (let i = 0; i < rawBytes.length; i++) sum = (sum + rawBytes[i]) & 0xff;
+    if (sum !== 0) {
+      throw new Error(`Intel HEX 第 ${ln + 1} 行校验和错误`);
+    }
+
+    const payload = rawBytes.subarray(4, 4 + byteCount);
+    if (recType === 0x00) {
+      if (byteCount === 0) continue;
+      const absAddr = upperAddr + addr16;
+      if (absAddr < minAddr) minAddr = absAddr;
+      if (absAddr + byteCount > maxAddr) maxAddr = absAddr + byteCount;
+      chunks.push({ addr: absAddr, data: payload });
+    } else if (recType === 0x01) {
+      break;
+    } else if (recType === 0x02) {
+      upperAddr = payload.readUInt16BE(0) << 4;
+    } else if (recType === 0x04) {
+      upperAddr = (payload.readUInt16BE(0) << 16) >>> 0;
+    }
+  }
+
+  if (!chunks.length || !Number.isFinite(minAddr) || maxAddr <= minAddr) {
+    throw new Error('HEX 文件中未包含有效固件数据段');
+  }
+  const baseAddr = minAddr & ~0x3;
+  const totalLen = maxAddr - baseAddr;
+  if (baseAddr + totalLen > 0x70000) {
+    throw new Error(`固件地址超出 CH592 CodeFlash 448KB 范围 (0x${(baseAddr + totalLen).toString(16)})`);
+  }
+  const out = Buffer.alloc(totalLen, 0xff);
+  for (const c of chunks) {
+    c.data.copy(out, c.addr - baseAddr);
+  }
+  return { startAddr: baseAddr, data: out };
+}
+
+function loadFirmwareImageAsBin(filePath, addressOpt) {
+  const ext = path.extname(filePath).toLowerCase();
+  if (ext === '.bin') {
+    const startAddr = parseInt(String(addressOpt || '0x00000000'), 16) >>> 0;
+    const data = fs.readFileSync(filePath);
+    if (!data.length) throw new Error('BIN 固件文件为空');
+    if (startAddr % 4 || startAddr + data.length > 0x70000) throw new Error('BIN 地址须按 4 字节对齐，且不能超出 CH592 CodeFlash 范围');
+    return { startAddr, data };
+  }
+  if (ext === '.hex' || ext === '.ihex') {
+    return parseIntelHexToBinary(fs.readFileSync(filePath, 'utf-8'));
+  }
+  throw new Error(`安全分块回退模式暂不支持 "${ext}" 格式，请使用 .hex 或 .bin`);
+}
+
+function fnv1aWordsHex(buf) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < buf.length; i += 4) {
+    const w = buf.readUInt32LE(i);
+    h = (h ^ w) >>> 0;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return `0x${h.toString(16).padStart(8, '0')}`;
+}
+
+function formatWordsTclBlocks(buf, baseAddr, blockBytes = 256) {
+  const paddedLen = Math.ceil(buf.length / 4) * 4;
+  let aligned = buf;
+  if (paddedLen !== buf.length) {
+    aligned = Buffer.alloc(paddedLen, 0xff);
+    buf.copy(aligned, 0);
+  }
+  const lines = [];
+  for (let off = 0; off < aligned.length; off += blockBytes) {
+    const take = Math.min(blockBytes, aligned.length - off);
+    const words = [];
+    for (let k = 0; k < take; k += 4) {
+      words.push(`0x${aligned.readUInt32LE(off + k).toString(16).padStart(8, '0')}`);
+    }
+    const addrHex = `0x${((baseAddr + off) >>> 0).toString(16).padStart(8, '0')}`;
+    lines.push(`  safe_wmem ${addrHex} {${words.join(' ')}}`);
+  }
+  return lines;
+}
+
+function buildSafeRamFlasherTcl({ rfBytes, fwStartAddr, fwBytes, noRun, probeIndex, targetSpeedKhz = 4000 }) {
+  // WCH-LinkE (wlinke.c) only recognizes 6000, 4000, and 400 kHz for CH59x (passing 2000 leaves wch-riscv.cfg's 6000 active!).
+  const initFastKhz = targetSpeedKhz <= 400 ? 400 : (targetSpeedKhz >= 6000 ? 6000 : 4000);
+  const tcl = [];
+  tcl.push('chip_id CH59x');
+  if (typeof probeIndex === 'number' && probeIndex >= 0) {
+    tcl.push(`wlink_set_index ${probeIndex}`);
+  }
+  tcl.push('set base_speed 400');
+  tcl.push('set cur_speed 400');
+  tcl.push('set total_retries 0');
+  tcl.push('adapter speed 400');
+  tcl.push('wch_riscv.cpu.0 configure -work-area-size 0');
+  tcl.push('init');
+  tcl.push('catch {reset halt}');
+  tcl.push('catch {halt}');
+  tcl.push('foreach _ts {0 1 2 3} { catch {reg tselect $_ts; reg tdata1 0x0; reg tdata2 0x0} }');
+  tcl.push('proc set_wlink_speed {khz} {');
+  tcl.push('  global cur_speed');
+  tcl.push('  if {$cur_speed != $khz} {');
+  tcl.push('    if {![catch {adapter speed $khz}]} { set cur_speed $khz }');
+  tcl.push('  }');
+  tcl.push('}');
+  tcl.push('proc safe_wmem {addr words} {');
+  tcl.push('  global total_retries cur_speed');
+  tcl.push('  for {set t 0} {$t < 3} {incr t} {');
+  tcl.push('    if {![catch {wch_riscv.cpu.0 write_memory $addr 32 $words} err]} { return }');
+  tcl.push('    incr total_retries');
+  tcl.push('    catch {wch_riscv.cpu.0 riscv dmi_write 0x18 0x00000000}');
+  tcl.push('    catch {wch_riscv.cpu.0 riscv dmi_write 0x16 0x00000700}');
+  tcl.push('    sleep 2');
+  tcl.push('    catch {halt}');
+  tcl.push('  }');
+  tcl.push('  error "safe_wmem failed at $addr: $err"');
+  tcl.push('}');
+  tcl.push('proc safe_rmem32 {addr} {');
+  tcl.push('  global total_retries');
+  tcl.push('  for {set t 0} {$t < 3} {incr t} {');
+  tcl.push('    if {![catch {set v [wch_riscv.cpu.0 read_memory $addr 32 1]} err]} { return [lindex $v 0] }');
+  tcl.push('    incr total_retries');
+  tcl.push('    catch {wch_riscv.cpu.0 riscv dmi_write 0x18 0x00000000}');
+  tcl.push('    catch {wch_riscv.cpu.0 riscv dmi_write 0x16 0x00000700}');
+  tcl.push('    sleep 2');
+  tcl.push('    catch {halt}');
+  tcl.push('  }');
+  tcl.push('  error "safe_rmem32 failed at $addr: $err"');
+  tcl.push('}');
+  tcl.push(`proc checked_write {addr words} {
+    for {set n 0} {$n < 5} {incr n} {
+      safe_wmem $addr $words
+      if {[catch {set got [wch_riscv.cpu.0 read_memory $addr 32 [llength $words]]}]} {continue}
+      if {[llength $got] != [llength $words]} {continue}
+      set good 1
+      foreach x $words y $got {
+        if {$x != $y} {set good 0; break}
+      }
+      if {$good} {return}
+    }
+    error "RAM readback failed at $addr"
+  }`);
+  const rfEntryWordHex = `0x${rfBytes.readUInt32LE(0).toString(16).padStart(8, '0')}`;
+  tcl.push('proc run_flasher {cmd flash_addr byte_len expected_hash timeout_ms} {');
+  tcl.push(`  if {[safe_rmem32 0x20004000] != ${rfEntryWordHex}} { load_ram_flasher }`);
+  tcl.push('  catch {wch_riscv.cpu.0 riscv set_ebreakm on}');
+  tcl.push('  checked_write 0x20004f00 [list $cmd $flash_addr $byte_len $expected_hash 0xffffffff 0x00000000]');
+  tcl.push('  reg pc 0x20004000');
+  tcl.push('  resume');
+  tcl.push('  wait_halt $timeout_ms');
+  tcl.push('  set st [safe_rmem32 0x20004f10]');
+  tcl.push('  if {[expr {$st != 0}]} {');
+  tcl.push('    set chash [safe_rmem32 0x20004f14]');
+  tcl.push('    error [format "ram_flasher cmd=%d addr=0x%08x failed: status=0x%08x computed=0x%08x" $cmd $flash_addr $st $chash]');
+  tcl.push('  }');
+  tcl.push('}');
+
+  tcl.push('echo "C2_STAGE LOADING_RAM_FLASHER"');
+  tcl.push('proc load_ram_flasher {} {');
+  for (const ln of formatWordsTclBlocks(rfBytes, 0x20004000, 128)) tcl.push(ln.replace('safe_wmem', 'checked_write'));
+  tcl.push('}');
+  tcl.push('proc recover_sdi_link {} {');
+  tcl.push('  global base_speed total_retries');
+  tcl.push('  if {$base_speed > 400} { echo "C2_SPEED_DOWN 400 $total_retries" }');
+  tcl.push('  set base_speed 400');
+  tcl.push('  set_wlink_speed 400');
+  tcl.push('  catch {reset halt}');
+  tcl.push('  catch {halt}');
+  tcl.push('  catch {wch_riscv.cpu.0 riscv dmi_write 0x18 0x00000000}');
+  tcl.push('  catch {wch_riscv.cpu.0 riscv dmi_write 0x16 0x00000700}');
+  tcl.push('  load_ram_flasher');
+  tcl.push('  catch {run_flasher 0 0 0 0 1500}');
+  tcl.push('}');
+
+  const eraseStart = fwStartAddr & ~0xfff;
+  const eraseEnd = Math.ceil((fwStartAddr + fwBytes.length) / 4096) * 4096;
+  const eraseBytes = Math.max(4096, eraseEnd - eraseStart);
+  const eraseStartHex = `0x${(eraseStart >>> 0).toString(16).padStart(8, '0')}`;
+
+  tcl.push('set erase_ok 0');
+  tcl.push('for {set lr 0} {$lr < 4} {incr lr} {');
+  tcl.push('  load_ram_flasher');
+  tcl.push(`  if {![catch {run_flasher 1 ${eraseStartHex} ${eraseBytes} 0 12000} eerr]} { set erase_ok 1; break }`);
+  tcl.push('  echo "C2_ERASE_RETRY $lr : $eerr"');
+  tcl.push('}');
+  tcl.push('if {!$erase_ok} { error "Erase failed after 4 retries" }');
+  tcl.push('echo "C2_STAGE ERASE_OK"');
+
+  // CMD=1 switched Fsys to clean 16.0 MHz HSE with BLE/TMR DMA gated off -> safe to run 4000 kHz SWD!
+  if (initFastKhz > 400) {
+    tcl.push(`set base_speed ${initFastKhz}`);
+    tcl.push(`set_wlink_speed ${initFastKhz}`);
+    tcl.push('echo "C2_SPEED_UP $cur_speed"');
+  }
+
+  // 1024-byte (1KB) chunks minimize ARQ retransmit cost while running ~9-11s at 4000 kHz
+  const chunkSz = 1024;
+  const numChunks = Math.ceil(fwBytes.length / chunkSz);
+  const order = [];
+  for (let i = 1; i < numChunks; i++) order.push(i);
+  if (numChunks > 0) order.push(0);
+
+  let stepNum = 0;
+  for (const idx of order) {
+    stepNum++;
+    const off = idx * chunkSz;
+    const len = Math.min(chunkSz, fwBytes.length - off);
+    const padLen = Math.ceil(len / 4) * 4;
+    const slice = Buffer.alloc(padLen, 0xff);
+    fwBytes.copy(slice, 0, off, off + len);
+    const hashHex = fnv1aWordsHex(slice);
+    const addrHex = `0x${((fwStartAddr + off) >>> 0).toString(16).padStart(8, '0')}`;
+
+    tcl.push(`proc flash_chunk_${idx} {} {`);
+    tcl.push('  global r');
+    tcl.push('  if {$r >= 3} {');
+    for (const ln of formatWordsTclBlocks(slice, 0x20000000, 128)) tcl.push(ln.replace('safe_wmem', 'checked_write'));
+    tcl.push('  } else {');
+    for (const ln of formatWordsTclBlocks(slice, 0x20000000, 256)) tcl.push(ln);
+    tcl.push('  }');
+    tcl.push(`  run_flasher 2 ${addrHex} ${padLen} ${hashHex} 5000`);
+    tcl.push('}');
+    tcl.push('set ok 0');
+    tcl.push('for {set r 0} {$r < 12} {incr r} {');
+    tcl.push(`  if {![catch {flash_chunk_${idx}} cerr]} { set ok 1; break }`);
+    tcl.push('  incr total_retries');
+    tcl.push(`  echo "C2_RETRY chunk=${idx} try=$r speed=$cur_speed reason=$cerr"`);
+    tcl.push('  if {[string match "*safe_wmem*" $cerr] || [string match "*safe_rmem*" $cerr] || [string match "*timed out*" $cerr] || $r == 2 || $r == 6} {');
+    tcl.push('    catch {recover_sdi_link}');
+    tcl.push('  }');
+    tcl.push('}');
+    tcl.push(`if {!$ok} { error "Chunk ${idx} (${addrHex}) failed after 12 attempts - $cerr" }`);
+    tcl.push('if {$cur_speed < $base_speed} { set_wlink_speed $base_speed }');
+    tcl.push(`echo "C2_PROGRESS ${stepNum} ${numChunks}"`);
+  }
+
+  // RV32IMAC code from scripts/verify_flash.S. Read Flash locally to avoid
+  // relying on a long, potentially corrupted debug-port upload.
+  const verifier = Buffer.from('7370043037550020130505f00c415041b7a61c81938656dc37070001130737199c41bd8eb386e6029105711675fa14c5029001a0', 'hex');
+  const full = Buffer.alloc(Math.ceil(fwBytes.length / 4) * 4, 0xff);
+  fwBytes.copy(full);
+  const expected = fnv1aWordsHex(full);
+  for (const ln of formatWordsTclBlocks(verifier, 0x20003000)) tcl.push(ln.replace('safe_wmem', 'checked_write'));
+  tcl.push(`set verified 0
+    for {set n 0} {$n < 4} {incr n} {
+      checked_write 0x20004f00 {${fwStartAddr} ${full.length} 0}
+      if {[catch {resume 0x20003000; wait_halt 1500} verr]} {
+        echo "C2_VERIFY_RETRY $verr"
+        halt
+        wait_halt 1000
+        continue
+      }
+      set actual [safe_rmem32 0x20004f08]
+      if {$actual == ${expected}} {set verified 1; break}
+    }
+    if {!$verified} {error "Flash verify failed expected=${expected} actual=$actual"}
+    echo "C2_VERIFY $actual"`);
+  tcl.push('foreach _ts {0 1 2 3} { catch {reg tselect $_ts; reg tdata1 0x0; reg tdata2 0x0} }');
+  if (!noRun) {
+    tcl.push('echo "C2_STAGE RESET_AND_RUN"');
+    tcl.push('wlink_reset_resume');
+  }
+  tcl.push('echo "C2_STAGE ALL_DONE_SUCCESS"');
+  // The outer OpenOCD command shuts down after source returns.
+  return { tclText: tcl.join('\n') + '\n', numChunks, eraseBytes, initFastKhz };
+}
+
+function runSafeChunkFlashViaOpenOcd({ opts, probes, onLog, onProgress, onProcess }) {
+  return new Promise((resolve) => {
+    const ocd = resolveOpenOcdRuntime();
+    const rf = resolveRamFlasherBin();
+    if (!ocd.found) {
+      resolve({ ok: false, code: 1, output: `[ERR] 未找到 OpenOCD 回退运行时: ${ocd.exePath}\n`, error: '缺少 OpenOCD 运行时' });
+      return;
+    }
+    if (!rf.found) {
+      resolve({ ok: false, code: 1, output: `[ERR] 未找到片上 RAM 烧录器: ${rf.binPath}\n`, error: '缺少 ch592_ram_flasher.bin' });
+      return;
+    }
+
+    let fwImg;
+    try {
+      fwImg = loadFirmwareImageAsBin(opts.filePath, opts.address);
+    } catch (err) {
+      const msg = `[ERR] 固件解析失败: ${err.message}\n`;
+      if (onLog) onLog(msg);
+      resolve({ ok: false, code: 1, output: msg, error: err.message });
+      return;
+    }
+
+    let probeIndex = -1;
+    const dev = String(opts.device || '').trim();
+    if (/^\d+$/.test(dev)) {
+      probeIndex = parseInt(dev, 10);
+    } else if (dev && dev !== 'auto') {
+      const match = (probes || []).find(p => p.selectorSerial === dev || p.serial === dev);
+      if (match) probeIndex = match.index;
+    }
+
+    const reqSpeed = String(opts.speed || 'medium').toLowerCase();
+    const targetSpeedKhz = Number(opts.targetSpeedKhz) > 0
+      ? Number(opts.targetSpeedKhz)
+      : (reqSpeed === 'low' ? 400 : (reqSpeed === 'high' ? 6000 : 4000));
+    const rfBytes = fs.readFileSync(rf.binPath);
+    const { tclText, numChunks, eraseBytes, initFastKhz } = buildSafeRamFlasherTcl({
+      rfBytes,
+      fwStartAddr: fwImg.startAddr,
+      fwBytes: fwImg.data,
+      noRun: opts.noRun === true,
+      probeIndex,
+      targetSpeedKhz
+    });
+
+    const tmpCfg = path.join(os.tmpdir(), `c2_ch592_safe_flash_${process.pid}_${Date.now()}.cfg`);
+    fs.writeFileSync(tmpCfg, tclText, 'ascii');
+    const tmpCfgFwd = tmpCfg.replace(/\\/g, '/');
+
+    const driverDir = resolveWlinkDriverInf() ? path.dirname(resolveWlinkDriverInf()) : '';
+    const childPath = [ocd.dir, driverDir, process.env.PATH || ''].filter(Boolean).join(path.delimiter);
+    // Disable GDB/Telnet/Tcl ports so flash worker never conflicts with active debug sessions on :3333
+    // and always shuts down cleanly even if a script error occurs.
+    const ocdArgs = [
+      '-c', 'gdb_port disabled; tcl_port disabled; telnet_port disabled',
+      '-f', ocd.cfgPath,
+      '-c', `if {[catch {source ${tmpCfgFwd}} serr]} { echo "Error: $serr"; shutdown error }`,
+      '-c', 'shutdown'
+    ];
+
+    let combined = '';
+    let allDone = false;
+    const speedDesc = initFastKhz > 400 ? `${initFastKhz}kHz->400kHz 自适应` : '400kHz';
+    const banner =
+      `\n[分块烧录] OpenOCD (${speedDesc}) + 片上 FNV-1a / libISP592 双校验 (${fwImg.data.length} B, ${numChunks} 块, 擦除 ${eraseBytes} B)\n` +
+      `$ ${path.basename(ocd.exePath)} -f wch-riscv.cfg -c "source ${path.basename(tmpCfg)}"\n`;
+    combined += banner;
+    if (onLog) onLog(banner);
+    if (onProgress) {
+      onProgress({ stage: 'fallback_init', pct: 18, label: `正在加载片上 RAM 烧录器 (${speedDesc})...` });
+    }
+
+    const proc = spawn(ocd.exePath, ocdArgs, {
+      cwd: ocd.dir,
+      shell: false,
+      windowsHide: true,
+      env: { ...process.env, PATH: childPath }
+    });
+    if (onProcess) onProcess(proc);
+
+    let lineBuf = '';
+    const handleData = (buf) => {
+      const text = buf.toString('utf-8').replace(/\x1b\[[0-9;]*[A-Za-z]/g, '');
+      combined += text;
+      lineBuf += text;
+      const parts = lineBuf.split(/\r?\n/);
+      lineBuf = parts.pop() || '';
+
+      for (const line of parts) {
+        const s = line.trim();
+        if (!s) continue;
+        if (s.startsWith('C2_PROGRESS ')) {
+          const m = s.match(/^C2_PROGRESS\s+(\d+)\s+(\d+)/);
+          if (m) {
+            const cur = parseInt(m[1], 10);
+            const tot = Math.max(1, parseInt(m[2], 10));
+            const ratio = cur / tot;
+            const pct = Math.round(28 + ratio * 66);
+            if (onProgress) {
+              onProgress({
+                stage: 'flash_safe',
+                pct,
+                label: `安全分块烧录与片上双校验 ${cur}/${tot} (${Math.round(ratio * 100)}%)...`
+              });
+            }
+            if (cur === 1 || cur % 16 === 0 || cur === tot) {
+              if (onLog) onLog(`[校验写入] ${cur}/${tot} KB (${Math.round(ratio * 100)}%) 已通过 FNV-1a + Flash 回读校验\n`);
+            }
+          }
+          continue;
+        }
+        if (s === 'C2_STAGE LOADING_RAM_FLASHER') {
+          if (onLog) onLog('[阶段 1/3] 正在向 CH592 SRAM 0x20004000 注入 libISP592 烧录内核...\n');
+          if (onProgress) onProgress({ stage: 'ram_loader', pct: 22, label: '正在加载片上烧录内核...' });
+          continue;
+        }
+        if (s === 'C2_STAGE ERASE_OK') {
+          if (onLog) onLog(`[阶段 2/3] CodeFlash 解锁与 ${eraseBytes} B 扇区擦除完成，开始分块写入...\n`);
+          if (onProgress) onProgress({ stage: 'erase_done', pct: 28, label: 'Flash 解锁与擦除完成，正在分块写入...' });
+          continue;
+        }
+        if (s === 'C2_STAGE RESET_AND_RUN') {
+          if (onLog) onLog('[阶段 3/3] 全片双校验通过，正在复位并运行新固件...\n');
+          if (onProgress) onProgress({ stage: 'reset', pct: 97, label: '全片双校验通过，正在复位启动...' });
+          continue;
+        }
+        if (s === 'C2_STAGE ALL_DONE_SUCCESS') {
+          allDone = true;
+          continue;
+        }
+        if (s.startsWith('C2_SPEED_UP ')) {
+          const khz = s.split(/\s+/)[1] || '4000';
+          if (onLog) onLog(`[高速通道] 已提速至 ${khz} kHz 进行分块传输...\n`);
+          continue;
+        }
+        if (s.startsWith('C2_SPEED_DOWN ')) {
+          const partsSpd = s.split(/\s+/);
+          const khz = partsSpd[1] || '400';
+          if (onLog) onLog(`[自适应降速] 多次重试，切换至 ${khz} kHz\n`);
+          continue;
+        }
+        if (s.startsWith('C2_RETRY ')) {
+          if (onLog) onLog(`[分块失败] ${s.slice(9)}\n`);
+          continue;
+        }
+        // Forward key OpenOCD info/errors without noisy internal warnings during safe_wmem retries
+        if (/^(C2_VERIFY|Info : WCH-Link|Info : clock speed|Error: ram_flasher|Error: Chunk|Error: RAM|Error: Flash|Error: Erase failed)/i.test(s)) {
+          if (onLog) onLog(`${s}\n`);
+        }
+      }
+    };
+
+    proc.stdout.on('data', handleData);
+    proc.stderr.on('data', handleData);
+    proc.on('error', (err) => {
+      try { fs.rmSync(tmpCfg, { force: true }); } catch {}
+      const msg = `[ERR] 启动 OpenOCD 失败: ${err.message}\n`;
+      combined += msg;
+      if (onLog) onLog(msg);
+      resolve({ ok: false, code: 1, output: combined, error: err.message });
+    });
+    proc.on('close', (code, signal) => {
+      try { fs.rmSync(tmpCfg, { force: true }); } catch {}
+      const ok = code === 0 && allDone;
+      if (ok && onLog) onLog('[完成] 烧录与整段 Flash 校验通过。\n');
+      resolve({
+        ok,
+        code: ok ? 0 : (typeof code === 'number' && code !== 0 ? code : 1),
+        signal: signal || null,
+        output: combined,
+        usedSafeFallback: true
+      });
+    });
+  });
+}
+
+function buildPreEraseOnlyTcl({ rfBytes, fwStartAddr, fwLength, probeIndex }) {
+  const eraseStart = fwStartAddr & ~0xfff;
+  const eraseEnd = Math.ceil((fwStartAddr + fwLength) / 4096) * 4096;
+  const eraseBytes = Math.max(4096, eraseEnd - eraseStart);
+  const eraseStartHex = `0x${(eraseStart >>> 0).toString(16).padStart(8, '0')}`;
+
+  const tcl = [
+    'chip_id CH59x'
+  ];
+  if (typeof probeIndex === 'number' && probeIndex >= 0) {
+    tcl.push(`wlink_set_index ${probeIndex}`);
+  }
+  tcl.push(
+    'adapter speed 400',
+    'wch_riscv.cpu.0 configure -work-area-size 0',
+    'init',
+    'catch {reset halt}',
+    'catch {halt}',
+    'foreach _ts {0 1 2 3} { catch {reg tselect $_ts; reg tdata1 0x0; reg tdata2 0x0} }',
+    'proc dmi_recover {} {',
+    '  catch {wch_riscv.cpu.0 riscv dmi_write 0x18 0x00000000}',
+    '  catch {wch_riscv.cpu.0 riscv dmi_write 0x16 0x00000700}',
+    '  sleep 3',
+    '  catch {halt}',
+    '}',
+    'proc safe_wmem {addr words} {',
+    '  for {set t 0} {$t < 15} {incr t} {',
+    '    if {![catch {wch_riscv.cpu.0 write_memory $addr 32 $words}]} { return }',
+    '    dmi_recover',
+    '  }',
+    '  error "wmem fail at $addr"',
+    '}',
+    'proc safe_rmem32 {addr} {',
+    '  for {set t 0} {$t < 15} {incr t} {',
+    '    if {![catch {set v [wch_riscv.cpu.0 read_memory $addr 32 1]}]} { return [lindex $v 0] }',
+    '    dmi_recover',
+    '  }',
+    '  error "rmem fail at $addr"',
+    '}',
+    'proc checked_write {addr words} {',
+    '  for {set n 0} {$n < 15} {incr n} {',
+    '    safe_wmem $addr $words',
+    '    dmi_recover',
+    '    if {[catch {set got [wch_riscv.cpu.0 read_memory $addr 32 [llength $words]]}]} { dmi_recover; continue }',
+    '    if {[llength $got] != [llength $words]} { continue }',
+    '    set good 1; foreach x $words y $got { if {$x != $y} {set good 0; break} }',
+    '    if {$good} { return }',
+    '  }',
+    '  error "checked_write fail at $addr"',
+    '}',
+    'proc load_rf {} {'
+  );
+  for (const ln of formatWordsTclBlocks(rfBytes, 0x20004000, 128)) {
+    tcl.push(ln.replace('safe_wmem', 'checked_write'));
+  }
+  tcl.push(
+    '}',
+    'set erase_ok 0',
+    'for {set lr 0} {$lr < 5} {incr lr} {',
+    '  if {![catch {',
+    '    dmi_recover',
+    '    load_rf',
+    '    catch {wch_riscv.cpu.0 riscv set_ebreakm on}',
+    `    checked_write 0x20004f00 [list 1 ${eraseStartHex} ${eraseBytes} 0 0xffffffff 0]`,
+    '    reg pc 0x20004000',
+    '    resume',
+    '    wait_halt 2500',
+    '    set st [safe_rmem32 0x20004f10]',
+    '    if {$st != 0} { error [format "erase st=0x%08x" $st] }',
+    '    set erase_ok 1',
+    '  } eerr]} { break }',
+    '  catch {reset halt}; dmi_recover',
+    '}',
+    'if {!$erase_ok} { error "pre-erase failed after 5 attempts" }',
+    'foreach _ts {0 1 2 3} { catch {reg tselect $_ts; reg tdata1 0x0; reg tdata2 0x0} }',
+    // Crucial: reset & resume onto the now-blank Flash so dcsr/clocks return to pristine blank-chip state for wlink!
+    'wlink_reset_resume',
+    'echo "C2_PRE_ERASE_BLANK_OK"'
+  );
+  return { tclText: tcl.join('\n') + '\n', eraseBytes };
+}
+
+function runFastPreEraseViaOpenOcd({ opts, probes, fwImg, onLog, onProgress, onProcess }) {
+  return new Promise((resolve) => {
+    const ocd = resolveOpenOcdRuntime();
+    const rf = resolveRamFlasherBin();
+    if (!ocd.found || !rf.found) {
+      resolve({ ok: false, output: '' });
+      return;
+    }
+
+    let probeIndex = -1;
+    const dev = String(opts.device || '').trim();
+    if (/^\d+$/.test(dev)) {
+      probeIndex = parseInt(dev, 10);
+    } else if (dev && dev !== 'auto') {
+      const match = (probes || []).find(p => p.selectorSerial === dev || p.serial === dev);
+      if (match) probeIndex = match.index;
+    }
+
+    const rfBytes = fs.readFileSync(rf.binPath);
+    const { tclText, eraseBytes } = buildPreEraseOnlyTcl({
+      rfBytes,
+      fwStartAddr: fwImg.startAddr,
+      fwLength: fwImg.data.length,
+      probeIndex
+    });
+
+    const tmpCfg = path.join(os.tmpdir(), `c2_ch592_pre_erase_${process.pid}_${Date.now()}.cfg`);
+    fs.writeFileSync(tmpCfg, tclText, 'ascii');
+    const tmpCfgFwd = tmpCfg.replace(/\\/g, '/');
+    const driverDir = resolveWlinkDriverInf() ? path.dirname(resolveWlinkDriverInf()) : '';
+    const childPath = [ocd.dir, driverDir, process.env.PATH || ''].filter(Boolean).join(path.delimiter);
+    const ocdArgs = [
+      '-c', 'gdb_port disabled; tcl_port disabled; telnet_port disabled',
+      '-f', ocd.cfgPath,
+      '-c', `if {[catch {source ${tmpCfgFwd}} serr]} { echo "Error: $serr"; shutdown error }`,
+      '-c', 'shutdown'
+    ];
+
+    if (onProgress) {
+      onProgress({ stage: 'pre_erase', pct: 22, label: `正在执行 CH592 4KB 对齐高速预擦除 (${eraseBytes} B)...` });
+    }
+    if (onLog) {
+      onLog(`[高速预擦除] 正在通过 libISP592 解锁并按 4KB 扇区对齐擦除 (${eraseBytes} B)...\n`);
+    }
+
+    let out = '';
+    const proc = spawn(ocd.exePath, ocdArgs, {
+      cwd: ocd.dir,
+      shell: false,
+      windowsHide: true,
+      env: { ...process.env, PATH: childPath }
+    });
+    if (onProcess) onProcess(proc);
+    proc.stdout.on('data', b => { out += b.toString('utf-8'); });
+    proc.stderr.on('data', b => { out += b.toString('utf-8'); });
+    proc.on('error', () => {
+      try { fs.rmSync(tmpCfg, { force: true }); } catch {}
+      resolve({ ok: false, output: out });
+    });
+    proc.on('close', (code) => {
+      try { fs.rmSync(tmpCfg, { force: true }); } catch {}
+      const ok = code === 0 && out.includes('C2_PRE_ERASE_BLANK_OK');
+      if (ok && onLog) onLog('[高速预擦除] 扇区擦除与状态机复位完成，启动 6MHz/4MHz 原生快烧...\n');
+      resolve({ ok, output: out });
+    });
+  });
+}
+
+function buildVerifyAndBootTcl({ fwStartAddr, fwBytes, noRun, probeIndex }) {
+  const verifier = Buffer.from('7370043037550020130505f00c415041b7a61c81938656dc37070001130737199c41bd8eb386e6029105711675fa14c5029001a0', 'hex');
+  const full = Buffer.alloc(Math.ceil(fwBytes.length / 4) * 4, 0xff);
+  fwBytes.copy(full);
+  const expected = fnv1aWordsHex(full);
+
+  const tcl = ['chip_id CH59x'];
+  if (typeof probeIndex === 'number' && probeIndex >= 0) {
+    tcl.push(`wlink_set_index ${probeIndex}`);
+  }
+  tcl.push(
+    'adapter speed 400',
+    'wch_riscv.cpu.0 configure -work-area-size 0',
+    'init',
+    'catch {halt}',
+    'foreach _ts {0 1 2 3} { catch {reg tselect $_ts; reg tdata1 0x0; reg tdata2 0x0} }',
+    'proc dmi_recover {} {',
+    '  catch {wch_riscv.cpu.0 riscv dmi_write 0x18 0x00000000}',
+    '  catch {wch_riscv.cpu.0 riscv dmi_write 0x16 0x00000700}',
+    '  sleep 3',
+    '  catch {halt}',
+    '}',
+    'proc safe_wmem {addr words} {',
+    '  for {set t 0} {$t < 15} {incr t} {',
+    '    if {![catch {wch_riscv.cpu.0 write_memory $addr 32 $words}]} { return }',
+    '    dmi_recover',
+    '  }',
+    '  error "wmem fail at $addr"',
+    '}',
+    'proc safe_rmem32 {addr} {',
+    '  for {set t 0} {$t < 15} {incr t} {',
+    '    if {![catch {set v [wch_riscv.cpu.0 read_memory $addr 32 1]}]} { return [lindex $v 0] }',
+    '    dmi_recover',
+    '  }',
+    '  error "rmem fail at $addr"',
+    '}',
+    'proc checked_write {addr words} {',
+    '  for {set n 0} {$n < 15} {incr n} {',
+    '    safe_wmem $addr $words',
+    '    if {[catch {set got [wch_riscv.cpu.0 read_memory $addr 32 [llength $words]]}]} { dmi_recover; continue }',
+    '    if {[llength $got] != [llength $words]} { continue }',
+    '    set good 1; foreach x $words y $got { if {$x != $y} {set good 0; break} }',
+    '    if {$good} { return }',
+    '  }',
+    '  error "checked_write fail at $addr"',
+    '}'
+  );
+  for (const ln of formatWordsTclBlocks(verifier, 0x20003000)) {
+    tcl.push(ln.replace('safe_wmem', 'checked_write'));
+  }
+  tcl.push(
+    'catch {wch_riscv.cpu.0 riscv set_ebreakm on}',
+    'set verified 0',
+    'set actual 0x00000000',
+    'for {set n 0} {$n < 4} {incr n} {',
+    `  checked_write 0x20004f00 {${fwStartAddr} ${full.length} 0}`,
+    '  if {[catch {resume 0x20003000; wait_halt 1500} verr]} {',
+    '    echo "C2_VERIFY_RETRY $verr"',
+    '    dmi_recover',
+    '    wait_halt 1000',
+    '    if {$n == 3} {error "Verifier execution failed: $verr"}',
+    '    continue',
+    '  }',
+    '  set actual [safe_rmem32 0x20004f08]',
+    `  if {$actual == ${expected}} { set verified 1; break }`,
+    '}',
+    `if {!$verified} { echo "C2_FAST_VERIFY_FAIL expected=${expected} actual=$actual"; error "Fast verify mismatch" }`,
+    'foreach _ts {0 1 2 3} { catch {reg tselect $_ts; reg tdata1 0x0; reg tdata2 0x0} }'
+  );
+  if (!noRun) {
+    tcl.push('wlink_reset_resume');
+  }
+  tcl.push('echo "C2_FAST_VERIFY_OK $actual"');
+  return tcl.join('\n') + '\n';
+}
+
+function runVerifyAndBootViaOpenOcd({ opts, probes, fwImg, onLog, onProgress, onProcess }) {
+  return new Promise((resolve) => {
+    const ocd = resolveOpenOcdRuntime();
+    if (!ocd.found) {
+      resolve({ ok: true, skipped: true, output: '' });
+      return;
+    }
+
+    let probeIndex = -1;
+    const dev = String(opts?.device || '').trim();
+    if (/^\d+$/.test(dev)) {
+      probeIndex = parseInt(dev, 10);
+    } else if (dev && dev !== 'auto') {
+      const match = (probes || []).find(p => p.selectorSerial === dev || p.serial === dev);
+      if (match) probeIndex = match.index;
+    }
+
+    const tclText = buildVerifyAndBootTcl({
+      fwStartAddr: fwImg.startAddr,
+      fwBytes: fwImg.data,
+      noRun: opts?.noRun === true,
+      probeIndex
+    });
+
+    const tmpCfg = path.join(os.tmpdir(), `c2_ch592_verify_${process.pid}_${Date.now()}.cfg`);
+    fs.writeFileSync(tmpCfg, tclText, 'ascii');
+    const tmpCfgFwd = tmpCfg.replace(/\\/g, '/');
+    const driverDir = resolveWlinkDriverInf() ? path.dirname(resolveWlinkDriverInf()) : '';
+    const childPath = [ocd.dir, driverDir, process.env.PATH || ''].filter(Boolean).join(path.delimiter);
+    const ocdArgs = [
+      '-c', 'gdb_port disabled; tcl_port disabled; telnet_port disabled',
+      '-f', ocd.cfgPath,
+      '-c', `if {[catch {source ${tmpCfgFwd}} serr]} { echo "Error: $serr"; shutdown error }`,
+      '-c', 'shutdown'
+    ];
+
+    if (onProgress) {
+      onProgress({ stage: 'verify', pct: 93, label: '正在执行片上 FNV-1a 全量 Flash 校验与断点清理...' });
+    }
+
+    let out = '';
+    const proc = spawn(ocd.exePath, ocdArgs, {
+      cwd: ocd.dir,
+      shell: false,
+      windowsHide: true,
+      env: { ...process.env, PATH: childPath }
+    });
+    if (onProcess) onProcess(proc);
+    proc.stdout.on('data', b => { out += b.toString('utf-8'); });
+    proc.stderr.on('data', b => { out += b.toString('utf-8'); });
+    proc.on('error', () => {
+      try { fs.rmSync(tmpCfg, { force: true }); } catch {}
+      resolve({ ok: false, output: out });
+    });
+    proc.on('close', (code) => {
+      try { fs.rmSync(tmpCfg, { force: true }); } catch {}
+      const ok = code === 0 && out.includes('C2_FAST_VERIFY_OK');
+      const mismatch = out.includes('C2_FAST_VERIFY_FAIL');
+      if (ok && onLog) {
+        onLog(opts.noRun ? '[全片校验] 固件一致，保持暂停。\n' : '[全片校验] 固件一致，已复位启动。\n');
+      } else if (mismatch && onLog) {
+        onLog('[校验拦截] 检测到 wlink 原生快写存在 Flash 丢字/位偏移，自动转入片上双校验安全烧录修复...\n');
+      }
+      resolve({ ok, mismatch, output: out });
+    });
+  });
+}
+
+function runResetWithTriggerCleanup({ binPath, args, opts, probes, onLog, onProgress, onProcess }) {
+  const chip = String(opts?.chip || 'CH59X').toUpperCase();
+  const mode = String(opts?.mode || 'run').toLowerCase();
+  const ocd = resolveOpenOcdRuntime();
+  if (chip !== 'CH59X' || mode !== 'run' || !ocd.found) {
+    return runWlinkCommand({ binPath, args, onLog, onProgress, onProcess });
+  }
+
+  return new Promise((resolve) => {
+    let probeIndex = -1;
+    const dev = String(opts?.device || '').trim();
+    if (/^\d+$/.test(dev)) {
+      probeIndex = parseInt(dev, 10);
+    } else if (dev && dev !== 'auto') {
+      const match = (probes || []).find(p => p.selectorSerial === dev || p.serial === dev);
+      if (match) probeIndex = match.index;
+    }
+
+    const tcl = ['chip_id CH59x'];
+    if (probeIndex >= 0) tcl.push(`wlink_set_index ${probeIndex}`);
+    tcl.push(
+      'adapter speed 400',
+      'init',
+      'catch {halt}',
+      'foreach _ts {0 1 2 3} { catch {reg tselect $_ts; reg tdata1 0x0; reg tdata2 0x0} }',
+      'wlink_reset_resume',
+      'echo "C2_CLEAN_RESET_OK"'
+    );
+
+    const tmpCfg = path.join(os.tmpdir(), `c2_ch592_reset_${process.pid}_${Date.now()}.cfg`);
+    fs.writeFileSync(tmpCfg, tcl.join('\n') + '\n', 'ascii');
+    const tmpCfgFwd = tmpCfg.replace(/\\/g, '/');
+    const driverDir = resolveWlinkDriverInf() ? path.dirname(resolveWlinkDriverInf()) : '';
+    const childPath = [ocd.dir, driverDir, process.env.PATH || ''].filter(Boolean).join(path.delimiter);
+    const ocdArgs = [
+      '-c', 'gdb_port disabled; tcl_port disabled; telnet_port disabled',
+      '-f', ocd.cfgPath,
+      '-c', `if {[catch {source ${tmpCfgFwd}} serr]} { echo "Error: $serr"; shutdown error }`,
+      '-c', 'shutdown'
+    ];
+
+    let out = '';
+    const proc = spawn(ocd.exePath, ocdArgs, {
+      cwd: ocd.dir,
+      shell: false,
+      windowsHide: true,
+      env: { ...process.env, PATH: childPath }
+    });
+    if (onProcess) onProcess(proc);
+    proc.stdout.on('data', b => { out += b.toString('utf-8'); });
+    proc.stderr.on('data', b => { out += b.toString('utf-8'); });
+    proc.on('error', () => {
+      try { fs.rmSync(tmpCfg, { force: true }); } catch {}
+      runWlinkCommand({ binPath, args, onLog, onProgress, onProcess }).then(resolve);
+    });
+    proc.on('close', () => {
+      try { fs.rmSync(tmpCfg, { force: true }); } catch {}
+      if (out.includes('C2_CLEAN_RESET_OK')) {
+        const msg = '[复位运行] 已清理硬件调试触发器 (tselect 0..3) 并复位启动 CH592。\n';
+        if (onLog) onLog(msg);
+        resolve({ ok: true, code: 0, output: out + msg });
+      } else {
+        runWlinkCommand({ binPath, args, onLog, onProgress, onProcess }).then(resolve);
+      }
+    });
+  });
+}
+
+function delayMs(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function runFlashWithFallback({ binPath, args, opts, probes, pnp, onLog, onProgress, onProcess, isCanceled }) {
+  const chip = String(opts?.chip || 'CH59X').toUpperCase();
+  const reqSpeed = String(opts?.speed || 'high').toLowerCase();
+  const wantPreErase = opts?.erase === true;
+  const ocd = resolveOpenOcdRuntime();
+  const rf = resolveRamFlasherBin();
+  let combinedPre = '';
+
+  let fwImg = null;
+  if (chip === 'CH59X' && /\.(bin|hex|ihex)$/i.test(String(opts?.filePath || ''))) {
+    try {
+      fwImg = loadFirmwareImageAsBin(opts.filePath, opts.address);
+    } catch (err) {
+      return { ok: false, code: 1, output: err.message, error: err.message };
+    }
+  }
+
+  // Case A: User explicitly checked "烧录前擦除" (opts.erase === true):
+  // Run 4KB-aligned libISP592 pre-erase first -> wlink fast write -> MANDATORY on-chip FNV-1a full-Flash verify.
+  if (wantPreErase && fwImg && ocd.found && rf.found) {
+    const trySpeeds = reqSpeed === 'low' ? ['low'] : (reqSpeed === 'medium' ? ['medium'] : ['high', 'medium']);
+    let lastFastRes = null;
+
+    for (let i = 0; i < trySpeeds.length; i++) {
+      if (isCanceled && isCanceled()) {
+        return { ok: false, code: 1, output: '[已取消]\n', canceled: true };
+      }
+      const spd = trySpeeds[i];
+      const pre = await runFastPreEraseViaOpenOcd({ opts, probes, fwImg, onLog, onProgress, onProcess });
+      combinedPre += pre.output + '\n';
+      if (!pre.ok) break;
+      if (isCanceled && isCanceled()) {
+        return { ok: false, code: 1, output: '[已取消]\n', canceled: true };
+      }
+
+      await delayMs(120);
+      const spdArgs = buildWlinkArgs('flash', { ...opts, noRun: true, erase: false, speed: spd, probes, pnp });
+      const fRes = await runWlinkCommand({ binPath, args: spdArgs, onLog, onProgress, onProcess });
+      lastFastRes = fRes;
+      if (fRes.ok) {
+        await delayMs(80);
+        if (isCanceled?.()) return { ok: false, code: 1, canceled: true, output: combinedPre };
+        const vRes = await runVerifyAndBootViaOpenOcd({ opts, probes, fwImg, onLog, onProgress, onProcess });
+        combinedPre += vRes.output + '\n';
+        if (vRes.ok) {
+          return { ...fRes, output: `${combinedPre}${fRes.output}` };
+        }
+        if (!vRes.mismatch) return { ok: false, code: 1, output: combinedPre };
+        break;
+      }
+      if (/No WCH-Link|probe not found|could not determine driver|DAP mode|8012/i.test(fRes.output)) {
+        return fRes;
+      }
+      if (i + 1 < trySpeeds.length && onLog) {
+        onLog(`[高速切换] ${spd === 'high' ? '6MHz' : spd} 检测到信号抖动，切换至 4MHz 重试...\n`);
+      }
+      await delayMs(120);
+    }
+
+    if (isCanceled && isCanceled()) {
+      return lastFastRes || { ok: false, code: 1, output: '[已取消]\n', canceled: true };
+    }
+    await delayMs(150);
+    const fbRes = await runSafeChunkFlashViaOpenOcd({ opts, probes, onLog, onProgress, onProcess });
+    return {
+      ...fbRes,
+      output: `${combinedPre}${lastFastRes ? lastFastRes.output + '\n' : ''}${fbRes.output}`
+    };
+  }
+
+  // Case B: Default ("烧录前擦除" OFF, opts.erase === false):
+  // Do NOT pre-erase upfront. Attempt direct wlink flash first; if it succeeds, verify full Flash via on-chip FNV-1a.
+  // If direct wlink hits CH592F non-blank 0x55 (in ~170ms) or fails FNV-1a verify, automatically switch to the
+  // 4MHz on-chip libISP592 double-verified chunk flasher (which only erases the firmware range and preserves DataFlash).
+  // Only the verifier may release the target when verification is available.
+  const writeArgs = fwImg && ocd.found
+    ? buildWlinkArgs('flash', { ...opts, noRun: true, probes, pnp })
+    : args;
+  const fastRes = await runWlinkCommand({ binPath, args: writeArgs, onLog, onProgress, onProcess });
+  if (fastRes.ok) {
+    if (fwImg && ocd.found) {
+      await delayMs(80);
+      if (isCanceled?.()) return { ok: false, code: 1, canceled: true, output: fastRes.output };
+      const vRes = await runVerifyAndBootViaOpenOcd({ opts, probes, fwImg, onLog, onProgress, onProcess });
+      combinedPre += vRes.output + '\n';
+      if (vRes.ok) {
+        return { ...fastRes, output: `${combinedPre}${fastRes.output}` };
+      }
+      if (!vRes.mismatch) return { ok: false, code: 1, output: combinedPre + fastRes.output };
+    } else {
+      return { ...fastRes, output: `${combinedPre}${fastRes.output}` };
+    }
+  }
+  if (isCanceled && isCanceled()) return { ok: false, code: 1, canceled: true, output: combinedPre + fastRes.output };
+
+  const shouldFallback =
+    chip === 'CH59X' &&
+    (fastRes.ok || /0x55|protocol error|Failed to write|timeout/i.test(fastRes.output)) &&
+    !/No WCH-Link|probe not found|could not determine driver|DAP mode|8012/i.test(fastRes.output);
+
+  if (!shouldFallback || !ocd.found || !rf.found) {
+    return fastRes.ok ? { ok: false, code: 1, output: combinedPre + fastRes.output } : fastRes;
+  }
+
+  if (!fastRes.ok && onLog) {
+    onLog('[智能写入] CH592F 需通过片上 libISP592 解锁扇区写入（仅更新固件区，保留 DataFlash 校准参数），启动 4MHz 双校验烧录...\n');
+  }
+  await delayMs(120);
+  const fbRes = await runSafeChunkFlashViaOpenOcd({
+    opts,
+    probes,
+    onLog,
+    onProgress,
+    onProcess
+  });
+  return {
+    ...fbRes,
+    output: `${combinedPre}${fastRes.output}\n${fbRes.output}`
+  };
+}
+
 module.exports = {
   BUNDLED_WLINK,
   resolveWlinkBin,
   resolveWlinkDriverInf,
+  resolveRamFlasherBin,
+  resolveOpenOcdRuntime,
   parseWlinkListOutput,
   inspectWindowsWchLinkPnp,
   probeWchLinks,
@@ -485,5 +1503,9 @@ module.exports = {
   classifyProgress,
   diagnoseWlinkFailure,
   inspectFirmwareFile,
-  runWlinkCommand
+  loadFirmwareImageAsBin,
+  runWlinkCommand,
+  runSafeChunkFlashViaOpenOcd,
+  runResetWithTriggerCleanup,
+  runFlashWithFallback
 };

@@ -46,6 +46,8 @@ set(CH592_COMMON_FLAGS
     -msmall-data-limit=8
     -mno-save-restore
     -Os
+    -g3
+    -gdwarf-4
     -fmessage-length=0
     -fsigned-char
     -ffunction-sections

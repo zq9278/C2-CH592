@@ -35,10 +35,11 @@ void hal_ws2812_init(uint8_t num_leds) {
 
     TMR1_PWMDisable();
     TMR1_Disable();
+    TMR1_DMACfg(DISABLE, 0, 0, Mode_Single);
     TMR1_PWMCycleCfg(WS_PWM_PERIOD);
     TMR1_PWMInit(High_Level, PWM_Times_1);
+    TMR1_ITCfg(DISABLE, TMR1_2_IT_DMA_END);
     TMR1_ClearITFlag(TMR1_2_IT_DMA_END);
-    TMR1_ITCfg(ENABLE, TMR1_2_IT_DMA_END);
     PFIC_SetPriority(TMR1_IRQn, 0xC0);
     PFIC_EnableIRQ(TMR1_IRQn);
 }
@@ -76,15 +77,18 @@ bool hal_ws2812_show(void) {
     }
 
     s_dma_busy = true;
+    TMR1_ITCfg(DISABLE, TMR1_2_IT_DMA_END);
     TMR1_PWMDisable();
     TMR1_Disable();
+    TMR1_DMACfg(DISABLE, 0, 0, Mode_Single);
     TMR1_PWMCycleCfg(WS_PWM_PERIOD);
     TMR1_PWMInit(High_Level, PWM_Times_1);
-    TMR1_ClearITFlag(TMR1_2_IT_DMA_END);
     TMR1_DMACfg(ENABLE,
                 (uint16_t)(uint32_t)&s_dma_buf[0],
                 (uint16_t)(uint32_t)&s_dma_buf[pos],
                 Mode_Single);
+    TMR1_ClearITFlag(TMR1_2_IT_DMA_END);
+    TMR1_ITCfg(ENABLE, TMR1_2_IT_DMA_END);
     TMR1_PWMEnable();
     TMR1_Enable();
     return true;
@@ -93,12 +97,14 @@ bool hal_ws2812_show(void) {
 __INTERRUPT
 __HIGH_CODE
 void TMR1_IRQHandler(void) {
-    if (TMR1_GetITFlag(TMR1_2_IT_DMA_END)) {
-        TMR1_ClearITFlag(TMR1_2_IT_DMA_END);
-        TMR1_DMACfg(DISABLE, 0, 0, Mode_Single);
-        TMR1_PWMDisable();
-        TMR1_Disable();
-        GPIOA_ResetBits(FC_PIN_LED_DATA);
-        s_dma_busy = false;
-    }
+    /* Disable DMA & DMA_END interrupt BEFORE clearing flag: on CH592, while DMA_NOW == DMA_END,
+     * RB_TMR_IF_DMA_END re-latches unless DMA is disabled first and IRQ is gated until next frame! */
+    TMR1_ITCfg(DISABLE, TMR1_2_IT_DMA_END);
+    TMR1_DMACfg(DISABLE, 0, 0, Mode_Single);
+    TMR1_PWMDisable();
+    TMR1_Disable();
+    R8_TMR1_CTRL_MOD = RB_TMR_ALL_CLEAR;
+    TMR1_ClearITFlag(TMR1_2_IT_DMA_END);
+    GPIOA_ResetBits(FC_PIN_LED_DATA);
+    s_dma_busy = false;
 }

@@ -103,7 +103,8 @@ void rx_mgr_init(void) {
         s_rx.using_crsf = !hal_fc_rx_sel_internal();
     }
 #else
-    /* Reserve J9 for Studio even with a low PB10 or a saved CRSF setting. */
+    /* Default: lock J9 (UART1 115200) to telemetry/CLI and use internal 2.4G RF_PHY */
+    g_fc_cfg.rx_src = C2_RX_SRC_RF_PHY;
     s_rx.using_crsf = false;
 #endif
 

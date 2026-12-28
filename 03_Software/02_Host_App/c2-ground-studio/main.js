@@ -18,35 +18,10 @@ try {
 let mainWindow = null;
 let activePort = null;
 let activeParser = null;
-let simTimer = null;
 let activeBuildProc = null;
 let activeWlinkProc = null;
+let wlinkCancelRequested = false;
 let lastWlinkProbe = null;
-
-/* ---------------- Built-in Realistic 25Hz Physics Flight Simulator (Demo / Bench Mode) ---------------- */
-const sim = {
-  running: false,
-  t0: 0,
-  state: 2, // DISARMED
-  faults: 0,
-  vbat_mv: 8240,
-  lq: 99,
-  roll: 0,
-  pitch: 0,
-  yaw: 0,
-  gx: 0, gy: 0, gz: 0,
-  rc: [0, 0, 0, 0],
-  motors: [0, 0, 0, 0],
-  motorTest: [0, 0, 0, 0],
-  motorTestExpire: 0,
-  stream: true,
-  pid: {
-    rp: 1.65, ri: 1.20, rd: 0.022,
-    pp: 1.75, pi: 1.25, pd: 0.024,
-    yp: 2.80, yi: 1.80, akp: 4.50,
-    align: 7, idle: 120, vcomp: 1, props_out: 0, glpf: 100
-  }
-};
 
 function sendRenderer(channel, payload) {
   if (mainWindow && !mainWindow.isDestroyed()) {
@@ -54,209 +29,8 @@ function sendRenderer(channel, payload) {
   }
 }
 
-function simEmitPid() {
-  sendRenderer('serial:line', '$P,' + JSON.stringify(sim.pid));
-}
-
-function simHandleCommand(rawCmd) {
-  const line = String(rawCmd || '').trim();
-  if (!line) return;
-
-  if (line === 'help') {
-    sendRenderer('serial:line', '# [SIM] C2-FC20-CH592 V2.0 (BMI270, WS2812=NOSE, M1=FL M2=RL M3=FR M4=RR)');
-    sendRenderer('serial:line', '# [SIM] Cmds: status | get | set <k> <v> | motor <1..4> <0..500> | stop | cal_gyro | cal_level | bind | save | defaults | arm | disarm | reboot');
-  } else if (line === 'get') {
-    simEmitPid();
-  } else if (line === 'status') {
-    sendRenderer('serial:line', `# [SIM] state=${sim.state} faults=0x${sim.faults.toString(16).padStart(2, '0')} imu=BMI270(800Hz) vbat=${Math.round(sim.vbat_mv)}mV lq=${sim.lq}% loop=142us/1250us`);
-  } else if (line === 'arm') {
-    sim.state = 3;
-    sim.motorTest = [0, 0, 0, 0];
-    sendRenderer('serial:line', '# [SIM] ARMED (Virtual Flight Active)');
-  } else if (line === 'disarm') {
-    sim.state = 2;
-    sendRenderer('serial:line', '# [SIM] DISARMED');
-  } else if (line === 'cal_gyro') {
-    sim.state = 1;
-    sendRenderer('serial:line', '# [SIM] OK cal_gyro started');
-    setTimeout(() => { if (sim.running) { sim.state = 2; sendRenderer('serial:line', '# [SIM] Gyro bias calibration complete'); } }, 900);
-  } else if (line === 'cal_level') {
-    sim.state = 1;
-    sendRenderer('serial:line', '# [SIM] OK cal_level started (keep flat)');
-    setTimeout(() => { if (sim.running) { sim.state = 2; sendRenderer('serial:line', '# [SIM] Level accel trim saved to DataFlash'); } }, 900);
-  } else if (line === 'bind') {
-    sendRenderer('serial:line', '# [SIM] OK RF bind mode active (Ch2 2404MHz)... Paired!');
-  } else if (line === 'stop') {
-    sim.motorTest = [0, 0, 0, 0];
-    sim.motors = [0, 0, 0, 0];
-    if (sim.state === 3) sim.state = 2;
-    sendRenderer('serial:line', '# [SIM] OK motors stopped');
-  } else if (line.startsWith('motor ')) {
-    const parts = line.split(/\s+/);
-    const idx = parseInt(parts[1], 10);
-    const pm = Math.max(0, Math.min(500, parseInt(parts[2], 10) || 0));
-    if (idx >= 1 && idx <= 4) {
-      if (sim.state !== 2) {
-        sendRenderer('serial:line', '# [SIM] ERR motor test denied (disarm first)');
-      } else {
-        sim.motorTest[idx - 1] = Math.round(pm * 2);
-        sim.motorTestExpire = Date.now() + 5000;
-        sendRenderer('serial:line', `# [SIM] OK motor M${idx}=${pm}/1000 (5s timeout)`);
-      }
-    }
-  } else if (line.startsWith('set ')) {
-    const parts = line.split(/\s+/);
-    const k = parts[1];
-    const v = parseFloat(parts[2]);
-    if (k in sim.pid && !Number.isNaN(v)) {
-      sim.pid[k] = v;
-      sendRenderer('serial:line', `# [SIM] OK set ${k}=${v}`);
-      simEmitPid();
-    } else {
-      sendRenderer('serial:line', `# [SIM] ERR unknown key '${k}'`);
-    }
-  } else if (line === 'save') {
-    sendRenderer('serial:line', '# [SIM] OK saved to DataFlash (CRC32 verified)');
-  } else if (line === 'defaults') {
-    sim.pid = {
-      rp: 1.65, ri: 1.20, rd: 0.022,
-      pp: 1.75, pi: 1.25, pd: 0.024,
-      yp: 2.80, yi: 1.80, akp: 4.50,
-      align: 7, idle: 120, vcomp: 1, props_out: 0, glpf: 100
-    };
-    sendRenderer('serial:line', '# [SIM] OK defaults restored');
-    simEmitPid();
-  } else if (line === 'reboot') {
-    sim.state = 1;
-    sendRenderer('serial:line', '# [SIM] Rebooting CH592F...');
-    setTimeout(() => {
-      if (sim.running) {
-        sim.state = 2;
-        sendRenderer('serial:line', '# [SIM] C2-FC20-CH592 V2.0 Ready | MCU=CH592F@60MHz(LDO+LSI) | IMU=BMI270(800Hz INT2)');
-        simEmitPid();
-      }
-    }, 650);
-  } else if (line.startsWith('stream ')) {
-    sim.stream = line.endsWith('1');
-    sendRenderer('serial:line', `# [SIM] stream=${sim.stream ? 1 : 0}`);
-  } else {
-    sendRenderer('serial:line', `# [SIM] ERR unknown cmd '${line}'`);
-  }
-}
-
-function startSimMode() {
-  stopSimMode();
-  sim.running = true;
-  sim.t0 = Date.now();
-  sim.state = 3; // Start ARMED in hover demo so 3D props & HUD look awesome immediately!
-  sim.vbat_mv = 8180;
-  sim.motorTest = [0, 0, 0, 0];
-
-  sendRenderer('serial:status', { connected: true, mode: 'sim', port: 'SIM-C2-FC20', baudRate: 115200 });
-  sendRenderer('serial:line', '# [SIM] C2-FC20-CH592 V2.0 物理飞控仿真器已启动 | BMI270 800Hz | WS2812=机头');
-  simEmitPid();
-
-  simTimer = setInterval(() => {
-    if (!sim.running || !sim.stream) return;
-    const now = Date.now();
-    const t = (now - sim.t0) / 1000;
-
-    if (sim.motorTestExpire && now > sim.motorTestExpire) {
-      sim.motorTest = [0, 0, 0, 0];
-      sim.motorTestExpire = 0;
-    }
-
-    const armed = sim.state === 3;
-    const testActive = sim.motorTest.some(v => v > 0);
-
-    if (armed) {
-      /* Dynamic synthetic figure-8 banking flight for rich 3D HUD & FFT harmonics */
-      const targetR = 18 * Math.sin(t * 0.9) + 5 * Math.sin(t * 2.3);
-      const targetP = 14 * Math.cos(t * 0.7) - 4 * Math.sin(t * 1.9);
-      const targetY = (t * 24) % 360 - 180;
-
-      sim.gx = (targetR - sim.roll) * 4.5 + 3.2 * Math.sin(t * 2 * Math.PI * 6.5) + (Math.random() - 0.5) * 3.5;
-      sim.gy = (targetP - sim.pitch) * 4.5 + 2.6 * Math.cos(t * 2 * Math.PI * 8.2) + (Math.random() - 0.5) * 3.5;
-      sim.gz = 24 + 10 * Math.sin(t * 0.5) + (Math.random() - 0.5) * 2.0;
-
-      sim.roll += (targetR - sim.roll) * 0.18;
-      sim.pitch += (targetP - sim.pitch) * 0.18;
-      sim.yaw = targetY;
-
-      sim.rc = [
-        Math.round(targetR * 25),
-        Math.round(targetP * 25),
-        Math.round(Math.sin(t * 0.5) * 260),
-        Math.round(540 + 110 * Math.sin(t * 0.45))
-      ];
-
-      const base = sim.pid.idle + sim.rc[3] * 1.65;
-      const mr = sim.rc[0] * 0.35;
-      const mp = sim.rc[1] * 0.35;
-      const my = sim.rc[2] * 0.25;
-      sim.motors = [
-        Math.round(Math.max(120, Math.min(2000, base + mr + mp - my))), // M1 FL
-        Math.round(Math.max(120, Math.min(2000, base + mr - mp + my))), // M2 RL
-        Math.round(Math.max(120, Math.min(2000, base - mr + mp + my))), // M3 FR
-        Math.round(Math.max(120, Math.min(2000, base - mr - mp - my)))  // M4 RR
-      ];
-      sim.vbat_mv = Math.max(6700, sim.vbat_mv - 0.35);
-    } else {
-      /* Disarmed on bench: gentle settling + motor test vibration if bench-testing */
-      sim.roll *= 0.85;
-      sim.pitch *= 0.85;
-      const vibAmp = testActive ? (Math.max(...sim.motorTest) / 1000) * 18 : 0.4;
-      sim.gx = vibAmp * Math.sin(t * 2 * Math.PI * 9.5) + (Math.random() - 0.5) * vibAmp * 0.5;
-      sim.gy = vibAmp * Math.cos(t * 2 * Math.PI * 9.5) + (Math.random() - 0.5) * vibAmp * 0.5;
-      sim.gz = (Math.random() - 0.5) * vibAmp * 0.3;
-      sim.rc = [0, 0, 0, 0];
-      sim.motors = testActive ? [...sim.motorTest] : [0, 0, 0, 0];
-      sim.vbat_mv = Math.min(8260, sim.vbat_mv + 0.1);
-    }
-
-    const rRad = sim.roll * Math.PI / 180;
-    const pRad = sim.pitch * Math.PI / 180;
-    const ax = Number((Math.sin(pRad) + (Math.random() - 0.5) * 0.02).toFixed(2));
-    const ay = Number((-Math.sin(rRad) * Math.cos(pRad) + (Math.random() - 0.5) * 0.02).toFixed(2));
-    const az = Number((-Math.cos(rRad) * Math.cos(pRad) + (Math.random() - 0.5) * 0.02).toFixed(2));
-
-    let flt = 0;
-    if (sim.vbat_mv < 7000) flt |= (1 << 1);
-    if (sim.vbat_mv < 6600) flt |= (1 << 2);
-    sim.faults = flt;
-
-    const pkt = {
-      t: now - sim.t0,
-      st: sim.state,
-      flt,
-      vb: Math.round(sim.vbat_mv),
-      lq: sim.lq,
-      r: Number(sim.roll.toFixed(1)),
-      p: Number(sim.pitch.toFixed(1)),
-      y: Number(sim.yaw.toFixed(1)),
-      gx: Number(sim.gx.toFixed(1)),
-      gy: Number(sim.gy.toFixed(1)),
-      gz: Number(sim.gz.toFixed(1)),
-      ax, ay, az,
-      rc: sim.rc,
-      m: sim.motors,
-      dt: Math.round(135 + Math.random() * 18)
-    };
-    sendRenderer('serial:line', '$T,' + JSON.stringify(pkt));
-  }, 40); // 25 Hz matching real firmware
-}
-
-function stopSimMode() {
-  if (simTimer) {
-    clearInterval(simTimer);
-    simTimer = null;
-  }
-  sim.running = false;
-}
-
 /* ---------------- Native SerialPort Management ---------------- */
 async function closeSerial() {
-  stopSimMode();
   if (activePort && activePort.isOpen) {
     await new Promise(res => activePort.close(() => res()));
   }
@@ -322,18 +96,14 @@ function createWindow() {
       await wait(500);
       await snap('05_rc_gimbals.png');
       const run = code => mainWindow.webContents.executeJavaScript(code);
-      await run("document.getElementById('btnCal').click(); document.getElementById('calDemo').click()");
-      await wait(3350);
-      await snap('06_rc_calibration.png');
-      const covered = await run("document.querySelectorAll('#calRows .complete').length");
-      if (covered < 1 || covered >= 4) errors.push('Unexpected calibration preview progress: ' + covered);
-      await run("document.getElementById('btnCal').click()");
-      // Inject device-format status over the same IPC events, without a real port.
-      await run("document.getElementById('btnGlobalEstop').click()");
-      await wait(200);
+      sendRenderer('serial:status', { connected:true, mode:'serial', port:'TEST' });
+      sendRenderer('serial:line', '$T,' + JSON.stringify({
+        t: 100, st: 2, flt: 0, vb: 7800, lq: 100, r: 0, p: 0, y: 0,
+        gx: 0, gy: 0, gz: 0, ax: 0, ay: 0, az: -1, rc: [0, 0, 0, 0], m: [0, 0, 0, 0], dt: 140
+      }));
+      await wait(120);
       await run("document.getElementById('chkMotorSafety').click(); document.getElementById('btnSeqSpin').click()");
-      if (!await run("document.getElementById('chkMotorSafety').checked")) errors.push('SIM bench unavailable');
-      stopSimMode();
+      if (!await run("document.getElementById('chkMotorSafety').checked")) errors.push('Bench unavailable');
       sendRenderer('serial:status', { connected:false, mode:'none' });
       await wait(100);
       if (!await run("document.getElementById('btnSeqSpin').disabled && !document.getElementById('chkMotorSafety').checked"))
@@ -347,6 +117,7 @@ function createWindow() {
         if (!actual.includes(expected)) errors.push(id + ' expected ' + expected + ', got ' + actual);
       };
       report(3);
+      await snap('06_rc_calibration.png');
       await checkText('calTitle','可以确认保存');
       sendRenderer('serial:line','$C,[4,15]');
       await checkText('calTitle','可以确认保存');
@@ -413,10 +184,7 @@ ipcMain.handle('serial:list', async () => {
 
 ipcMain.handle('serial:connect', async (_ev, { portPath, baudRate }) => {
   await closeSerial();
-  if (portPath === 'SIM') {
-    startSimMode();
-    return { ok: true, mode: 'sim' };
-  }
+  if (!portPath) return { ok: false, error: '未指定串口' };
   if (!SerialPort) return { ok: false, error: 'Native serialport unavailable' };
   return new Promise((resolve) => {
     const port = new SerialPort({ path: portPath, baudRate: baudRate || 115200, autoOpen: false });
@@ -452,10 +220,6 @@ ipcMain.handle('serial:disconnect', async () => {
 });
 
 ipcMain.handle('serial:send', async (_ev, cmd) => {
-  if (sim.running) {
-    simHandleCommand(cmd);
-    return { ok: true };
-  }
   if (!activePort || !activePort.isOpen) {
     return { ok: false, error: 'Not connected' };
   }
@@ -549,11 +313,25 @@ ipcMain.handle('fw:build', async (_ev, { toolchainDir }) => {
   if (!ctx.canBuild) return { ok: false, code: 1, error: '当前为独立发布版，仅附带最新编译好的固件，不支持源码重编译' };
   if (activeBuildProc) return { ok: false, error: 'Build already running' };
   const args = ['--build', 'build'];
-  const needConfig = !fs.existsSync(path.join(ctx.buildDir, 'build.ninja'));
+  const cachePath = path.join(ctx.buildDir, 'CMakeCache.txt');
+  let staleCache = false;
+  if (fs.existsSync(cachePath)) {
+    const cacheTxt = fs.readFileSync(cachePath, 'utf-8');
+    const m = cacheTxt.match(/^CMAKE_C_COMPILER:FILEPATH=(.+)$/m);
+    if (m && m[1] && !fs.existsSync(m[1].trim())) staleCache = true;
+  }
+  if (staleCache) {
+    try { fs.rmSync(cachePath, { force: true }); fs.rmSync(path.join(ctx.buildDir, 'CMakeFiles'), { recursive: true, force: true }); } catch {}
+  }
+  const needConfig = staleCache || !fs.existsSync(path.join(ctx.buildDir, 'build.ninja'));
+  const tcTrim = (toolchainDir || '').trim();
+  const childEnv = tcTrim
+    ? { ...process.env, PATH: `${tcTrim}${path.delimiter}${process.env.PATH || ''}` }
+    : process.env;
 
   const runStep = (cmd, cmdArgs) => new Promise((resolve) => {
     sendRenderer('fw:log', `$ ${cmd} ${cmdArgs.join(' ')}\n`);
-    const p = spawn(cmd, cmdArgs, { cwd: ctx.fwDir, shell: false });
+    const p = spawn(cmd, cmdArgs, { cwd: ctx.fwDir, shell: false, env: childEnv });
     activeBuildProc = p;
     p.stdout.on('data', d => sendRenderer('fw:log', d.toString()));
     p.stderr.on('data', d => sendRenderer('fw:log', d.toString()));
@@ -627,6 +405,7 @@ async function runWlinkAction(action, opts = {}) {
     sendRenderer('wlink:log', '[安全] 已自动发送 stop 并断开串口，避免烧录/复位过程冲突。\n');
   }
 
+  wlinkCancelRequested = false;
   sendRenderer('wlink:progress', {
     active: true,
     action,
@@ -635,13 +414,29 @@ async function runWlinkAction(action, opts = {}) {
     label: WLINK_ACTION_LABELS[action] || '正在执行 WCH-Link 命令...'
   });
 
-  const res = await wlinkBridge.runWlinkCommand({
+  const commonRunOpts = {
     binPath: resolved.binPath,
     args,
     onProcess: (proc) => { activeWlinkProc = proc; },
     onLog: (chunk) => sendRenderer('wlink:log', chunk),
     onProgress: (p) => sendRenderer('wlink:progress', { active: true, action, ...p })
-  });
+  };
+
+  const res = action === 'flash'
+    ? await wlinkBridge.runFlashWithFallback({
+        ...commonRunOpts,
+        opts,
+        probes: lastWlinkProbe?.probes || [],
+        pnp: lastWlinkProbe?.pnp || null,
+        isCanceled: () => wlinkCancelRequested
+      })
+    : (action === 'reset'
+      ? await wlinkBridge.runResetWithTriggerCleanup({
+          ...commonRunOpts,
+          opts,
+          probes: lastWlinkProbe?.probes || []
+        })
+      : await wlinkBridge.runWlinkCommand(commonRunOpts));
 
   activeWlinkProc = null;
 
@@ -683,6 +478,7 @@ ipcMain.handle('wlink:setPower',   (_ev, opts) => runWlinkAction('setPower', opt
 ipcMain.handle('wlink:cancel', async () => {
   if (!activeWlinkProc) return { ok: false, error: '当前没有正在执行的烧录任务' };
   try {
+    wlinkCancelRequested = true;
     activeWlinkProc.kill();
     activeWlinkProc = null;
     sendRenderer('wlink:log', '\n[已取消] 用户中止了 WCH-Link 操作。\n');

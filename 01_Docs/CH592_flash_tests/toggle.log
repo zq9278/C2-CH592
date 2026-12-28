@@ -1,0 +1,27 @@
+Open On-Chip Debugger 0.11.0+dev-snapshot (2026-08-25-16:45)
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+Info : only one transport option; autoselect 'sdi'
+Warn : Transport "sdi" was already selected
+Ready for Remote Connections
+Info : WCH-LinkE  mode:RV version 2.19 
+Info : wlink_init ok
+Info : clock speed 400 kHz
+Info : [wch_riscv.cpu.0] datacount=2 progbufsize=8
+Info : [wch_riscv.cpu.0] Examined RISC-V core; found 1 harts
+Info : [wch_riscv.cpu.0]  XLEN=32, misa=0x40901105
+[wch_riscv.cpu.0] Target successfully examined.
+Info : gdb port disabled
+SPEED clock=0x140082 pu=0xd000 pd=0x0
+SPEED pu=0xd000
+RESULT addr=0x00000400 words=64 n=120 diff=5 unstable=5 errors=0
+SPEED pu=0x1000
+RESULT addr=0x00000400 words=64 n=120 diff=8 unstable=8 errors=0
+SPEED pu=0xd000
+RESULT addr=0x00000400 words=64 n=120 diff=12 unstable=12 errors=0
+SPEED pu=0x1000
+RESULT addr=0x00000400 words=64 n=120 diff=4 unstable=4 errors=0
+SPEED pu=0xd000
+RESULT addr=0x00000400 words=64 n=120 diff=8 unstable=8 errors=0
+shutdown command invoked

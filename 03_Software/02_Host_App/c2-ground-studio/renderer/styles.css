@@ -111,8 +111,6 @@ kbd { font-size:11px; border:1px solid #ffffff80; padding:1px 4px; border-radius
 .actions .btn:hover { background:#e8edff; color:var(--cyan) }
 .actions [data-cmd=save] { color:var(--cyan); background:#e9eeff }
 .actions [data-cmd=reboot] { color:var(--amber) }
-#hudSimCtrl { align-items:center; padding-top:14px !important }
-#hudSimCtrl .sub { margin-right:auto }
 #hudFaultBadges:empty { display:none !important }
 .commands:has(.err) #hudFaultSummary { color:var(--red) }
 .kpi-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px }
@@ -161,7 +159,6 @@ kbd { font-size:11px; border:1px solid #ffffff80; padding:1px 4px; border-radius
   .model small { font-size:10px }
   .angles { gap:12px }
   .angles b { font-size:20px }
-  #hudSimCtrl { padding-top:10px !important }
   .device { font-size:10px }
 }
 

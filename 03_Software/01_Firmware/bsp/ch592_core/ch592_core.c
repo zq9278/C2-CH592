@@ -4,6 +4,10 @@
 __attribute__((aligned(4))) uint32_t MEM_BUF[BLE_MEMHEAP_SIZE / 4];
 
 void c2_core_init(void) {
+    /* 0. Enable internal pull-ups on PB14 (SWDIO) & PB15 (SWDCK) (no external J2 pull-ups on PCB) */
+    R32_PB_PD_DRV &= ~(GPIO_Pin_14 | GPIO_Pin_15);
+    R32_PB_PU     |=  (GPIO_Pin_14 | GPIO_Pin_15);
+
     /* 1. Force LDO mode explicitly (never enable DCDC without inductor) */
     PWR_DCDCCfg(DISABLE);
 
@@ -23,6 +27,15 @@ void c2_core_init(void) {
 
 __HIGH_CODE
 void c2_core_poll_tmos(void) {
+    /* Self-heal 60 MHz PLL & SWD pull-ups if an SWD probe attach (wlink status / openocd init)
+     * temporarily forced R8_CLK_SYS_CFG to 0x82 (16 MHz HSE), keeping UART1 115200 & 30 kHz PWM exact. */
+    if ((R32_CLK_SYS_CFG & 0xFFu) != (uint32_t)CLK_SOURCE_PLL_60MHz) {
+        SetSysClock(CLK_SOURCE_PLL_60MHz);
+    }
+    if ((R32_PB_PU & (GPIO_Pin_14 | GPIO_Pin_15)) != (GPIO_Pin_14 | GPIO_Pin_15)) {
+        R32_PB_PD_DRV &= ~(GPIO_Pin_14 | GPIO_Pin_15);
+        R32_PB_PU     |=  (GPIO_Pin_14 | GPIO_Pin_15);
+    }
     TMOS_SystemProcess();
 }
 

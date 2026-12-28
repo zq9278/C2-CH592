@@ -1,0 +1,291 @@
+18:43:28 [INFO] Connected to WCH-Link v3.3(v39) (WCH-LinkE-CH32V305)
+18:43:28 [INFO] Attached chip: CH59X [CH592] (ChipID: 0x92000000)
+18:43:28 [INFO] Read C:\Users\zq927\Documents\project\DIY\C2-CH592\03_Software\02_Host_App\c2-ground-studio\dist\win-unpacked\resources\firmware\c2_fc_ch592f.bin as Binary format
+18:43:28 [INFO] Flashing 96292 bytes to 0x00000000
+Error: WCH-Link underlying protocol error: 0x55 [
+    0x81,
+    0x55,
+    0x01,
+    0x01,
+]
+
+
+[分块烧录] OpenOCD (4000kHz->400kHz 自适应) + 片上 FNV-1a / libISP592 双校验 (96292 B, 95 块, 擦除 98304 B)
+$ openocd.exe -f wch-riscv.cfg -c "source c2_ch592_safe_flash_29964_1798454609248.cfg"
+Open On-Chip Debugger 0.11.0+dev-snapshot (2026-08-25-16:45)
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+Info : only one transport option; autoselect 'sdi'
+Warn : Transport "sdi" was already selected
+Ready for Remote Connections
+Info : WCH-LinkE  mode:RV version 2.19 
+Info : wlink_init ok
+Info : clock speed 400 kHz
+Info : [wch_riscv.cpu.0] datacount=2 progbufsize=8
+Info : [wch_riscv.cpu.0] Examined RISC-V core; found 1 harts
+Info : [wch_riscv.cpu.0]  XLEN=32, misa=0x40901105
+[wch_riscv.cpu.0] Target successfully examined.
+Info : gdb port disabled
+C2_STAGE LOADING_RAM_FLASHER
+Error: Unsupported register (enum gdb_regno)(8)
+Warn : Failed to write memory via program buffer.
+C2_STAGE ERASE_OK
+C2_SPEED_UP 4000
+C2_PROGRESS 1 95
+C2_PROGRESS 2 95
+C2_RETRY chunk=3 try=0 speed=4000 reason=ram_flasher cmd=2 addr=0x00000c00 failed: status=0xee030000 computed=0x03daa12f
+C2_RETRY chunk=3 try=1 speed=4000 reason=ram_flasher cmd=2 addr=0x00000c00 failed: status=0xee030000 computed=0xcb507131
+C2_RETRY chunk=3 try=2 speed=4000 reason=ram_flasher cmd=2 addr=0x00000c00 failed: status=0xee030000 computed=0xcc5864e4
+C2_SPEED_DOWN 400 3
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 3 95
+C2_PROGRESS 4 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 5 95
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Warn : Failed to write memory via abstract access.
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000300)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000300 with width=32 and count=64 failed
+C2_RETRY chunk=6 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x00001800 failed: status=0xee030000 computed=0xd8a376d4
+Error: Unsupported register (enum gdb_regno)(8)
+C2_RETRY chunk=6 try=1 speed=400 reason=ram_flasher cmd=2 addr=0x00001800 failed: status=0xee030000 computed=0xd3bc63bb
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000000)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000000 with width=32 and count=64 failed
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 6 95
+C2_RETRY chunk=7 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x00001c00 failed: status=0xee030000 computed=0x19d9417c
+C2_PROGRESS 7 95
+C2_RETRY chunk=8 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x00002000 failed: status=0xee030000 computed=0x468c6168
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 8 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 9 95
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000100)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000100 with width=32 and count=64 failed
+C2_RETRY chunk=10 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x00002800 failed: status=0xee030000 computed=0x95e286e3
+C2_PROGRESS 10 95
+C2_RETRY chunk=11 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x00002c00 failed: status=0xee030000 computed=0x1afb9c27
+C2_PROGRESS 11 95
+C2_PROGRESS 12 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 13 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 14 95
+C2_RETRY chunk=15 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x00003c00 failed: status=0xee030000 computed=0x517ff862
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 15 95
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000300)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000300 with width=32 and count=64 failed
+C2_PROGRESS 16 95
+C2_PROGRESS 17 95
+C2_PROGRESS 18 95
+C2_PROGRESS 19 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 20 95
+C2_PROGRESS 21 95
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000000)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000000 with width=32 and count=64 failed
+C2_PROGRESS 22 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 23 95
+C2_PROGRESS 24 95
+C2_PROGRESS 25 95
+C2_PROGRESS 26 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 27 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 28 95
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 29 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 30 95
+C2_PROGRESS 31 95
+C2_RETRY chunk=32 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x00008000 failed: status=0xee030000 computed=0xa5e484d3
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 32 95
+C2_PROGRESS 33 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 34 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 35 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 36 95
+C2_PROGRESS 37 95
+C2_PROGRESS 38 95
+C2_PROGRESS 39 95
+C2_RETRY chunk=40 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x0000a000 failed: status=0xee030000 computed=0x27cb39b8
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000300)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000300 with width=32 and count=64 failed
+C2_RETRY chunk=40 try=1 speed=400 reason=ram_flasher cmd=2 addr=0x0000a000 failed: status=0xee030000 computed=0x86071038
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000000)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000000 with width=32 and count=64 failed
+C2_RETRY chunk=40 try=2 speed=400 reason=ram_flasher cmd=2 addr=0x0000a000 failed: status=0xee030000 computed=0xa5f5083e
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 40 95
+C2_PROGRESS 41 95
+C2_PROGRESS 42 95
+C2_PROGRESS 43 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_RETRY chunk=44 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x0000b000 failed: status=0xee030000 computed=0x0561a0fa
+C2_PROGRESS 44 95
+C2_PROGRESS 45 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 46 95
+C2_RETRY chunk=47 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x0000bc00 failed: status=0xee030000 computed=0xb9797d6b
+C2_PROGRESS 47 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 48 95
+C2_RETRY chunk=49 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x0000c400 failed: status=0xee030000 computed=0xadbe1a3a
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000000)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000000 with width=32 and count=64 failed
+C2_PROGRESS 49 95
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000100)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000100 with width=32 and count=64 failed
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 50 95
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000300)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000300 with width=32 and count=64 failed
+C2_PROGRESS 51 95
+C2_PROGRESS 52 95
+C2_PROGRESS 53 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 54 95
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000200)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000200 with width=32 and count=64 failed
+C2_PROGRESS 55 95
+C2_PROGRESS 56 95
+C2_RETRY chunk=57 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x0000e400 failed: status=0xffffffff computed=0x00000000
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 57 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 58 95
+C2_PROGRESS 59 95
+C2_PROGRESS 60 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_RETRY chunk=61 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x0000f400 failed: status=0xee030000 computed=0xe9481b15
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 61 95
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000100)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000100 with width=32 and count=64 failed
+C2_PROGRESS 62 95
+C2_RETRY chunk=63 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x0000fc00 failed: status=0x20004f10 computed=0xf642a8bb
+C2_PROGRESS 63 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 64 95
+C2_PROGRESS 65 95
+C2_RETRY chunk=66 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x00010800 failed: status=0xee030000 computed=0x5728e60a
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000000)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000000 with width=32 and count=64 failed
+Error: Unsupported register (enum gdb_regno)(8)
+C2_RETRY chunk=66 try=1 speed=400 reason=ram_flasher cmd=2 addr=0x00010800 failed: status=0xee030000 computed=0x568cf9a6
+C2_PROGRESS 66 95
+C2_PROGRESS 67 95
+C2_PROGRESS 68 95
+C2_PROGRESS 69 95
+C2_PROGRESS 70 95
+C2_PROGRESS 71 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_RETRY chunk=72 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x00012000 failed: status=0xee030000 computed=0x35f75bc2
+Error: Unsupported register (enum gdb_regno)(8)
+C2_RETRY chunk=72 try=1 speed=400 reason=ram_flasher cmd=2 addr=0x00012000 failed: status=0xee030000 computed=0x78335924
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 72 95
+C2_PROGRESS 73 95
+C2_RETRY chunk=74 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x00012800 failed: status=0xee030000 computed=0x97ebf9b5
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 74 95
+C2_PROGRESS 75 95
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000100)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000100 with width=32 and count=64 failed
+C2_PROGRESS 76 95
+C2_RETRY chunk=77 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x00013400 failed: status=0xee030000 computed=0xc867c445
+C2_PROGRESS 77 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 78 95
+C2_RETRY chunk=79 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x00013c00 failed: status=0xee030000 computed=0xfb825793
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000100)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000100 with width=32 and count=64 failed
+C2_PROGRESS 79 95
+C2_PROGRESS 80 95
+C2_PROGRESS 81 95
+C2_PROGRESS 82 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 83 95
+C2_RETRY chunk=84 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x00015000 failed: status=0xee030000 computed=0x1727e191
+C2_PROGRESS 84 95
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000000)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000000 with width=32 and count=64 failed
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 85 95
+C2_PROGRESS 86 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 87 95
+C2_RETRY chunk=88 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x00016000 failed: status=0xee030000 computed=0xdd364add
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+C2_RETRY chunk=88 try=1 speed=400 reason=ram_flasher cmd=2 addr=0x00016000 failed: status=0xee030000 computed=0xca231db2
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000200)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000200 with width=32 and count=64 failed
+C2_RETRY chunk=88 try=2 speed=400 reason=ram_flasher cmd=2 addr=0x00016000 failed: status=0xee030000 computed=0xefa1f746
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 88 95
+Error: Unsupported register (enum gdb_regno)(8)
+C2_RETRY chunk=89 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x00016400 failed: status=0xee030000 computed=0x033c8209
+C2_PROGRESS 89 95
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000300)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000300 with width=32 and count=64 failed
+C2_PROGRESS 90 95
+C2_PROGRESS 91 95
+C2_PROGRESS 92 95
+C2_PROGRESS 93 95
+C2_PROGRESS 94 95
+C2_RETRY chunk=0 try=0 speed=400 reason=ram_flasher cmd=2 addr=0x00000000 failed: status=0xee030000 computed=0x5d003c0c
+C2_RETRY chunk=0 try=1 speed=400 reason=ram_flasher cmd=2 addr=0x00000000 failed: status=0xee030000 computed=0x62ad4ad7
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000100)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000100 with width=32 and count=64 failed
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000200)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000200 with width=32 and count=64 failed
+C2_RETRY chunk=0 try=2 speed=400 reason=ram_flasher cmd=2 addr=0x00000000 failed: status=0xee030000 computed=0x9e9ad6a5
+Error: Unsupported register (enum gdb_regno)(8)
+C2_PROGRESS 95 95
+C2_VERIFY 0xd844f28b
+C2_STAGE ALL_DONE_SUCCESS
+shutdown command invoked

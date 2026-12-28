@@ -16,7 +16,7 @@ void fc_config_set_defaults(fc_config_t *cfg) {
     cfg->rf_bound       = 0u;
     cfg->rf_access_addr = c2_rf_derive_access_addr(mac);
     cfg->rf_fhss_seed   = (uint16_t)(((uint16_t)mac[4] << 8) | mac[5]);
-    cfg->rx_src         = C2_RX_SRC_AUTO;
+    cfg->rx_src         = C2_RX_SRC_RF_PHY; /* Default to internal RF_PHY + UART1 115200 telemetry */
 
     /* Hardware V2.0 defaults (WS2812 D5 = Nose) */
     cfg->imu_align     = FC_DEFAULT_IMU_ALIGN;
@@ -54,7 +54,10 @@ void fc_config_set_defaults(fc_config_t *cfg) {
 
 bool fc_config_load(void) {
     fc_config_set_defaults(&g_fc_cfg);
-    return c2_kv_load(FC_CFG_MAGIC, FC_CFG_SCHEMA_VER, &g_fc_cfg, sizeof(g_fc_cfg));
+    bool ok = c2_kv_load(FC_CFG_MAGIC, FC_CFG_SCHEMA_VER, &g_fc_cfg, sizeof(g_fc_cfg));
+    /* Lock RX source to internal RF_PHY so UART1 (J9) is always dedicated to 115200 telemetry/CLI */
+    g_fc_cfg.rx_src = C2_RX_SRC_RF_PHY;
+    return ok;
 }
 
 bool fc_config_save(void) {

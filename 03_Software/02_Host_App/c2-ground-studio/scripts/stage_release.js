@@ -7,10 +7,13 @@ const APP_DIR = path.resolve(__dirname, '..');
 const REPO_ROOT = path.resolve(APP_DIR, '..', '..', '..');
 const FW_BUILD_DIR = path.join(REPO_ROOT, '03_Software', '01_Firmware', 'build');
 const WLINK_DIR = path.join(REPO_ROOT, '05_Tools', 'wlink');
+const OPENOCD_BIN_DIR = path.join(REPO_ROOT, '05_Tools', 'openocd-wch', 'openocd-wch', 'bin');
 const STAGE_DIR = path.join(APP_DIR, 'release_stage');
 const STAGE_FW_DIR = path.join(STAGE_DIR, 'firmware');
 const STAGE_WLINK_DIR = path.join(STAGE_DIR, 'tools', 'wlink');
+const STAGE_RF_DIR = path.join(STAGE_WLINK_DIR, 'ram_flasher');
 const STAGE_DRV_DIR = path.join(STAGE_WLINK_DIR, 'driver');
+const STAGE_OCD_DIR = path.join(STAGE_DIR, 'tools', 'openocd');
 
 const LATEST_FW_FILES = [
   { name: 'c2_fc_ch592f.hex', target: 'fc', chip: 'CH592F', format: 'ihex' },
@@ -45,7 +48,9 @@ function getFwGitCommit() {
 
 fs.rmSync(STAGE_DIR, { recursive: true, force: true });
 fs.mkdirSync(STAGE_FW_DIR, { recursive: true });
+fs.mkdirSync(STAGE_RF_DIR, { recursive: true });
 fs.mkdirSync(STAGE_DRV_DIR, { recursive: true });
+fs.mkdirSync(STAGE_OCD_DIR, { recursive: true });
 
 const manifestFiles = [];
 for (const spec of LATEST_FW_FILES) {
@@ -86,6 +91,31 @@ for (const f of DRIVER_FILES) {
   if (fs.existsSync(src)) {
     fs.copyFileSync(src, path.join(STAGE_DRV_DIR, f));
   }
+}
+
+const ramFlasherSrc = path.join(WLINK_DIR, 'ram_flasher', 'ch592_ram_flasher.bin');
+if (fs.existsSync(ramFlasherSrc)) {
+  fs.copyFileSync(ramFlasherSrc, path.join(STAGE_RF_DIR, 'ch592_ram_flasher.bin'));
+}
+
+const OPENOCD_FILES = [
+  'openocd.exe',
+  'wch-riscv.cfg',
+  'libusb-1.0.dll',
+  'libusb0.dll',
+  'libhidapi-0.dll',
+  'libjaylink-0.dll',
+  'libgcc_s_sjlj-1.dll'
+];
+for (const f of OPENOCD_FILES) {
+  const src = path.join(OPENOCD_BIN_DIR, f);
+  if (fs.existsSync(src)) {
+    fs.copyFileSync(src, path.join(STAGE_OCD_DIR, f));
+  }
+}
+const wlinkDllSrc = path.join(WLINK_DIR, 'driver', 'WCHLinkDll.dll');
+if (fs.existsSync(wlinkDllSrc)) {
+  fs.copyFileSync(wlinkDllSrc, path.join(STAGE_OCD_DIR, 'WCHLinkDll.dll'));
 }
 
 console.log('[stage_release] Staged ONLY latest firmware + wlink runtime into:', STAGE_DIR);

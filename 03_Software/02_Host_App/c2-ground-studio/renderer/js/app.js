@@ -38,7 +38,7 @@ const PID_PRESETS = {
 /* ---------------- Global App State ---------------- */
 const state = {
   connected: false,
-  mode: 'none', // 'serial' | 'sim' | 'none'
+  mode: 'none', // 'serial' | 'none'
   activeTab: 'hud',
   scopePaused: false,
   recording: false,
@@ -105,7 +105,7 @@ function cliAppend(line) {
 
 window.appCmd = async function appCmd(cmd) {
   if (!state.connected) {
-    showToast('请先连接串口或开启「🎮 仿真演示」');
+    showToast('请先连接飞控串口');
     return;
   }
   await window.c2.serial.send(cmd);
@@ -216,15 +216,24 @@ async function refreshPorts() {
     res.ports.forEach(p => {
       const opt = document.createElement('option');
       opt.value = p.path;
-      opt.textContent = `${p.path} — ${p.manufacturer}`;
+      opt.textContent = `${p.path} — ${p.friendlyName || p.manufacturer}`;
       sel.appendChild(opt);
     });
+    if (prev && [...sel.options].some(o => o.value === prev)) {
+      sel.value = prev;
+    } else {
+      const preferred = res.ports.find(p =>
+        p.vendorId &&
+        !(String(p.vendorId).toLowerCase() === '1a86' && /^801[02]$/i.test(String(p.productId || '')))
+      );
+      if (preferred) sel.value = preferred.path;
+    }
+  } else {
+    const emptyOpt = document.createElement('option');
+    emptyOpt.value = '';
+    emptyOpt.textContent = '未检测到串口';
+    sel.appendChild(emptyOpt);
   }
-  const simOpt = document.createElement('option');
-  simOpt.value = 'SIM';
-  simOpt.textContent = 'SIM · 内置仿真';
-  sel.appendChild(simOpt);
-  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
 }
 
 function pushHist(key, val) {
@@ -353,24 +362,21 @@ function handleTelemetry(d) {
 /* ---------------- IPC Listeners ---------------- */
 window.c2.serial.onStatus((st) => {
   resetMotorControls();
-  calibration.reset(st.connected?st.mode:'none');
-  invalidateTelemetry(st.connected?'等待遥测':'未连接，数据已冻结');
+  calibration.reset(st.connected ? st.mode : 'none');
+  invalidateTelemetry(st.connected ? '等待遥测' : '未连接，数据已冻结');
   state.connected = st.connected;
   state.mode = st.mode;
-  $('btnSimToggle').textContent = st.connected && st.mode === 'sim' ? '退出仿真' : '仿真演示';
   const c = $('chipConn');
   if (st.connected) {
-    c.className = 'chip ' + (st.mode === 'sim' ? 'cyan' : 'ok');
-    c.innerHTML = `<span class="dot"></span>${st.mode === 'sim' ? 'SIM 仿真在线' : st.port}`;
+    c.className = 'chip ok';
+    c.innerHTML = `<span class="dot"></span>${st.port}`;
     $('btnConnect').textContent = '断开';
     $('btnConnect').className = 'btn amber sm';
-    $('hudSimCtrl').style.display = (st.mode === 'sim') ? 'flex' : 'none';
   } else {
     c.className = 'chip';
     c.innerHTML = '<span class="dot"></span>未连接';
     $('btnConnect').textContent = '连接';
     $('btnConnect').className = 'btn cyan sm';
-    $('hudSimCtrl').style.display = 'none';
   }
 });
 
@@ -529,7 +535,7 @@ function wireEvents() {
     };
   });
 
-  /* Connection & Sim Mode */
+  /* Serial Connection */
   $('btnRefreshPorts').onclick = async () => { await refreshPorts(); showToast('串口列表已刷新'); };
   async function endBenchBeforeSwitch() {
     if (!$('chkMotorSafety').checked) return;
@@ -543,23 +549,17 @@ function wireEvents() {
       return;
     }
     const portPath = $('selPort').value;
+    if (!portPath) {
+      showToast('未检测到可用串口，请先连接飞控串口并点击「↻ 扫描」');
+      return;
+    }
     const baudRate = parseInt($('selBaud').value, 10) || 115200;
     const res = await window.c2.serial.connect(portPath, baudRate);
     if (!res.ok) {
       showToast('连接失败: ' + res.error);
     } else {
       await window.c2.serial.send('get');
-      showToast(portPath === 'SIM' ? '已启动内置 3D 物理仿真飞控!' : `已连接 ${portPath}`);
-    }
-  };
-  $('btnSimToggle').onclick = async () => {
-    await endBenchBeforeSwitch();
-    if (state.connected && state.mode === 'sim') {
-      await window.c2.serial.disconnect();
-    } else {
-      $('selPort').value = 'SIM';
-      await window.c2.serial.connect('SIM', 115200);
-      showToast('🛰️ 3D 物理飞控仿真已启动（可体验全部模块）');
+      showToast(`已连接 ${portPath}`);
     }
   };
 
@@ -832,8 +832,3 @@ await refreshPorts();
 await scanFirmwareArtifacts();
 wlink.probe(true);
 requestAnimationFrame(animLoop);
-
-/* Auto-start Simulation Demo when no physical COM port is connected so UI comes alive instantly */
-if ($('selPort').value === 'SIM') {
-  await window.c2.serial.connect('SIM', 115200);
-}

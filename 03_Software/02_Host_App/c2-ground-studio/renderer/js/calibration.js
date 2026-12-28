@@ -14,7 +14,7 @@ export function validReport(data) {
 }
 
 export function setupCalibration() {
-  let mode='none', report=null, received=0, demoStart=null, saved=false;
+  let mode='none', report=null, received=0, saved=false;
   const rows=channels.map(name=>{
     const row=$('calRows').insertRow();
     for (let j=0;j<6;j++) row.insertCell();
@@ -27,19 +27,14 @@ export function setupCalibration() {
     $('rcMonitor').hidden=open;
     $('btnCal').setAttribute('aria-expanded',String(open));
     $('btnCal').textContent=open?'返回通道':'摇杆校准';
-    if (!open && mode==='sim') demoStart=null;
     render();
   }
 
   function render() {
     if ($('rcCal').hidden) return;
-    const sim=mode==='sim';
-    const demo=demoStart!==null;
-    const expired=report && !saved && !sim && performance.now()-received>800;
-    const data=demo ? demoReport(performance.now()-demoStart) : sim || expired ? null : report;
-    $('calDemo').hidden=!sim;
-    $('calDemo').textContent=demo?'重新演示':'演示流程';
-    $('calSource').textContent=sim?'SIM · 仅演示，不写入设备':mode!=='serial'?'未连接飞控':
+    const expired=report && !saved && performance.now()-received>800;
+    const data=expired ? null : report;
+    $('calSource').textContent=mode!=='serial'?'未连接飞控':
       expired?'校准数据中断':saved?'遥控器 · 已保存':data?'遥控器 · 实时 ADC':'等待遥控器进入校准';
     let step=-1;
     let title='准备校准　·　油门最低，其余三轴回中';
@@ -56,7 +51,7 @@ export function setupCalibration() {
         ['采集四轴行程　'+channels.filter((_,i)=>mask&(1<<i)).length+' / 4','两个摇杆沿边缘慢慢绕满四角，确保每个方向都到达机械限位。未完成的通道请再推一次。'],
         ['回中并收油门','右杆回中，左杆左右居中并拉到底，保持稳定。'],
         ['可以确认保存','保持油门最低、三轴居中。短按遥控器 TRIM_OK 或 SW5，等待写入确认。'],
-        [sim?'演示完成':'校准值已写入遥控器','保持 SW2 上锁、油门最低。返回通道页检查三轴回中、方向及油门零点。'],
+        ['校准值已写入遥控器','保持 SW2 上锁、油门最低。返回通道页检查三轴回中、方向及油门零点。'],
         ['写入失败，已恢复原配置','保持摇杆归位，短按 TRIM_OK 重试，或长按 SW4 退出。']
       ][phase];
       if (arm && !saved) {
@@ -79,14 +74,13 @@ export function setupCalibration() {
   }
 
   $('btnCal').onclick=()=>toggle($('rcCal').hidden);
-  $('calDemo').onclick=()=>{ demoStart=performance.now(); render(); };
   setInterval(()=>{
-    if (demoStart!==null || (report && !saved && performance.now()-received>800)) render();
+    if (report && !saved && performance.now()-received>800) render();
   },120);
   return {
     reset(nextMode) {
       mode=nextMode;
-      report=demoStart=null;
+      report=null;
       saved=false;
       render();
     },
@@ -104,20 +98,4 @@ export function setupCalibration() {
       return true;
     }
   };
-}
-
-function demoReport(ms) {
-  const center=[2350,2320,2390,1590];
-  const phase=ms<1200?0:ms<5200?1:ms<6400?2:ms<8200?3:4;
-  const low=[],high=[],raw=[];
-  let mask=0;
-  center.forEach((v,i)=>{
-    const f=Math.max(0,Math.min(1,(ms-1200-i*750)/1500));
-    const start=i===3?0:700;
-    low.push(v-Math.round(start*Math.min(1,2*f)));
-    high.push(v+Math.round((i===3?1480:720)*Math.max(0,2*f-1)));
-    raw.push(f===1?v:f<.5?low[i]:high[i]);
-    if (f===1) mask|=1<<i;
-  });
-  return [phase,mask,Math.min(100,Math.floor(ms/12)),0,raw,low,high];
 }

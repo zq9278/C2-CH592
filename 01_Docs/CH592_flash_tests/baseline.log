@@ -1,0 +1,100 @@
+Open On-Chip Debugger 0.11.0+dev-snapshot (2026-08-25-16:45)
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+Info : only one transport option; autoselect 'sdi'
+Warn : Transport "sdi" was already selected
+Ready for Remote Connections
+Info : WCH-LinkE  mode:RV version 2.19 
+Info : wlink_init ok
+Info : clock speed 400 kHz
+Info : [wch_riscv.cpu.0] datacount=2 progbufsize=8
+Info : [wch_riscv.cpu.0] Examined RISC-V core; found 1 harts
+Info : [wch_riscv.cpu.0]  XLEN=32, misa=0x40901105
+[wch_riscv.cpu.0] Target successfully examined.
+Info : gdb port disabled
+SPEED 400
+RESULT addr=0x00000400 words=64 n=60 diff=10 unstable=10 errors=0
+Error: Unsupported register (enum gdb_regno)(8)
+Warn : Failed to write memory via program buffer.
+Warn : Failed to write memory via abstract access.
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000000)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000000 with width=32 and count=64 failed
+FIRST write_memory: failed to write memory
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000000)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000000 with width=32 and count=64 failed
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+RESULT addr=0x20000000 words=64 n=60 diff=9 unstable=6 errors=2
+RESULT addr=0x00000400 words=16 n=60 diff=2 unstable=2 errors=0
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+RESULT addr=0x20000000 words=16 n=60 diff=4 unstable=4 errors=0
+RESULT addr=0x00000400 words=1 n=60 diff=0 unstable=0 errors=0
+RESULT addr=0x20000000 words=1 n=60 diff=0 unstable=0 errors=0
+SPEED 4000
+RESULT addr=0x00000400 words=64 n=60 diff=60 unstable=15 errors=0
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000000)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000000 with width=32 and count=64 failed
+FIRST write_memory: failed to write memory
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000000)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000000 with width=32 and count=64 failed
+RESULT addr=0x20000000 words=64 n=60 diff=4 unstable=3 errors=2
+RESULT addr=0x00000400 words=16 n=60 diff=2 unstable=2 errors=0
+Error: Unsupported register (enum gdb_regno)(8)
+RESULT addr=0x20000000 words=16 n=60 diff=4 unstable=2 errors=0
+RESULT addr=0x00000400 words=1 n=60 diff=0 unstable=0 errors=0
+RESULT addr=0x20000000 words=1 n=60 diff=0 unstable=0 errors=0
+SPEED 400
+RESULT addr=0x00000400 words=64 n=60 diff=3 unstable=3 errors=0
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000000)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000000 with width=32 and count=64 failed
+FIRST write_memory: failed to write memory
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Target wch_riscv.cpu.0: Failed to write memory (addr=0x20000000)
+Error:   progbuf=failed, sysbus=skipped (unsupported size), abstract=failed
+Error: write_memory: write at 0x20000000 with width=32 and count=64 failed
+RESULT addr=0x20000000 words=64 n=60 diff=7 unstable=4 errors=2
+RESULT addr=0x00000400 words=16 n=60 diff=1 unstable=1 errors=0
+RESULT addr=0x20000000 words=16 n=60 diff=0 unstable=0 errors=0
+RESULT addr=0x00000400 words=1 n=60 diff=0 unstable=0 errors=0
+RESULT addr=0x20000000 words=1 n=60 diff=0 unstable=0 errors=0
+shutdown command invoked

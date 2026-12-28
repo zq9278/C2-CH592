@@ -1,0 +1,41 @@
+Open On-Chip Debugger 0.11.0+dev-snapshot (2026-08-25-16:45)
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+Info : only one transport option; autoselect 'sdi'
+Warn : Transport "sdi" was already selected
+Ready for Remote Connections
+Info : WCH-LinkE  mode:RV version 2.19 
+Info : wlink_init ok
+Info : clock speed 400 kHz
+Info : [wch_riscv.cpu.0] datacount=2 progbufsize=8
+Info : [wch_riscv.cpu.0] Examined RISC-V core; found 1 harts
+Info : [wch_riscv.cpu.0]  XLEN=32, misa=0x40901105
+[wch_riscv.cpu.0] Target successfully examined.
+Info : gdb port disabled
+RESULT addr=0x00000400 words=64 n=64 diff=6 unstable=6 errors=0
+RESULT addr=0x00000400 words=16 n=256 diff=6 unstable=6 errors=0
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+Error: Unsupported register (enum gdb_regno)(8)
+RESULT addr=0x00000400 words=4 n=1024 diff=39 unstable=39 errors=0
+Warn : Failed to read memory via program buffer.
+RESULT addr=0x00000400 words=1 n=1024 diff=4 unstable=4 errors=0
+shutdown command invoked

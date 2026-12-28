@@ -20,7 +20,7 @@
 
     <div class="titlebar-center">
       <select id="selPort" style="min-width:210px" title="选择串口">
-        <option value="SIM">SIM · 内置仿真</option>
+        <option value="">未检测到串口</option>
       </select>
       <select id="selBaud" style="width:94px" title="波特率">
         <option value="115200" selected>115200</option>
@@ -29,7 +29,6 @@
       </select>
       <button class="btn sm" id="btnRefreshPorts" title="刷新串口列表">↻ 扫描</button>
       <button class="btn cyan sm" id="btnConnect">连接</button>
-      <button class="btn sm" id="btnSimToggle" title="一键进入/退出 3D 物理飞控演示模式">仿真演示</button>
     </div>
 
     <div class="titlebar-right">
@@ -123,11 +122,6 @@
             <button class="btn sm" data-cmd="get"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 0 1 15-5l2 3m0-6v6h-6M21 14a9 9 0 0 1-15 5l-2-3m0 6v-6h6"/></svg>同步参数</button>
             <button class="btn green sm" data-cmd="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h12l5 5v13H3V3zM7 3v6h9V3M7 21v-8h10v8"/></svg>写入 Flash</button>
             <button class="btn amber sm" data-cmd="reboot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v9M7 5a9 9 0 1 0 10 0"/></svg>重启飞控</button>
-          </div>
-          <div id="hudSimCtrl" style="display:none;gap:7px;flex-wrap:wrap;padding-top:4px;border-top:1px dashed var(--border)">
-            <span class="sub" style="align-self:center">仿真控制</span>
-            <button class="btn green sm" data-cmd="arm">模拟解锁飞行</button>
-            <button class="btn amber sm" data-cmd="disarm">模拟上锁降落</button>
           </div>
           <div id="hudFaultBadges" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
         </div>
@@ -282,7 +276,6 @@
           <section id="rcCal" hidden>
             <div class="card-hdr">
               <strong id="calSource">等待遥控器</strong>
-              <button class="btn sm" id="calDemo" hidden>演示流程</button>
             </div>
             <ol id="calSteps"><li>静置采样</li><li>全行程</li><li>回中确认</li><li>保存</li></ol>
             <div class="cal-note">
@@ -393,12 +386,12 @@
             <label class="wlink-field">
               <span>SWD 速率</span>
               <select id="selWlinkSpeed">
-                <option value="high" selected>High (6 MHz)</option>
-                <option value="medium">Medium (4 MHz)</option>
+                <option value="medium" selected>Medium (LinkE 4 MHz / Link 2 MHz)</option>
+                <option value="high">High (LinkE 6 MHz)</option>
                 <option value="low">Low (400 kHz)</option>
               </select>
             </label>
-            <label class="wlink-chk"><input type="checkbox" id="chkWlinkErase" checked /> 烧录前擦除</label>
+            <label class="wlink-chk"><input type="checkbox" id="chkWlinkErase" /> 烧录前擦除</label>
             <label class="wlink-chk"><input type="checkbox" id="chkWlinkRun" checked /> 烧录后自动复位运行</label>
             <span class="sub" id="wlinkToolVer" style="margin-left:auto"></span>
           </div>
@@ -498,7 +491,7 @@
             <span class="cmd-chip" data-cmd="stop">stop</span>
             <span class="cmd-chip" data-cmd="reboot">reboot</span>
           </div>
-          <pre class="terminal" id="cliTerm" style="height:370px">C2 Ground Studio 终端就绪。请选择串口连接或点击顶部「仿真演示」体验全部功能。</pre>
+          <pre class="terminal" id="cliTerm" style="height:370px">C2 Ground Studio 终端就绪。请在顶部选择飞控串口并点击「连接」。</pre>
           <div style="display:flex;gap:8px">
             <input type="text" id="cliInput" style="flex:1;font-family:ui-monospace,Consolas,monospace" placeholder="输入飞控 CLI 命令（支持 ↑/↓ 历史记录）..." />
             <button class="btn cyan" id="btnCliSend">发送</button>

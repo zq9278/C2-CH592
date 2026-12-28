@@ -1,0 +1,25 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Flash FC Firmware (WCH-LinkE Fast)",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/05_Tools/wlink/fast_flash_fc.js",
+        "${workspaceFolder}/03_Software/01_Firmware/build/c2_fc_ch592f.hex"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Flash RC Firmware (WCH-LinkE Fast)",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/05_Tools/wlink/fast_flash_fc.js",
+        "${workspaceFolder}/03_Software/01_Firmware/build/c2_rc_ch592x.hex"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

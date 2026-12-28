@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "packagedAt": "2026-12-28T08:30:13.331Z",
+  "gitCommit": "1325739",
+  "note": "Only latest compiled CH592F (FC) and CH592X (Remote) firmware binaries are bundled.",
+  "files": [
+    {
+      "name": "c2_fc_ch592f.hex",
+      "target": "fc",
+      "chip": "CH592F",
+      "format": "ihex",
+      "size": 270887,
+      "mtime": "2026-12-28T07:52:42.691Z",
+      "sha256": "9102feb2bd490f1f15af4b1d28954365ffb883ed1e8d0268fc9376363785b706"
+    },
+    {
+      "name": "c2_fc_ch592f.bin",
+      "target": "fc",
+      "chip": "CH592F",
+      "format": "bin",
+      "size": 96292,
+      "mtime": "2026-12-28T07:52:42.708Z",
+      "sha256": "d549dcef9b520f70a069d959816fa3a01f1328c2a2a472e356b9ee45760bc351"
+    },
+    {
+      "name": "c2_rc_ch592x.hex",
+      "target": "rc",
+      "chip": "CH592X",
+      "format": "ihex",
+      "size": 124149,
+      "mtime": "2026-12-28T07:52:42.658Z",
+      "sha256": "15d4abc79a6f57faa4c7585c75ec6d58f523cd02b9237f4960079af81cd6ae3c"
+    },
+    {
+      "name": "c2_rc_ch592x.bin",
+      "target": "rc",
+      "chip": "CH592X",
+      "format": "bin",
+      "size": 44128,
+      "mtime": "2026-12-28T07:52:42.674Z",
+      "sha256": "ae717ddcc76cb58579adff775998dfedff5a410f2c1f4889a23776e0fd433a2b"
+    }
+  ]
+}
