@@ -1,5 +1,7 @@
 #include "imu/imu_hal.h"
 #include "imu/bmi270_cfg.h"
+#include "imu/bmi260_cfg.h"
+#include "imu/bmi220_cfg.h"
 #include "hal_fc_periph.h"
 #include "ch592_core.h"
 
@@ -24,7 +26,15 @@
 #define BMI270_REG_CMD              0x7Eu
 
 #define BMI270_CHIP_ID_VAL          0x24u
+#define BMI260_CHIP_ID_VAL          0x27u
+#define BMI220_CHIP_ID_VAL          0x26u
 #define BMI270_CMD_SOFT_RESET       0xB6u
+
+static uint8_t s_bmi270_chip_id    = 0xFFu;
+static uint8_t s_bmi270_int_status = 0xFFu;
+
+uint8_t bmi270_get_chip_id(void)         { return s_bmi270_chip_id; }
+uint8_t bmi270_get_internal_status(void) { return s_bmi270_int_status; }
 
 /* BMI270 SPI Read requires 1 dummy byte after (reg | 0x80) */
 static void bmi270_read_regs(uint8_t reg, uint8_t *buf, uint16_t len) {
@@ -55,14 +65,35 @@ static void bmi270_write_burst(uint8_t reg, const uint8_t *data, uint16_t len) {
     hal_fc_spi_cs_high();
 }
 
-bool bmi270_probe_and_init(void) {
+imu_type_t bmi2_probe_and_init(void) {
     /* 1. Rising edge on CSB switches BMI270 from default I2C mode into 4-wire SPI mode */
     (void)bmi270_read_reg(BMI270_REG_CHIP_ID);
     c2_delay_us(500);
 
     uint8_t id = bmi270_read_reg(BMI270_REG_CHIP_ID);
-    if (id != BMI270_CHIP_ID_VAL) {
-        return false;
+    s_bmi270_chip_id    = id;
+    s_bmi270_int_status = 0xFFu;
+    const uint8_t *cfg_blob;
+    uint16_t total;
+    imu_type_t type;
+    switch (id) {
+    case BMI220_CHIP_ID_VAL:
+        type = IMU_TYPE_BMI220;
+        cfg_blob = bmi220_cfg_blob;
+        total = sizeof(bmi220_cfg_blob);
+        break;
+    case BMI260_CHIP_ID_VAL:
+        type = IMU_TYPE_BMI260;
+        cfg_blob = bmi260_cfg_blob;
+        total = sizeof(bmi260_cfg_blob);
+        break;
+    case BMI270_CHIP_ID_VAL:
+        type = IMU_TYPE_BMI270;
+        cfg_blob = bmi270_max_fifo_cfg_blob;
+        total = sizeof(bmi270_max_fifo_cfg_blob);
+        break;
+    default:
+        return IMU_TYPE_NONE;
     }
 
     /* 2. Soft reset and re-enter SPI mode */
@@ -79,15 +110,14 @@ bool bmi270_probe_and_init(void) {
     bmi270_write_reg(BMI270_REG_INIT_CTRL, 0x00u);
     c2_delay_us(100);
 
-    /* Upload official 328-byte Max-FIFO config blob in 32-byte chunks */
-    const uint16_t total = (uint16_t)sizeof(bmi270_max_fifo_cfg_blob);
+    /* Upload the configuration matched to the detected device. */
     for (uint16_t off = 0; off < total; off += 32u) {
         uint16_t rem   = (uint16_t)(total - off);
         uint16_t chunk = (rem > 32u) ? 32u : rem;
-        uint16_t word_addr = off >> 1; /* BMI270 INIT_ADDR is in 16-bit word units */
+        uint16_t word_addr = off >> 1; /* BMI270/260 INIT_ADDR is in 16-bit word units */
         bmi270_write_reg(BMI270_REG_INIT_ADDR_0, (uint8_t)(word_addr & 0x0Fu));
         bmi270_write_reg(BMI270_REG_INIT_ADDR_1, (uint8_t)(word_addr >> 4));
-        bmi270_write_burst(BMI270_REG_INIT_DATA, &bmi270_max_fifo_cfg_blob[off], chunk);
+        bmi270_write_burst(BMI270_REG_INIT_DATA, &cfg_blob[off], chunk);
         c2_delay_us(10);
     }
 
@@ -97,13 +127,14 @@ bool bmi270_probe_and_init(void) {
     for (int retry = 0; retry < 50; retry++) {
         c2_delay_ms(2);
         uint8_t st = bmi270_read_reg(BMI270_REG_INTERNAL_STATUS);
+        s_bmi270_int_status = st;
         if ((st & 0x0Fu) == 0x01u) {
             init_ok = true;
             break;
         }
     }
     if (!init_ok) {
-        return false;
+        return IMU_TYPE_NONE;
     }
 
     /* 6. Enable Accel + Gyro + Temp (disable AUX) */
@@ -137,7 +168,7 @@ bool bmi270_probe_and_init(void) {
     /* Keep adv_power_save=0, fifo_self_wakeup=0 for lowest SPI latency */
     bmi270_write_reg(BMI270_REG_PWR_CONF, 0x00u);
     c2_delay_ms(5);
-    return true;
+    return type;
 }
 
 bool bmi270_read_raw(vec3_i16_t *acc, vec3_i16_t *gyro) {

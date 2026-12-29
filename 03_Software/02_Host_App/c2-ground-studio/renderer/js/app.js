@@ -59,7 +59,10 @@ const state = {
   },
   draftParams: {},
   hist: { gx: [], gy: [], gz: [], ax: [], ay: [], az: [], r: [], p: [], y: [], m1: [], m2: [], m3: [], m4: [] },
-  histMax: 220,
+  histMax: 300,
+  lastFlt: -1,
+  displayAtt: { r: 0, p: 0, y: 0 },
+  lastAnimMs: 0,
   seqTimer: null
 };
 state.draftParams = { ...state.fcParams };
@@ -72,6 +75,7 @@ let staleTimer;
 let liveState = null;
 function invalidateTelemetry(message) {
   liveState = null;
+  state.lastFlt = -1;
   if ($('chkMotorSafety').checked) {
     resetMotorControls();
     if (state.connected) window.c2.serial.send('stop');
@@ -313,19 +317,22 @@ function handleTelemetry(d) {
   $('rcNotice').textContent=noRx?'无遥控输入，显示最后一帧。校准时请查看「摇杆校准」。':'';
   clearTimeout(staleTimer);
   staleTimer=setTimeout(()=>invalidateTelemetry('遥测中断，数据已冻结'),1200);
-  const fb = $('hudFaultBadges');
-  fb.innerHTML = '';
-  let faultCnt = 0;
-  FAULTS.forEach(([bit, lbl]) => {
-    if (flt & (1 << bit)) {
-      faultCnt++;
-      const s = document.createElement('span');
-      s.className = 'chip err';
-      s.innerHTML = `<span class="dot"></span>${lbl}`;
-      fb.appendChild(s);
-    }
-  });
-  $('hudFaultSummary').textContent = faultCnt ? `${faultCnt} 项告警` : '全部安全检查通过';
+  if (flt !== state.lastFlt) {
+    state.lastFlt = flt;
+    const fb = $('hudFaultBadges');
+    fb.innerHTML = '';
+    let faultCnt = 0;
+    FAULTS.forEach(([bit, lbl]) => {
+      if (flt & (1 << bit)) {
+        faultCnt++;
+        const s = document.createElement('span');
+        s.className = 'chip err';
+        s.innerHTML = `<span class="dot"></span>${lbl}`;
+        fb.appendChild(s);
+      }
+    });
+    $('hudFaultSummary').textContent = faultCnt ? `${faultCnt} 项告警` : '全部安全检查通过';
+  }
 
   const setGate = (id, pass) => {
     const el = $(id);
@@ -422,11 +429,18 @@ window.c2.fw.onLog((chunk) => {
 
 /* ---------------- 60FPS Render Loop ---------------- */
 let lastFftMs = 0;
-let spectrumHz = 25;
+let spectrumHz = 50;
 function animLoop(nowMs) {
   if (state.activeTab === 'hud') {
+    const dt = Math.max(0, Math.min(0.05, (nowMs - (state.lastAnimMs || nowMs - 16)) / 1000));
+    state.lastAnimMs = nowMs;
+    const alpha = 1 - Math.exp(-50 * dt);
+    const wrapDiff = (a, b) => { let d = a - b; while (d > 180) d -= 360; while (d < -180) d += 360; return d; };
+    state.displayAtt.r += ((state.latest.r || 0) - state.displayAtt.r) * alpha;
+    state.displayAtt.p += ((state.latest.p || 0) - state.displayAtt.p) * alpha;
+    state.displayAtt.y += wrapDiff(state.latest.y || 0, state.displayAtt.y) * alpha;
     quad3d.render(nowMs);
-    drawPfd($('cvPfd'), state.latest.r, state.latest.p, state.latest.y, state.latest.vb, state.latest.lq);
+    drawPfd($('cvPfd'), state.displayAtt.r, state.displayAtt.p, state.displayAtt.y, state.latest.vb, state.latest.lq);
   } else if (state.activeTab === 'scope') {
     const grp = $('selScopeGroup').value;
     if (grp === 'gyro') {

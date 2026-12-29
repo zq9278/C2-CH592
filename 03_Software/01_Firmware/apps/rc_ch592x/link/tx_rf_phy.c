@@ -39,11 +39,11 @@ static void rc_rf_apply_config(uint32_t access_addr) {
     cfg.accessAddress = access_addr;
     cfg.CRCInit       = 0x555555u;
     cfg.Channel       = s_rf.bind_mode ? C2_BIND_RF_CHANNEL : s_hop_table[0];
-    cfg.LLEMode       = LLE_MODE_AUTO | LLE_MODE_PHY_2M;
+    cfg.LLEMode       = LLE_MODE_AUTO | LLE_MODE_PHY_1M;
     cfg.rfStatusCB    = rc_rf_callback;
     cfg.RxMaxlen      = 64;
     cfg.HeartPeriod   = 4;
-    RF_Config(&cfg);
+    c2_core_rf_config(&cfg);
 }
 
 void rc_rf_init(bool start_in_bind_mode) {
@@ -108,7 +108,9 @@ void rc_rf_poll(uint32_t now_ms) {
         if (s_rf.bind_mode && s_rx_ack_len == sizeof(c2_bind_pkt_t)) {
             c2_bind_pkt_t ack;
             memcpy(&ack, s_rx_ack_buf, sizeof(ack));
-            if (c2_rf_verify_bind(&ack, C2_PKT_TYPE_BIND_ACK)) {
+            /* Only accept an ACK addressed to THIS remote (multi-device safe) */
+            if (c2_rf_verify_bind(&ack, C2_PKT_TYPE_BIND_ACK) &&
+                ack.rc_uid == g_rc_cfg.rc_uid && ack.access_addr != 0u) {
                 g_rc_cfg.rf_bound       = 1u;
                 g_rc_cfg.rf_access_addr = ack.access_addr;
                 g_rc_cfg.rf_fhss_seed   = ack.fhss_seed;

@@ -28,6 +28,11 @@ void     c2_core_init(void);
 /* Must be pumped regularly from main loop for WCH RF_PHY / TMOS timers & LSI calibration */
 void     c2_core_poll_tmos(void);
 
+/* Safe RF_Config wrapper: masks IRQs while BB_DevInit runs and re-binds BLEB_IRQn VTF[3]
+ * to our software-stacked BB_IRQHandler (preventing naked WCH-Interrupt-fast BB_IRQLibFunction crash). */
+uint8_t  c2_core_rf_config(rfConfig_t *cfg);
+void     c2_core_fix_ble_vtf(void);
+
 /* High-resolution monotonic timestamps backed by 64-bit SysTick @ 60 MHz */
 uint64_t c2_micros64(void);
 uint32_t c2_micros(void);

@@ -1,6 +1,6 @@
 {
   "name": "c2-ground-studio",
-  "version": "2.0.0",
+  "version": "2.0.15",
   "description": "C2-CH592 Flight Controller & Remote Avionics Ground Control Station (Electron)",
   "author": "C2-CH592 DIY",
   "main": "main.js",

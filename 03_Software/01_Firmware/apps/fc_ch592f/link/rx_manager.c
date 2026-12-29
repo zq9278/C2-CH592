@@ -7,8 +7,8 @@
 #include "math/filter.h"
 #include <string.h>
 
-#define RX_FAILSAFE_TIMEOUT_US   300000u  /* 300 ms without valid packet */
-#define RX_HOP_SCAN_INTERVAL_US   25000u  /* 25 ms per hop when searching */
+#define RX_FAILSAFE_TIMEOUT_US   500000u  /* 500 ms without valid packet (6 full 80ms FHSS sweeps) */
+#define RX_HOP_SCAN_INTERVAL_US   95000u  /* Park 95 ms (>80ms full TX sweep) so re-lock happens in <=80ms */
 
 static rx_status_t    s_rx;
 static crsf_parser_t  s_crsf;
@@ -22,17 +22,43 @@ static uint16_t       s_lq_pkt_cnt   = 0;
 static c2_telem_pkt_t s_ack_pkt;
 static c2_bind_pkt_t  s_bind_ack_pkt;
 
-/* ISR -> main loop RF RX handoff */
-static volatile bool    s_rf_rx_ready   = false;
-static volatile bool    s_rf_need_rearm = false;
-static volatile uint8_t s_rf_rx_len     = 0;
-static volatile int8_t  s_rf_rx_rssi    = -100;
-static uint8_t          s_rf_rx_buf[32];
+/* ISR -> main loop RF RX handoff (waits for LLE_MODE_AUTO ACK TX to finish before RF_Shut) */
+static volatile bool     s_rf_rx_pending    = false;
+static volatile bool     s_rf_rx_ready      = false;
+static volatile bool     s_rf_need_rearm    = false;
+static volatile bool     s_rf_ack_inflight  = false;
+static volatile uint32_t s_rf_rx_isr_us     = 0;
+static volatile uint8_t  s_rf_rx_len        = 0;
+static volatile int8_t   s_rf_rx_rssi       = -100;
+static uint8_t           s_rf_rx_buf[32];
+static bool              s_bind_closing     = false;
+static uint32_t          s_bind_close_at_us = 0;
+
+/* Multi-device bind: lock to ONE nearby remote (rc_uid) and derive a unique per-pair RF identity */
+#define BIND_RSSI_MIN_DBM   (-70)        /* Only bind remotes within ~1 m */
+#define BIND_TIMEOUT_US     60000000u    /* Exit bind after 60 s if already bound before */
+#define BIND_BOOT_WINDOW_US  6000000u    /* Every power-up: listen for a binding remote for 6 s (no PC needed) */
+static uint32_t          s_bind_timeout_us  = BIND_TIMEOUT_US;
+static bool              s_bind_peer_set    = false;
+static uint16_t          s_bind_peer_uid    = 0;
+static uint32_t          s_bind_pair_aa     = 0;
+static uint16_t          s_bind_pair_seed   = 0;
+static uint32_t          s_bind_start_us    = 0;
+
+static void fc_pair_identity(uint16_t uid, uint32_t *aa, uint16_t *seed) {
+    uint8_t mac[6];
+    c2_get_mac(mac);
+    mac[0] ^= (uint8_t)(uid & 0xFFu);
+    mac[1] ^= (uint8_t)(uid >> 8);
+    *aa   = c2_rf_derive_access_addr(mac);
+    *seed = (uint16_t)((((uint16_t)mac[4] << 8) | mac[5]) ^ uid ^ 0x5A5Au);
+}
 
 /* RC smoothing PT1 filters (200 Hz RC -> 800 Hz silky control) */
 static pt1_filter_t s_rc_lpf[4];
 
 static void rf_rearm_rx(void) {
+    s_rf_ack_inflight = false;
     RF_Shut();
     if (s_rx.bind_mode) {
         RF_SetChannel(C2_BIND_RF_CHANNEL);
@@ -49,19 +75,30 @@ static void fc_rf_callback(uint8_t sta, uint8_t crc, uint8_t *rxBuf) {
             if (crc == 0 && rxBuf != NULL) {
                 uint8_t len = rxBuf[1];
                 if (len <= sizeof(s_rf_rx_buf)) {
-                    s_rf_rx_rssi = (int8_t)rxBuf[0];
-                    s_rf_rx_len  = len;
+                    s_rf_rx_rssi    = (int8_t)rxBuf[0];
+                    s_rf_rx_len     = len;
                     for (uint8_t i = 0; i < len; i++) {
                         s_rf_rx_buf[i] = rxBuf[i + 2u];
                     }
-                    s_rf_rx_ready = true;
+                    /* In LLE_MODE_AUTO, radio is now transmitting auto-ACK; defer RF_Shut until TX_FINISH */
+                    s_rf_rx_pending   = true;
+                    s_rf_ack_inflight = true;
+                    s_rf_rx_isr_us    = c2_micros();
+                } else {
+                    s_rf_need_rearm = true;
                 }
+            } else {
+                s_rf_need_rearm = true;
             }
-            s_rf_need_rearm = true;
             break;
 
         case RX_MODE_TX_FINISH:
         case RX_MODE_TX_FAIL:
+            s_rf_ack_inflight = false;
+            if (s_rf_rx_pending) {
+                s_rf_rx_pending = false;
+                s_rf_rx_ready   = true;
+            }
             s_rf_need_rearm = true;
             break;
 
@@ -71,17 +108,19 @@ static void fc_rf_callback(uint8_t sta, uint8_t crc, uint8_t *rxBuf) {
 }
 
 static void rf_configure(uint32_t access_addr) {
+    s_rf_ack_inflight = false;
+    s_rf_rx_pending   = false;
     RF_Shut();
     rfConfig_t cfg;
     tmos_memset(&cfg, 0, sizeof(cfg));
     cfg.accessAddress = access_addr;
     cfg.CRCInit       = 0x555555u;
     cfg.Channel       = s_rx.bind_mode ? C2_BIND_RF_CHANNEL : s_hop_table[0];
-    cfg.LLEMode       = LLE_MODE_AUTO | LLE_MODE_PHY_2M;
+    cfg.LLEMode       = LLE_MODE_AUTO | LLE_MODE_PHY_1M;
     cfg.rfStatusCB    = fc_rf_callback;
     cfg.RxMaxlen      = 64;
     cfg.HeartPeriod   = 4;
-    RF_Config(&cfg);
+    c2_core_rf_config(&cfg);
 }
 
 void rx_mgr_init(void) {
@@ -115,12 +154,19 @@ void rx_mgr_init(void) {
         hal_fc_uart1_init(115200u);
 
         c2_rf_build_hop_table(g_fc_cfg.rf_fhss_seed, s_hop_table);
-        c2_rf_pack_bind(&s_bind_ack_pkt, C2_PKT_TYPE_BIND_ACK,
-                        g_fc_cfg.rf_access_addr, g_fc_cfg.rf_fhss_seed, 0u);
+        /* Zeroed Phase-1 placeholder: hdr=0 fails CRC/header check on BOTH old & new remote
+         * firmwares until Phase 1 locks one nearby remote uid and packs its real pair address. */
+        memset(&s_bind_ack_pkt, 0, sizeof(s_bind_ack_pkt));
+        s_bind_peer_set = false;
+        s_bind_start_us = c2_micros();
+
+        /* Already bound: still open a short 6 s bind window at power-up so a remote booted in
+         * bind mode (hold LED + power) can re-pair without the PC; afterwards resume the saved link. */
+        s_rx.bind_mode    = true;
+        s_bind_timeout_us = (g_fc_cfg.rf_bound != 0u) ? BIND_BOOT_WINDOW_US : BIND_TIMEOUT_US;
         memset(&s_ack_pkt, 0, sizeof(s_ack_pkt));
         c2_rf_pack_telem(&s_ack_pkt);
 
-        s_rx.bind_mode = (g_fc_cfg.rf_bound == 0u);
         rf_configure(s_rx.bind_mode ? C2_BIND_ACCESS_ADDR : g_fc_cfg.rf_access_addr);
         rf_rearm_rx();
     }
@@ -131,9 +177,13 @@ void rx_mgr_init(void) {
 
 void rx_mgr_start_bind(void) {
     if (s_rx.using_crsf) return;
-    s_rx.bind_mode = true;
-    c2_rf_pack_bind(&s_bind_ack_pkt, C2_PKT_TYPE_BIND_ACK,
-                    g_fc_cfg.rf_access_addr, g_fc_cfg.rf_fhss_seed, 0u);
+    s_rx.bind_mode   = true;
+    s_bind_closing   = false;
+    s_bind_peer_set  = false;
+    s_bind_start_us  = c2_micros();
+    s_bind_timeout_us = BIND_TIMEOUT_US;
+    /* Zeroed Phase-1 placeholder: rejected by both old & new remotes until uid lock */
+    memset(&s_bind_ack_pkt, 0, sizeof(s_bind_ack_pkt));
     rf_configure(C2_BIND_ACCESS_ADDR);
     rf_rearm_rx();
 }
@@ -161,20 +211,36 @@ void rx_mgr_poll(uint32_t now_us) {
             }
         }
     } else {
-        /* Handle received CH592 RF_PHY packet */
+        /* Guard against missed TX_FINISH in LLE_MODE_AUTO (>2.5 ms) */
+        if (s_rf_ack_inflight && (uint32_t)(now_us - s_rf_rx_isr_us) > 2500u) {
+            s_rf_ack_inflight = false;
+            if (s_rf_rx_pending) {
+                s_rf_rx_pending = false;
+                s_rf_rx_ready   = true;
+            }
+            s_rf_need_rearm = true;
+        }
+
+        /* Handle received CH592 RF_PHY packet (after auto-ACK has completed) */
         if (s_rf_rx_ready) {
             s_rf_rx_ready = false;
             if (s_rx.bind_mode && s_rf_rx_len == sizeof(c2_bind_pkt_t)) {
                 c2_bind_pkt_t bp;
                 memcpy(&bp, s_rf_rx_buf, sizeof(bp));
-                if (c2_rf_verify_bind(&bp, C2_PKT_TYPE_BIND_REQ)) {
-                    /* Hardware already auto-sent s_bind_ack_pkt; persist binding & switch to private FHSS */
-                    g_fc_cfg.rf_bound = 1u;
-                    fc_config_save();
-                    s_rx.bind_mode = false;
-                    s_cur_hop_idx  = 0;
-                    rf_configure(g_fc_cfg.rf_access_addr);
-                    rf_rearm_rx();
+                if (c2_rf_verify_bind(&bp, C2_PKT_TYPE_BIND_REQ) &&
+                    s_rf_rx_rssi >= BIND_RSSI_MIN_DBM) {
+                    if (!s_bind_peer_set) {
+                        /* Phase 1: lock first nearby remote, arm uid-addressed ACK for its next retry */
+                        s_bind_peer_set = true;
+                        s_bind_peer_uid = bp.rc_uid;
+                        fc_pair_identity(bp.rc_uid, &s_bind_pair_aa, &s_bind_pair_seed);
+                        c2_rf_pack_bind(&s_bind_ack_pkt, C2_PKT_TYPE_BIND_ACK,
+                                        s_bind_pair_aa, s_bind_pair_seed, bp.rc_uid);
+                    } else if (bp.rc_uid == s_bind_peer_uid && !s_bind_closing) {
+                        /* Phase 2: that remote just got its own ACK; linger 120 ms for retries */
+                        s_bind_closing     = true;
+                        s_bind_close_at_us = now_us + 120000u;
+                    }
                 }
             } else if (!s_rx.bind_mode && s_rf_rx_len == sizeof(c2_cal_pkt_t)) {
                 // Follow calibration hops without refreshing control, LQ or failsafe.
@@ -204,14 +270,44 @@ void rx_mgr_poll(uint32_t now_us) {
             }
         }
 
-        if (s_rf_need_rearm) {
+        if (s_rx.bind_mode && s_bind_closing && !s_rf_ack_inflight &&
+            (int32_t)(now_us - s_bind_close_at_us) >= 0) {
+            s_bind_closing    = false;
+            g_fc_cfg.rf_bound       = 1u;
+            g_fc_cfg.rf_access_addr = s_bind_pair_aa;
+            g_fc_cfg.rf_fhss_seed   = s_bind_pair_seed;
+            fc_config_save();
+            c2_rf_build_hop_table(g_fc_cfg.rf_fhss_seed, s_hop_table);
+            s_rx.bind_mode    = false;
+            s_cur_hop_idx     = 0;
+            s_last_hop_us     = now_us;
+            rf_configure(g_fc_cfg.rf_access_addr);
+            rf_rearm_rx();
+            s_rf_need_rearm   = false;
+        }
+
+        /* Bind timeout: return to previous pairing if nothing completed within window */
+        if (s_rx.bind_mode && !s_bind_closing && g_fc_cfg.rf_bound &&
+            (uint32_t)(now_us - s_bind_start_us) > s_bind_timeout_us) {
+            s_rx.bind_mode    = false;
+            s_bind_peer_set   = false;
+            s_cur_hop_idx     = 0;
+            s_last_hop_us     = now_us;
+            rf_configure(g_fc_cfg.rf_access_addr);
+            rf_rearm_rx();
+            s_rf_need_rearm = false;
+        }
+
+        if (s_rf_need_rearm && !s_rf_ack_inflight) {
             s_rf_need_rearm = false;
             rf_rearm_rx();
         }
 
-        /* If searching (no packet for >25ms), slowly scan FHSS channels to re-lock instantly */
-        if (!s_rx.bind_mode && (uint32_t)(now_us - s_last_hop_us) > RX_HOP_SCAN_INTERVAL_US) {
-            s_cur_hop_idx = (uint8_t)((s_cur_hop_idx + 1u) & (C2_FHSS_NUM_CHANNELS - 1u));
+        /* Park on current channel for 95 ms (TX sweeps all 16 channels every 80 ms -> <=80 ms re-lock);
+         * if a Wi-Fi channel is jammed >95 ms, jump +5 (coprime to 16) to escape the 20 MHz interference band. */
+        if (!s_rx.bind_mode && !s_rf_ack_inflight &&
+            (uint32_t)(now_us - s_last_hop_us) > RX_HOP_SCAN_INTERVAL_US) {
+            s_cur_hop_idx = (uint8_t)((s_cur_hop_idx + 5u) & (C2_FHSS_NUM_CHANNELS - 1u));
             s_last_hop_us = now_us;
             rf_rearm_rx();
         }

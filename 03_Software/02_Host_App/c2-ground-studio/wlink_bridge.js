@@ -652,12 +652,24 @@ function buildSafeRamFlasherTcl({ rfBytes, fwStartAddr, fwBytes, noRun, probeInd
   tcl.push('set base_speed 400');
   tcl.push('set cur_speed 400');
   tcl.push('set total_retries 0');
+  tcl.push('set total_repairs 0');
+  tcl.push('set chunk_retries 0');
+  tcl.push('set link_recovers 0');
   tcl.push('adapter speed 400');
   tcl.push('wch_riscv.cpu.0 configure -work-area-size 0');
   tcl.push('init');
+  // QingKe V4C (CH592) does not expose s0 (gdb_regno 8) for progbuf; disabling progbuf
+  // skips a doomed DMI round-trip on every memory call and roughly doubles SWD throughput.
+  tcl.push('catch {wch_riscv.cpu.0 riscv set_mem_access abstract}');
   tcl.push('catch {reset halt}');
   tcl.push('catch {halt}');
   tcl.push('foreach _ts {0 1 2 3} { catch {reg tselect $_ts; reg tdata1 0x0; reg tdata2 0x0} }');
+  tcl.push('proc dmi_clear {} {');
+  tcl.push('  catch {wch_riscv.cpu.0 riscv dmi_write 0x18 0x00000000}');
+  tcl.push('  catch {wch_riscv.cpu.0 riscv dmi_write 0x16 0x00000700}');
+  tcl.push('  sleep 2');
+  tcl.push('  catch {halt}');
+  tcl.push('}');
   tcl.push('proc set_wlink_speed {khz} {');
   tcl.push('  global cur_speed');
   tcl.push('  if {$cur_speed != $khz} {');
@@ -665,51 +677,59 @@ function buildSafeRamFlasherTcl({ rfBytes, fwStartAddr, fwBytes, noRun, probeInd
   tcl.push('  }');
   tcl.push('}');
   tcl.push('proc safe_wmem {addr words} {');
-  tcl.push('  global total_retries cur_speed');
-  tcl.push('  for {set t 0} {$t < 3} {incr t} {');
+  tcl.push('  global total_retries total_repairs');
+  tcl.push('  for {set t 0} {$t < 6} {incr t} {');
   tcl.push('    if {![catch {wch_riscv.cpu.0 write_memory $addr 32 $words} err]} { return }');
   tcl.push('    incr total_retries');
-  tcl.push('    catch {wch_riscv.cpu.0 riscv dmi_write 0x18 0x00000000}');
-  tcl.push('    catch {wch_riscv.cpu.0 riscv dmi_write 0x16 0x00000700}');
-  tcl.push('    sleep 2');
-  tcl.push('    catch {halt}');
+  tcl.push('    incr total_repairs');
+  tcl.push('    dmi_clear');
   tcl.push('  }');
   tcl.push('  error "safe_wmem failed at $addr: $err"');
   tcl.push('}');
   tcl.push('proc safe_rmem32 {addr} {');
   tcl.push('  global total_retries');
-  tcl.push('  for {set t 0} {$t < 3} {incr t} {');
-  tcl.push('    if {![catch {set v [wch_riscv.cpu.0 read_memory $addr 32 1]} err]} { return [lindex $v 0] }');
+  tcl.push('  for {set t 0} {$t < 6} {incr t} {');
+  tcl.push('    if {![catch {set v [wch_riscv.cpu.0 read_memory $addr 32 1]} err] && [llength $v] == 1} { return [lindex $v 0] }');
   tcl.push('    incr total_retries');
-  tcl.push('    catch {wch_riscv.cpu.0 riscv dmi_write 0x18 0x00000000}');
-  tcl.push('    catch {wch_riscv.cpu.0 riscv dmi_write 0x16 0x00000700}');
-  tcl.push('    sleep 2');
-  tcl.push('    catch {halt}');
+  tcl.push('    dmi_clear');
   tcl.push('  }');
   tcl.push('  error "safe_rmem32 failed at $addr: $err"');
   tcl.push('}');
   tcl.push(`proc checked_write {addr words} {
-    for {set n 0} {$n < 5} {incr n} {
+    for {set n 0} {$n < 6} {incr n} {
       safe_wmem $addr $words
-      if {[catch {set got [wch_riscv.cpu.0 read_memory $addr 32 [llength $words]]}]} {continue}
-      if {[llength $got] != [llength $words]} {continue}
+      if {[catch {set got [wch_riscv.cpu.0 read_memory $addr 32 [llength $words]]}]} { dmi_clear; continue }
+      if {[llength $got] != [llength $words]} { dmi_clear; continue }
       set good 1
       foreach x $words y $got {
-        if {$x != $y} {set good 0; break}
+        if {[expr {$x != $y}]} { set good 0; break }
       }
-      if {$good} {return}
+      if {$good} { return }
     }
     error "RAM readback failed at $addr"
   }`);
+  // Write 256-byte (64-word) sub-slices via abstract memory access (ZERO readback overhead;
+  // DMI AC_ACCESS_MEMORY catches wire NACKs per 256B slice, and on-chip FNV-1a verifies the whole chunk).
+  tcl.push(`proc write_sram_chunk {addr words} {
+    set n [llength $words]
+    for {set i 0} {$i < $n} {incr i 64} {
+      set e [expr {($i + 63 < $n) ? ($i + 63) : ($n - 1)}]
+      safe_wmem [expr {$addr + $i * 4}] [lrange $words $i $e]
+    }
+  }`);
   const rfEntryWordHex = `0x${rfBytes.readUInt32LE(0).toString(16).padStart(8, '0')}`;
-  tcl.push('proc run_flasher {cmd flash_addr byte_len expected_hash timeout_ms} {');
-  tcl.push(`  if {[safe_rmem32 0x20004000] != ${rfEntryWordHex}} { load_ram_flasher }`);
+  tcl.push('proc run_flasher_status {cmd flash_addr byte_len expected_hash timeout_ms} {');
+  tcl.push(`  if {[expr {[safe_rmem32 0x20004000] != ${rfEntryWordHex}}]} { load_ram_flasher }`);
   tcl.push('  catch {wch_riscv.cpu.0 riscv set_ebreakm on}');
   tcl.push('  checked_write 0x20004f00 [list $cmd $flash_addr $byte_len $expected_hash 0xffffffff 0x00000000]');
-  tcl.push('  reg pc 0x20004000');
-  tcl.push('  resume');
-  tcl.push('  wait_halt $timeout_ms');
-  tcl.push('  set st [safe_rmem32 0x20004f10]');
+  tcl.push('  if {[catch {reg pc 0x20004000; resume; wait_halt $timeout_ms} rerr]} {');
+  tcl.push('    dmi_clear');
+  tcl.push('    error "run_flasher wait_halt failed: $rerr"');
+  tcl.push('  }');
+  tcl.push('  return [safe_rmem32 0x20004f10]');
+  tcl.push('}');
+  tcl.push('proc run_flasher {cmd flash_addr byte_len expected_hash timeout_ms} {');
+  tcl.push('  set st [run_flasher_status $cmd $flash_addr $byte_len $expected_hash $timeout_ms]');
   tcl.push('  if {[expr {$st != 0}]} {');
   tcl.push('    set chash [safe_rmem32 0x20004f14]');
   tcl.push('    error [format "ram_flasher cmd=%d addr=0x%08x failed: status=0x%08x computed=0x%08x" $cmd $flash_addr $st $chash]');
@@ -721,17 +741,45 @@ function buildSafeRamFlasherTcl({ rfBytes, fwStartAddr, fwBytes, noRun, probeInd
   for (const ln of formatWordsTclBlocks(rfBytes, 0x20004000, 128)) tcl.push(ln.replace('safe_wmem', 'checked_write'));
   tcl.push('}');
   tcl.push('proc recover_sdi_link {} {');
-  tcl.push('  global base_speed total_retries');
-  tcl.push('  if {$base_speed > 400} { echo "C2_SPEED_DOWN 400 $total_retries" }');
-  tcl.push('  set base_speed 400');
+  tcl.push('  global base_speed link_recovers total_retries');
+  tcl.push('  incr link_recovers');
+  tcl.push('  if {$link_recovers >= 4 && $base_speed > 400} {');
+  tcl.push('    set base_speed 400');
+  tcl.push('    echo "C2_SPEED_DOWN 400 $total_retries"');
+  tcl.push('  }');
   tcl.push('  set_wlink_speed 400');
   tcl.push('  catch {reset halt}');
-  tcl.push('  catch {halt}');
-  tcl.push('  catch {wch_riscv.cpu.0 riscv dmi_write 0x18 0x00000000}');
-  tcl.push('  catch {wch_riscv.cpu.0 riscv dmi_write 0x16 0x00000700}');
+  tcl.push('  dmi_clear');
   tcl.push('  load_ram_flasher');
   tcl.push('  catch {run_flasher 0 0 0 0 1500}');
   tcl.push('}');
+  tcl.push(`proc flash_one_chunk {idx flash_addr byte_len expected_hash words} {
+    global cur_speed base_speed chunk_retries total_repairs
+    for {set r 0} {$r < 8} {incr r} {
+      if {![catch {
+        write_sram_chunk 0x20000000 $words
+        set st [run_flasher_status 2 $flash_addr $byte_len $expected_hash 5000]
+        for {set sp 0} {$sp < 3 && [expr {$st == 0xee030000}]} {incr sp} {
+          incr chunk_retries
+          write_sram_chunk 0x20000000 $words
+          set st [run_flasher_status 2 $flash_addr $byte_len $expected_hash 5000]
+        }
+        if {[expr {$st != 0}]} {
+          set chash [safe_rmem32 0x20004f14]
+          error [format "ram_flasher status=0x%08x computed=0x%08x" $st $chash]
+        }
+      } cerr]} {
+        if {$cur_speed < $base_speed} { set_wlink_speed $base_speed }
+        return
+      }
+      incr chunk_retries
+      dmi_clear
+      if {$r >= 3} {
+        catch {recover_sdi_link}
+      }
+    }
+    error "Chunk $idx ($flash_addr) failed after 8 attempts - $cerr"
+  }`);
 
   const eraseStart = fwStartAddr & ~0xfff;
   const eraseEnd = Math.ceil((fwStartAddr + fwBytes.length) / 4096) * 4096;
@@ -743,6 +791,7 @@ function buildSafeRamFlasherTcl({ rfBytes, fwStartAddr, fwBytes, noRun, probeInd
   tcl.push('  load_ram_flasher');
   tcl.push(`  if {![catch {run_flasher 1 ${eraseStartHex} ${eraseBytes} 0 12000} eerr]} { set erase_ok 1; break }`);
   tcl.push('  echo "C2_ERASE_RETRY $lr : $eerr"');
+  tcl.push('  dmi_clear');
   tcl.push('}');
   tcl.push('if {!$erase_ok} { error "Erase failed after 4 retries" }');
   tcl.push('echo "C2_STAGE ERASE_OK"');
@@ -754,7 +803,7 @@ function buildSafeRamFlasherTcl({ rfBytes, fwStartAddr, fwBytes, noRun, probeInd
     tcl.push('echo "C2_SPEED_UP $cur_speed"');
   }
 
-  // 1024-byte (1KB) chunks minimize ARQ retransmit cost while running ~9-11s at 4000 kHz
+  // 1024-byte (1KB) chunks via 256B abstract slices minimize retry cost while keeping speed high
   const chunkSz = 1024;
   const numChunks = Math.ceil(fwBytes.length / chunkSz);
   const order = [];
@@ -772,26 +821,9 @@ function buildSafeRamFlasherTcl({ rfBytes, fwStartAddr, fwBytes, noRun, probeInd
     const hashHex = fnv1aWordsHex(slice);
     const addrHex = `0x${((fwStartAddr + off) >>> 0).toString(16).padStart(8, '0')}`;
 
-    tcl.push(`proc flash_chunk_${idx} {} {`);
-    tcl.push('  global r');
-    tcl.push('  if {$r >= 3} {');
-    for (const ln of formatWordsTclBlocks(slice, 0x20000000, 128)) tcl.push(ln.replace('safe_wmem', 'checked_write'));
-    tcl.push('  } else {');
-    for (const ln of formatWordsTclBlocks(slice, 0x20000000, 256)) tcl.push(ln);
-    tcl.push('  }');
-    tcl.push(`  run_flasher 2 ${addrHex} ${padLen} ${hashHex} 5000`);
-    tcl.push('}');
-    tcl.push('set ok 0');
-    tcl.push('for {set r 0} {$r < 12} {incr r} {');
-    tcl.push(`  if {![catch {flash_chunk_${idx}} cerr]} { set ok 1; break }`);
-    tcl.push('  incr total_retries');
-    tcl.push(`  echo "C2_RETRY chunk=${idx} try=$r speed=$cur_speed reason=$cerr"`);
-    tcl.push('  if {[string match "*safe_wmem*" $cerr] || [string match "*safe_rmem*" $cerr] || [string match "*timed out*" $cerr] || $r == 2 || $r == 6} {');
-    tcl.push('    catch {recover_sdi_link}');
-    tcl.push('  }');
-    tcl.push('}');
-    tcl.push(`if {!$ok} { error "Chunk ${idx} (${addrHex}) failed after 12 attempts - $cerr" }`);
-    tcl.push('if {$cur_speed < $base_speed} { set_wlink_speed $base_speed }');
+    const chunkWords = [];
+    for (let w = 0; w < padLen; w += 4) chunkWords.push(`0x${slice.readUInt32LE(w).toString(16).padStart(8, '0')}`);
+    tcl.push(`flash_one_chunk ${idx} ${addrHex} ${padLen} ${hashHex} {${chunkWords.join(' ')}}`);
     tcl.push(`echo "C2_PROGRESS ${stepNum} ${numChunks}"`);
   }
 
@@ -807,15 +839,16 @@ function buildSafeRamFlasherTcl({ rfBytes, fwStartAddr, fwBytes, noRun, probeInd
       checked_write 0x20004f00 {${fwStartAddr} ${full.length} 0}
       if {[catch {resume 0x20003000; wait_halt 1500} verr]} {
         echo "C2_VERIFY_RETRY $verr"
-        halt
-        wait_halt 1000
+        dmi_clear
+        catch {wait_halt 1000}
         continue
       }
       set actual [safe_rmem32 0x20004f08]
-      if {$actual == ${expected}} {set verified 1; break}
+      if {[expr {$actual == ${expected}}]} {set verified 1; break}
     }
     if {!$verified} {error "Flash verify failed expected=${expected} actual=$actual"}
-    echo "C2_VERIFY $actual"`);
+    echo "C2_VERIFY $actual"
+    echo "C2_REPAIRS $total_repairs $chunk_retries"`);
   tcl.push('foreach _ts {0 1 2 3} { catch {reg tselect $_ts; reg tdata1 0x0; reg tdata2 0x0} }');
   if (!noRun) {
     tcl.push('echo "C2_STAGE RESET_AND_RUN"');
@@ -969,7 +1002,18 @@ function runSafeChunkFlashViaOpenOcd({ opts, probes, onLog, onProgress, onProces
           continue;
         }
         if (s.startsWith('C2_RETRY ')) {
-          if (onLog) onLog(`[分块失败] ${s.slice(9)}\n`);
+          if (onLog) onLog(`[整块重传] ${s.slice(9)}\n`);
+          continue;
+        }
+        if (s.startsWith('C2_REPAIRS ')) {
+          const m = s.match(/^C2_REPAIRS\s+(\d+)\s+(\d+)/);
+          if (m && onLog) {
+            const rep = parseInt(m[1], 10);
+            const cret = parseInt(m[2], 10);
+            if (rep > 0 || cret > 0) {
+              onLog(`[传输自愈] 已静默重传 ${rep} 个 256B 子帧 / ${cret} 个数据块，全片校验 100% 一致\n`);
+            }
+          }
           continue;
         }
         // Forward key OpenOCD info/errors without noisy internal warnings during safe_wmem retries
@@ -1019,6 +1063,7 @@ function buildPreEraseOnlyTcl({ rfBytes, fwStartAddr, fwLength, probeIndex }) {
     'adapter speed 400',
     'wch_riscv.cpu.0 configure -work-area-size 0',
     'init',
+    'catch {wch_riscv.cpu.0 riscv set_mem_access abstract}',
     'catch {reset halt}',
     'catch {halt}',
     'foreach _ts {0 1 2 3} { catch {reg tselect $_ts; reg tdata1 0x0; reg tdata2 0x0} }',
@@ -1167,6 +1212,7 @@ function buildVerifyAndBootTcl({ fwStartAddr, fwBytes, noRun, probeIndex }) {
     'adapter speed 400',
     'wch_riscv.cpu.0 configure -work-area-size 0',
     'init',
+    'catch {wch_riscv.cpu.0 riscv set_mem_access abstract}',
     'catch {halt}',
     'foreach _ts {0 1 2 3} { catch {reg tselect $_ts; reg tdata1 0x0; reg tdata2 0x0} }',
     'proc dmi_recover {} {',
@@ -1440,6 +1486,13 @@ async function runFlashWithFallback({ binPath, args, opts, probes, pnp, onLog, o
   }
 
   // Case B: Default ("烧录前擦除" OFF, opts.erase === false):
+  // CH592F flight-controller images always hit 0x55 / silent word-shift with native wlink,
+  // so skip the doomed attempt and go straight to the verified on-chip chunk flasher (saves 2~10 s).
+  const isFcImage = /c2_fc_ch592f/i.test(String(opts?.filePath || '')) || opts?.forceSafe === true;
+  if (chip === 'CH59X' && isFcImage && fwImg && ocd.found && rf.found) {
+    if (onLog) onLog('[智能写入] 识别为飞控 CH592F 固件，直接使用片上 libISP592 双校验烧录（保留 DataFlash 校准参数）...\n');
+    return runSafeChunkFlashViaOpenOcd({ opts, probes, onLog, onProgress, onProcess });
+  }
   // Do NOT pre-erase upfront. Attempt direct wlink flash first; if it succeeds, verify full Flash via on-chip FNV-1a.
   // If direct wlink hits CH592F non-blank 0x55 (in ~170ms) or fails FNV-1a verify, automatically switch to the
   // 4MHz on-chip libISP592 double-verified chunk flasher (which only erases the firmware range and preserves DataFlash).

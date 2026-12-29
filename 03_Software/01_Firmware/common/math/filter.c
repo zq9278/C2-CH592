@@ -1,5 +1,6 @@
 #include "math/filter.h"
 #include "math/fp_math.h"
+#include "CH59x_common.h"
 #include <math.h>
 
 void pt1_init(pt1_filter_t *f, float cutoff_hz, float dt_s) {
@@ -16,6 +17,7 @@ void pt1_reset(pt1_filter_t *f, float value) {
     f->state = value;
 }
 
+__HIGH_CODE
 float pt1_apply(pt1_filter_t *f, float input) {
     f->state += f->k * (input - f->state);
     return f->state;
@@ -47,6 +49,7 @@ void biquad_reset(biquad_filter_t *f, float value) {
     f->z2 = value * (f->b2 - f->a2);
 }
 
+__HIGH_CODE
 float biquad_apply(biquad_filter_t *f, float input) {
     float out = f->b0 * input + f->z1;
     f->z1 = f->b1 * input - f->a1 * out + f->z2;

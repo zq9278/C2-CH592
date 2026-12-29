@@ -40,18 +40,21 @@ void imu_mgr_reconfig_filters(void) {
     }
 }
 
+const char *imu_mgr_name(void) {
+    switch (s_imu_type) {
+    case IMU_TYPE_BMI220: return "BMI220";
+    case IMU_TYPE_BMI260: return "BMI260";
+    case IMU_TYPE_BMI270: return "BMI270";
+    default: return "FAIL!";
+    }
+}
+
 bool imu_mgr_init(void) {
     memset(&s_latest, 0, sizeof(s_latest));
     hal_fc_spi_init();
 
-    /* Primary driver: BMI270 (also checks PA4 strap for future QMI8658C extension) */
-    (void)hal_fc_read_imu_id_high();
-    if (bmi270_probe_and_init()) {
-        s_imu_type = IMU_TYPE_BMI270;
-    } else {
-        s_imu_type = IMU_TYPE_NONE;
-        return false;
-    }
+    s_imu_type = bmi2_probe_and_init();
+    if (s_imu_type == IMU_TYPE_NONE) return false;
 
     imu_mgr_reconfig_filters();
     hal_fc_imu_drdy_enable();
@@ -77,7 +80,7 @@ void imu_mgr_start_level_cal(void) {
 }
 
 bool imu_mgr_update(uint32_t now_us, imu_data_t *out) {
-    if (s_imu_type != IMU_TYPE_BMI270) return false;
+    if (s_imu_type == IMU_TYPE_NONE || s_imu_type == IMU_TYPE_QMI8658C) return false;
 
     vec3_i16_t raw_acc, raw_gyro;
     if (!bmi270_read_raw(&raw_acc, &raw_gyro)) return false;
@@ -126,14 +129,16 @@ bool imu_mgr_update(uint32_t now_us, imu_data_t *out) {
         }
     }
 
-    /* Apply calibration & physical scaling */
-    float gx = ((float)body_gyro.x - s_gyro_bias[0]) / BMI270_GYRO_LSB_PER_DPS;
-    float gy = ((float)body_gyro.y - s_gyro_bias[1]) / BMI270_GYRO_LSB_PER_DPS;
-    float gz = ((float)body_gyro.z - s_gyro_bias[2]) / BMI270_GYRO_LSB_PER_DPS;
+    /* Apply calibration & physical scaling (multiply by reciprocal -> avoid 6x SW __divsf3) */
+    const float inv_gyro = 1.0f / BMI270_GYRO_LSB_PER_DPS;
+    const float inv_acc  = 1.0f / BMI270_ACC_LSB_PER_G;
+    float gx = ((float)body_gyro.x - s_gyro_bias[0]) * inv_gyro;
+    float gy = ((float)body_gyro.y - s_gyro_bias[1]) * inv_gyro;
+    float gz = ((float)body_gyro.z - s_gyro_bias[2]) * inv_gyro;
 
-    float ax = (float)(body_acc.x - g_fc_cfg.acc_trim_raw[0]) / BMI270_ACC_LSB_PER_G;
-    float ay = (float)(body_acc.y - g_fc_cfg.acc_trim_raw[1]) / BMI270_ACC_LSB_PER_G;
-    float az = (float)(body_acc.z - g_fc_cfg.acc_trim_raw[2]) / BMI270_ACC_LSB_PER_G;
+    float ax = (float)(body_acc.x - g_fc_cfg.acc_trim_raw[0]) * inv_acc;
+    float ay = (float)(body_acc.y - g_fc_cfg.acc_trim_raw[1]) * inv_acc;
+    float az = (float)(body_acc.z - g_fc_cfg.acc_trim_raw[2]) * inv_acc;
 
     /* Filter */
     s_latest.gyro_dps.x = biquad_apply(&s_gyro_lpf[0], gx);

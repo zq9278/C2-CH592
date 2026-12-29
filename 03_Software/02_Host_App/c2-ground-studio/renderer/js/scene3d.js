@@ -256,7 +256,7 @@ export class QuadScene3D {
     const targetQ = new THREE.Quaternion().setFromEuler(targetEuler);
     const dt = Math.max(0, Math.min(.05, (nowMs - (this.lastFrame ?? nowMs - 16)) / 1000));
     this.lastFrame = nowMs;
-    this.quadRoot.quaternion.slerp(targetQ, 1 - Math.exp(-20 * dt));
+    this.quadRoot.quaternion.slerp(targetQ, 1 - Math.exp(-50 * dt));
 
     /* Subtle hover bob when armed */
     const avgM = (this.motors[0] + this.motors[1] + this.motors[2] + this.motors[3]) / 8000;

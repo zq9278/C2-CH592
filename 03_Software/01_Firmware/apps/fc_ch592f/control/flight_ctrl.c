@@ -35,6 +35,7 @@ static float pid_step(pid_axis_t *ax,
                       float setpoint_dps,
                       float meas_dps,
                       float dt_s,
+                      float inv_dt_s,
                       bool allow_i) {
     float err = setpoint_dps - meas_dps;
 
@@ -43,9 +44,9 @@ static float pid_step(pid_axis_t *ax,
 
     /* Integral with I-term Relax on fast stick moves */
     if (allow_i) {
-        float sp_rate = (setpoint_dps - ax->prev_setpoint) / dt_s;
+        float sp_rate = (setpoint_dps - ax->prev_setpoint) * inv_dt_s;
         float abs_sp_rate = (sp_rate < 0.0f) ? -sp_rate : sp_rate;
-        float relax = 1.0f - c2_clampf(abs_sp_rate / 400.0f, 0.0f, 0.85f);
+        float relax = 1.0f - c2_clampf(abs_sp_rate * 0.0025f, 0.0f, 0.85f);
         ax->integrator = c2_clampf(ax->integrator + g->ki * err * dt_s * relax,
                                    -g->i_limit, g->i_limit);
     } else {
@@ -53,7 +54,7 @@ static float pid_step(pid_axis_t *ax,
     }
 
     /* Derivative-on-measurement (no setpoint kick) + PT1 LPF */
-    float d_raw  = -(meas_dps - ax->prev_meas) / dt_s;
+    float d_raw  = -(meas_dps - ax->prev_meas) * inv_dt_s;
     float d_filt = pt1_apply(&ax->d_lpf, d_raw);
     float d_term = g->kd * d_filt;
 
@@ -129,18 +130,27 @@ void flight_ctrl_update(const c2_rc_cmd_t *rc,
 
     /* Allow I-term growth only once throttle lifts above idle band */
     bool allow_i = (thr_norm > 0.08f);
+    float inv_dt_s = 1.0f / dt_s;
 
-    float u_r = pid_step(&s_pid[0], &g_fc_cfg.rate_roll,  sp_roll_dps,  gyro_dps->x, dt_s, allow_i);
-    float u_p = pid_step(&s_pid[1], &g_fc_cfg.rate_pitch, sp_pitch_dps, gyro_dps->y, dt_s, allow_i);
-    float u_y = pid_step(&s_pid[2], &g_fc_cfg.rate_yaw,   sp_yaw_dps,   gyro_dps->z, dt_s, allow_i);
+    float u_r = pid_step(&s_pid[0], &g_fc_cfg.rate_roll,  sp_roll_dps,  gyro_dps->x, dt_s, inv_dt_s, allow_i);
+    float u_p = pid_step(&s_pid[1], &g_fc_cfg.rate_pitch, sp_pitch_dps, gyro_dps->y, dt_s, inv_dt_s, allow_i);
+    float u_y = pid_step(&s_pid[2], &g_fc_cfg.rate_yaw,   sp_yaw_dps,   gyro_dps->z, dt_s, inv_dt_s, allow_i);
     out->out_roll  = u_r;
     out->out_pitch = u_p;
     out->out_yaw   = u_y;
 
-    /* 2S VBAT Sag Compensation (keeps hover throttle & PID feel steady 8.4V -> 6.8V) */
+    /* 2S VBAT Sag Compensation (cached when vbat_mv changes at 50 Hz -> avoids 800 Hz __divsf3) */
+    static uint16_t s_last_vbat_mv = 0;
+    static uint16_t s_last_nom_mv  = 0;
+    static float    s_cached_vscale = 1.0f;
     float vbat_scale = 1.0f;
     if (g_fc_cfg.vbat_comp_en && vbat_mv > 5500u && vbat_mv < 9000u) {
-        vbat_scale = c2_clampf((float)g_fc_cfg.vbat_nom_mv / (float)vbat_mv, 0.88f, 1.18f);
+        if (vbat_mv != s_last_vbat_mv || g_fc_cfg.vbat_nom_mv != s_last_nom_mv) {
+            s_last_vbat_mv  = vbat_mv;
+            s_last_nom_mv   = g_fc_cfg.vbat_nom_mv;
+            s_cached_vscale = c2_clampf((float)g_fc_cfg.vbat_nom_mv / (float)vbat_mv, 0.88f, 1.18f);
+        }
+        vbat_scale = s_cached_vscale;
     }
 
     float base_thr = (float)g_fc_cfg.motor_idle_duty +

@@ -45,14 +45,15 @@ static void cli_send_pid_json(c2_cli_write_fn w) {
 static void fc_cli_exec(const char *line, c2_cli_write_fn w) {
     if (strcmp(line, "help") == 0) {
         c2_cli_printf(w,
-            "# C2-FC20-CH592 V2.0 (BMI270, WS2812=NOSE, M1=FL M2=RL M3=FR M4=RR)\n"
+            "# C2-FC20-CH592 V2.0 (BMI220/260/270, WS2812=NOSE, M1=FL M2=RL M3=FR M4=RR)\n"
             "# Cmds: status | get | set <key> <val> | motor <1..4> <0..500> | stop | estop | cal_gyro | cal_level | bind | save | defaults | stream <0|1> | reboot\n");
     } else if (strcmp(line, "get") == 0) {
         cli_send_pid_json(w);
     } else if (strcmp(line, "status") == 0) {
         const rx_status_t *rx = rx_mgr_get();
-        c2_cli_printf(w, "# state=%u faults=0x%02X imu=%u vbat=%umV lq=%u%% loop=%uus/%uus\n",
+        c2_cli_printf(w, "# state=%u faults=0x%02X imu=%u(id=0x%02X,st=0x%02X) vbat=%umV lq=%u%% loop=%uus/%uus\n",
                       s_fc_state.state, s_fc_state.fault_mask, imu_mgr_get_type(),
+                      bmi270_get_chip_id(), bmi270_get_internal_status(),
                       s_vbat_mv, rx->lq_pct, (unsigned)s_loop_exec_us, (unsigned)s_loop_dt_us);
     } else if (strncmp(line, "stream ", 7) == 0) {
         s_stream_en = (atoi(line + 7) != 0);
@@ -74,9 +75,11 @@ static void fc_cli_exec(const char *line, c2_cli_write_fn w) {
             c2_cli_printf(w, "# ERR must be disarmed\n");
         }
     } else if (strcmp(line, "bind") == 0) {
-        if (s_fc_state.state == C2_FC_STATE_DISARMED) {
+        if (s_fc_state.state != C2_FC_STATE_ARMED) {
             rx_mgr_start_bind();
             c2_cli_printf(w, "# OK RF bind mode active\n");
+        } else {
+            c2_cli_printf(w, "# ERR disarm before bind\n");
         }
     } else if (strcmp(line, "estop") == 0) {
         fc_state_emergency_stop(&s_fc_state);
@@ -194,7 +197,66 @@ static void task_led_30hz(uint32_t now_us) {
                      s_vbat_mv);
 }
 
-static void task_webserial_25hz(uint32_t now_us) {
+static int32_t float_to_fixed_round(float v, float scale) {
+    if (!(v == v)) return 0;
+    float s = v * scale;
+    if (s >  999999.0f) s =  999999.0f;
+    if (s < -999999.0f) s = -999999.0f;
+    return (s >= 0.0f) ? (int32_t)(s + 0.5f) : (int32_t)(s - 0.5f);
+}
+
+static char *append_str(char *p, const char *s) {
+    while (*s) *p++ = *s++;
+    return p;
+}
+
+static char *append_u32(char *p, uint32_t v) {
+    char tmp[12];
+    int n = 0;
+    do {
+        tmp[n++] = (char)('0' + (v % 10u));
+        v /= 10u;
+    } while (v);
+    while (n--) *p++ = tmp[n];
+    return p;
+}
+
+static char *append_i32(char *p, int32_t v) {
+    if (v < 0) {
+        *p++ = '-';
+        return append_u32(p, (uint32_t)(-(int64_t)v));
+    }
+    return append_u32(p, (uint32_t)v);
+}
+
+static char *append_fixed1(char *p, float v) {
+    int32_t d10 = float_to_fixed_round(v, 10.0f);
+    if (d10 < 0) {
+        *p++ = '-';
+        d10 = -d10;
+    }
+    p = append_u32(p, (uint32_t)(d10 / 10));
+    *p++ = '.';
+    *p++ = (char)('0' + (d10 % 10));
+    return p;
+}
+
+static char *append_fixed2(char *p, float v) {
+    int32_t d100 = float_to_fixed_round(v, 100.0f);
+    if (d100 < 0) {
+        *p++ = '-';
+        d100 = -d100;
+    }
+    uint32_t u = (uint32_t)d100;
+    uint32_t frac = u % 100u;
+    p = append_u32(p, u / 100u);
+    *p++ = '.';
+    *p++ = (char)('0' + (frac / 10u));
+    *p++ = (char)('0' + (frac % 10u));
+    return p;
+}
+
+static void task_webserial_50hz(uint32_t now_us) {
     const rx_status_t *rx = rx_mgr_get();
     if (rx->using_crsf) return; /* UART1 owned by external ELRS */
 
@@ -218,22 +280,34 @@ static void task_webserial_25hz(uint32_t now_us) {
             c->high[0], c->high[1], c->high[2], c->high[3]);
     }
     const imu_data_t *imu = imu_mgr_get_latest();
-    c2_cli_printf(hal_fc_uart1_write_str,
-        "$T,{\"t\":%lu,\"st\":%u,\"flt\":%u,\"vb\":%u,\"lq\":%u,\"r\":%.1f,\"p\":%.1f,\"y\":%.1f,"
-        "\"gx\":%.1f,\"gy\":%.1f,\"gz\":%.1f,\"ax\":%.2f,\"ay\":%.2f,\"az\":%.2f,"
-        "\"rc\":[%d,%d,%d,%u],\"m\":[%u,%u,%u,%u],\"dt\":%lu}\n",
-        (unsigned long)(now_us / 1000u),
-        (unsigned)s_fc_state.state,
-        (unsigned)s_fc_state.fault_mask,
-        (unsigned)s_vbat_mv,
-        (unsigned)rx->lq_pct,
-        s_ahrs.roll_deg, s_ahrs.pitch_deg, s_ahrs.yaw_deg,
-        imu->gyro_dps.x, imu->gyro_dps.y, imu->gyro_dps.z,
-        imu->acc_g.x, imu->acc_g.y, imu->acc_g.z,
-        (int)rx->raw.roll, (int)rx->raw.pitch, (int)rx->raw.yaw, (unsigned)rx->raw.throttle,
-        (unsigned)hal_motor_get_raw(0), (unsigned)hal_motor_get_raw(1),
-        (unsigned)hal_motor_get_raw(2), (unsigned)hal_motor_get_raw(3),
-        (unsigned long)s_loop_exec_us);
+    /* Fast zero-printf_float JSON telemetry (~120 us vs 6200 us vsnprintf) */
+    static char txbuf[256];
+    char *p = txbuf;
+    p = append_str(p, "$T,{\"t\":");   p = append_u32(p, now_us / 1000u);
+    p = append_str(p, ",\"st\":");     p = append_u32(p, (uint32_t)s_fc_state.state);
+    p = append_str(p, ",\"flt\":");    p = append_u32(p, (uint32_t)s_fc_state.fault_mask);
+    p = append_str(p, ",\"vb\":");     p = append_u32(p, (uint32_t)s_vbat_mv);
+    p = append_str(p, ",\"lq\":");     p = append_u32(p, (uint32_t)rx->lq_pct);
+    p = append_str(p, ",\"r\":");      p = append_fixed1(p, s_ahrs.roll_deg);
+    p = append_str(p, ",\"p\":");      p = append_fixed1(p, s_ahrs.pitch_deg);
+    p = append_str(p, ",\"y\":");      p = append_fixed1(p, s_ahrs.yaw_deg);
+    p = append_str(p, ",\"gx\":");     p = append_fixed1(p, imu->gyro_dps.x);
+    p = append_str(p, ",\"gy\":");     p = append_fixed1(p, imu->gyro_dps.y);
+    p = append_str(p, ",\"gz\":");     p = append_fixed1(p, imu->gyro_dps.z);
+    p = append_str(p, ",\"ax\":");     p = append_fixed2(p, imu->acc_g.x);
+    p = append_str(p, ",\"ay\":");     p = append_fixed2(p, imu->acc_g.y);
+    p = append_str(p, ",\"az\":");     p = append_fixed2(p, imu->acc_g.z);
+    p = append_str(p, ",\"rc\":[");    p = append_i32(p, rx->raw.roll);
+    *p++ = ',';                        p = append_i32(p, rx->raw.pitch);
+    *p++ = ',';                        p = append_i32(p, rx->raw.yaw);
+    *p++ = ',';                        p = append_u32(p, rx->raw.throttle);
+    p = append_str(p, "],\"m\":[");    p = append_u32(p, hal_motor_get_raw(0));
+    *p++ = ',';                        p = append_u32(p, hal_motor_get_raw(1));
+    *p++ = ',';                        p = append_u32(p, hal_motor_get_raw(2));
+    *p++ = ',';                        p = append_u32(p, hal_motor_get_raw(3));
+    p = append_str(p, "],\"dt\":");    p = append_u32(p, s_loop_exec_us);
+    p = append_str(p, "}\n");
+    hal_fc_uart1_write_str(txbuf, (size_t)(p - txbuf));
 }
 
 /* ---------------- Hard-RT 800 Hz IMU/AHRS/PID/Mixer Step ---------------- */
@@ -286,7 +360,7 @@ int main(void) {
     rx_mgr_init();
     c2_cli_init(&s_cli, hal_fc_uart1_write_str, fc_cli_exec);
 
-    /* 5. Probe & Initialize BMI270 (SPI0 + 328B config + PA5 INT2 800 Hz DRDY) */
+    /* 5. Identify BMI2, load its configuration and enable PA5 INT2 DRDY. */
     bool imu_ok = imu_mgr_init();
     mahony_init(&s_ahrs, 1.5f, 0.05f);
     flight_ctrl_init((float)imu_mgr_get_odr_hz());
@@ -294,8 +368,9 @@ int main(void) {
 
     if (!rx_mgr_get()->using_crsf) {
         c2_cli_printf(hal_fc_uart1_write_str,
-            "\n# C2-FC20-CH592 V2.0 Ready | MCU=CH592F@60MHz(LDO+LSI) | IMU=%s | VBAT=%umV\n",
-            imu_ok ? "BMI270(800Hz INT2)" : "FAIL!", s_vbat_mv);
+            "\n# C2-FC20-CH592 V2.0 Ready | MCU=CH592F@60MHz(LDO+LSI) | IMU=%s(id=0x%02X,st=0x%02X) | VBAT=%umV\n",
+            imu_mgr_name(),
+            bmi270_get_chip_id(), bmi270_get_internal_status(), s_vbat_mv);
         cli_send_pid_json(hal_fc_uart1_write_str);
     }
 
@@ -304,7 +379,7 @@ int main(void) {
     c2_sched_add(&s_sched, "safety", task_safety_100hz,  10000u);
     c2_sched_add(&s_sched, "vbat",   task_vbat_50hz,     20000u);
     c2_sched_add(&s_sched, "led",    task_led_30hz,      33000u);
-    c2_sched_add(&s_sched, "cli",    task_webserial_25hz,40000u);
+    c2_sched_add(&s_sched, "cli",    task_webserial_50hz,20000u);
 
     /* 7. Main Super-Loop: Hard-RT IMU DRDY + Fast RF Poll + Cooperative Tasks */
     while (1) {

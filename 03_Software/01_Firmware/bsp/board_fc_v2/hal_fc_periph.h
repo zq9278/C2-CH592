@@ -7,16 +7,13 @@
 extern "C" {
 #endif
 
-/* --- IMU SPI0 + DRDY(INT2) + ID Strap --- */
+/* --- IMU SPI0 + DRDY(INT2) (BMI270 locked; PA4 IMU_ID strap ignored/floating) --- */
 void hal_fc_spi_init(void);
 void hal_fc_spi_cs_low(void);
 void hal_fc_spi_cs_high(void);
 uint8_t hal_fc_spi_xfer_byte(uint8_t tx);
 void hal_fc_spi_write_buf(const uint8_t *buf, uint16_t len);
 void hal_fc_spi_read_buf(uint8_t *buf, uint16_t len);
-
-/* Returns true if PA4 (IMU_ID) is pulled HIGH (R23=0R -> QMI8658C), false if LOW (BMI270) */
-bool hal_fc_read_imu_id_high(void);
 
 /* Enable PA5 (U4 INT2/DRDY) rising-edge interrupt */
 void hal_fc_imu_drdy_enable(void);

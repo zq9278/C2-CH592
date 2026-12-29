@@ -21,13 +21,16 @@ void hal_fc_spi_init(void) {
     /* Ensure SPI0 uses default pins PA12..PA15 */
     GPIOPinRemap(DISABLE, RB_PIN_SPI0);
 
+    /* Keep PA4 (IMU_ID) high-Z floating: ignore R23 strap and avoid pull-down leakage */
+    GPIOA_ModeCfg(FC_PIN_IMU_ID, GPIO_ModeIN_Floating);
+
     GPIOA_SetBits(FC_PIN_IMU_CS);
     GPIOA_ModeCfg(FC_PIN_IMU_CS | FC_PIN_IMU_SCK | FC_PIN_IMU_MOSI, GPIO_ModeOut_PP_5mA);
     GPIOA_ModeCfg(FC_PIN_IMU_MISO, GPIO_ModeIN_PU);
 
     SPI0_MasterDefInit();
-    /* 60 MHz / 8 = 7.5 MHz (safely under BMI270 10 MHz limit) */
-    SPI0_CLKCfg(8);
+    /* 60 MHz / 6 = 10.0 MHz (BMI270/BMI260 max rated SPI clock) */
+    SPI0_CLKCfg(6);
     SPI0_DataMode(Mode0_HighBitINFront);
 }
 
@@ -36,6 +39,9 @@ void hal_fc_spi_cs_low(void) {
 }
 
 void hal_fc_spi_cs_high(void) {
+    /* Keep PA4 (IMU_ID) high-Z floating: ignore R23 strap and avoid pull-down leakage */
+    GPIOA_ModeCfg(FC_PIN_IMU_ID, GPIO_ModeIN_Floating);
+
     GPIOA_SetBits(FC_PIN_IMU_CS);
 }
 
@@ -54,13 +60,6 @@ void hal_fc_spi_write_buf(const uint8_t *buf, uint16_t len) {
 void hal_fc_spi_read_buf(uint8_t *buf, uint16_t len) {
     if (len == 0u) return;
     SPI0_MasterRecv(buf, len);
-}
-
-bool hal_fc_read_imu_id_high(void) {
-    /* Pull-down detects R23=0R to 3V3 (HIGH = QMI8658C, LOW = BMI270) */
-    GPIOA_ModeCfg(FC_PIN_IMU_ID, GPIO_ModeIN_PD);
-    c2_delay_us(20);
-    return (GPIOA_ReadPortPin(FC_PIN_IMU_ID) != 0);
 }
 
 void hal_fc_imu_drdy_enable(void) {
@@ -142,20 +141,36 @@ void hal_fc_uart1_init(uint32_t baudrate) {
     PFIC_EnableIRQ(UART1_IRQn);
 }
 
-void hal_fc_uart1_write(const uint8_t *data, size_t len) {
-    if (!data || len == 0u) return;
-    // Never wait for a full serial frame in the flight loop. Drop whole lines
-    // if the producer temporarily exceeds the 115200 baud link budget.
-    if (len + c2_rb_count(&s_uart1_tx_rb) >= sizeof(s_uart1_tx_mem)) return;
-    for (size_t i = 0; i < len; ++i) c2_rb_push(&s_uart1_tx_rb, data[i]);
-    hal_fc_uart1_drain_tx();
-}
-
-void hal_fc_uart1_drain_tx(void) {
+static void uart1_fill_tx_fifo_unlocked(void) {
     uint8_t byte;
     while (R8_UART1_TFC < UART_FIFO_SIZE && c2_rb_pop(&s_uart1_tx_rb, &byte)) {
         R8_UART1_THR = byte;
     }
+    if (c2_rb_count(&s_uart1_tx_rb) > 0u) {
+        R8_UART1_IER |= RB_IER_THR_EMPTY;
+    } else {
+        R8_UART1_IER &= ~RB_IER_THR_EMPTY;
+    }
+}
+
+void hal_fc_uart1_write(const uint8_t *data, size_t len) {
+    if (!data || len == 0u || len >= sizeof(s_uart1_tx_mem)) return;
+    // Never wait for a full serial frame in the flight loop. Drop whole lines
+    // if the producer temporarily exceeds the 115200 baud link budget.
+    R8_UART1_IER &= ~RB_IER_THR_EMPTY;
+    uint16_t used = c2_rb_count(&s_uart1_tx_rb);
+    if (len + used >= sizeof(s_uart1_tx_mem)) {
+        if (used > 0u) R8_UART1_IER |= RB_IER_THR_EMPTY;
+        return;
+    }
+    for (size_t i = 0; i < len; ++i) c2_rb_push(&s_uart1_tx_rb, data[i]);
+    uart1_fill_tx_fifo_unlocked();
+}
+
+void hal_fc_uart1_drain_tx(void) {
+    if (c2_rb_count(&s_uart1_tx_rb) == 0u) return;
+    R8_UART1_IER &= ~RB_IER_THR_EMPTY;
+    uart1_fill_tx_fifo_unlocked();
 }
 
 void hal_fc_uart1_write_str(const char *str, size_t len) {
@@ -179,6 +194,9 @@ void UART1_IRQHandler(void) {
             while (R8_UART1_RFC) {
                 c2_rb_push(&s_uart1_rx_rb, R8_UART1_RBR);
             }
+            break;
+        case UART_II_THR_EMPTY:
+            uart1_fill_tx_fifo_unlocked();
             break;
         default:
             break;

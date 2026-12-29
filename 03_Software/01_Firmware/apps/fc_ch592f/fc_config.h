@@ -10,13 +10,20 @@ extern "C" {
 #define FC_CFG_MAGIC       0x43324643u /* "C2FC" */
 #define FC_CFG_SCHEMA_VER  0x0002u
 
-typedef struct {
+/* Stored at byte offset 27 in the packed v2 config. pid_step receives a
+ * pointer to this record, so its type must also allow unaligned loads. */
+typedef struct __attribute__((packed)) {
     float kp;
     float ki;
     float kd;
     float kff;
     float i_limit;
 } fc_pid_gains_t;
+
+#if !defined(__cplusplus)
+_Static_assert(sizeof(fc_pid_gains_t) == 20 && _Alignof(fc_pid_gains_t) == 1,
+               "PID gains must stay byte-aligned in v2 flash records");
+#endif
 
 typedef struct __attribute__((packed)) {
     /* RF Binding */

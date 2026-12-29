@@ -36,6 +36,12 @@ SECTIONS
         KEEP(*(SORT_NONE(.vector_handler)))
         *(.highcode);
         *(.highcode.*);
+        *(.text.__addsf3);
+        *(.text.__subsf3);
+        *(.text.__mulsf3);
+        *(.text.__divsf3);
+        *(.text.__floatsisf);
+        *(.text.__fixsfsi);
         . = ALIGN(4);
         PROVIDE(_highcode_vma_end = .);
     } >RAM AT>FLASH

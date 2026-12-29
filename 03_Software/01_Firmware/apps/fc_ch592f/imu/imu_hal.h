@@ -10,7 +10,9 @@ extern "C" {
 typedef enum {
     IMU_TYPE_NONE     = 0,
     IMU_TYPE_BMI270   = 1,
-    IMU_TYPE_QMI8658C = 2
+    IMU_TYPE_QMI8658C = 2,
+    IMU_TYPE_BMI220   = 3,
+    IMU_TYPE_BMI260   = 4
 } imu_type_t;
 
 typedef struct {
@@ -21,9 +23,12 @@ typedef struct {
     uint32_t   timestamp_us;
 } imu_data_t;
 
-/* Low-level BMI270 SPI0 driver (primary) */
-bool bmi270_probe_and_init(void);
-bool bmi270_read_raw(vec3_i16_t *acc, vec3_i16_t *gyro);
+/* Shared BMI2 SPI0 driver. Select the configuration by CHIP_ID. */
+imu_type_t bmi2_probe_and_init(void);
+const char *imu_mgr_name(void);
+bool    bmi270_read_raw(vec3_i16_t *acc, vec3_i16_t *gyro);
+uint8_t bmi270_get_chip_id(void);
+uint8_t bmi270_get_internal_status(void);
 
 /* High-level IMU manager (auto-init, gyro bias cal, level cal, axis align, Biquad/PT1 filtering) */
 bool       imu_mgr_init(void);

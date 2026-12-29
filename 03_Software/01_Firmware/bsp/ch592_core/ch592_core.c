@@ -3,6 +3,54 @@
 /* Global WCH BLE/RF_PHY TMOS heap required by LIBCH59xBLE.a (6 KB aligned) */
 __attribute__((aligned(4))) uint32_t MEM_BUF[BLE_MEMHEAP_SIZE / 4];
 
+/* Fail-safe exception handler: any CPU exception (illegal instruction, bad access, ...) previously
+ * spun forever in the default `j 1b` with motor PWM still running. Now: stop every PWM/timer,
+ * drive all GPIO outputs LOW (motor MOSFET gates off), then hard-reset the MCU. */
+__INTERRUPT
+__HIGH_CODE
+void HardFault_Handler(void) {
+    R8_TMR0_CTRL_MOD = RB_TMR_ALL_CLEAR;
+    R8_TMR1_CTRL_MOD = RB_TMR_ALL_CLEAR;
+    R8_TMR2_CTRL_MOD = RB_TMR_ALL_CLEAR;
+    R8_PWM_OUT_EN    = 0;
+    R32_PA_CLR = 0xFFFFFFFFu;
+    R32_PB_CLR = 0xFFFFFFFFu;
+    for (volatile uint32_t i = 0; i < 60000u; i++) { __nop(); }
+    SYS_ResetExecute();
+    while (1) { }
+}
+
+/* LIBCH59xBLE.a precompiles BB_IRQLibFunction (`jal BB_IRQLibHandler; mret`) assuming WCH HW push-pop (HPE).
+ * Under standard upstream GCC (-DINT_SOFT, CSR 0x804 = 0x2), HPE is off, so naked BB_IRQLibFunction corrupts
+ * caller registers (ra, a0..a7, t0..t6) on the very first 2.4G RF interrupt!
+ * Fix: wrap BB_IRQLibHandler in a proper software-stacked __INTERRUPT ISR and bind PFIC VTF[3] to it. */
+extern void BB_IRQLibHandler(void);
+
+__INTERRUPT
+__HIGH_CODE
+void BB_IRQHandler(void) {
+    BB_IRQLibHandler();
+}
+
+__HIGH_CODE
+void c2_core_fix_ble_vtf(void) {
+    const uint32_t want = (((uint32_t)&BB_IRQHandler) & 0xFFFFFFFEu) | 0x1u;
+    if (PFIC->VTFADDR[3] != want || PFIC->VTFIDR[3] != (uint8_t)BLEB_IRQn) {
+        SetVTFIRQ((uint32_t)&BB_IRQHandler, BLEB_IRQn, 3, ENABLE);
+    }
+}
+
+uint8_t c2_core_rf_config(rfConfig_t *cfg) {
+    /* main() runs in U-mode (startup mret with MPP=0): never touch mstatus via csr here,
+     * use WCH PFIC-based global IRQ mask instead (U-mode safe). */
+    uint32_t irqv = 0;
+    SYS_DisableAllIrq(&irqv);
+    uint8_t rc = RF_Config(cfg);
+    c2_core_fix_ble_vtf();
+    SYS_RecoverIrq(irqv);
+    return rc;
+}
+
 void c2_core_init(void) {
     /* 0. Enable internal pull-ups on PB14 (SWDIO) & PB15 (SWDCK) (no external J2 pull-ups on PCB) */
     R32_PB_PD_DRV &= ~(GPIO_Pin_14 | GPIO_Pin_15);
@@ -16,8 +64,11 @@ void c2_core_init(void) {
 
     /* 3. Initialize WCH BLE/RF_PHY library (sets up SysTick @ 60 MHz + LSI + RTC) */
     CH59x_BLEInit();
+    c2_core_fix_ble_vtf();
     HAL_Init();
     RF_RoleInit();
+    LL_SetTxPowerLevel(BLE_TX_POWER);
+    c2_core_fix_ble_vtf();
 
     /* 4. Ensure SysTick is running free at HCLK (60 MHz) with IRQ disabled */
     PFIC_DisableIRQ(SysTick_IRQn);
@@ -36,12 +87,14 @@ void c2_core_poll_tmos(void) {
         R32_PB_PD_DRV &= ~(GPIO_Pin_14 | GPIO_Pin_15);
         R32_PB_PU     |=  (GPIO_Pin_14 | GPIO_Pin_15);
     }
+    c2_core_fix_ble_vtf();
     TMOS_SystemProcess();
+    c2_core_fix_ble_vtf();
 }
 
 __HIGH_CODE
 uint64_t c2_micros64(void) {
-    /* Tear-free 64-bit read on 32-bit RISC-V */
+    /* Tear-free 64-bit read on 32-bit RISC-V using fast 32-bit HW divu (zero Flash __udivdi3) */
     volatile uint32_t *cnt_lo = (volatile uint32_t *)&SysTick->CNT;
     volatile uint32_t *cnt_hi = cnt_lo + 1;
     uint32_t hi1, lo, hi2;
@@ -50,8 +103,15 @@ uint64_t c2_micros64(void) {
         lo  = *cnt_lo;
         hi2 = *cnt_hi;
     } while (hi1 != hi2);
-    uint64_t ticks = ((uint64_t)hi1 << 32) | (uint64_t)lo;
-    return ticks / (FREQ_SYS / 1000000ULL);
+    /* Exact identity for 60 MHz: 2^32 = 71582788 * 60 + 16 */
+    uint32_t q_hi = hi1 / 60u;
+    uint32_t r_hi = hi1 - q_hi * 60u;
+    uint32_t q_lo = lo / 60u;
+    uint32_t r_lo = lo - q_lo * 60u;
+    return ((uint64_t)q_hi << 32)
+         + (uint64_t)r_hi * 71582788ULL
+         + (uint64_t)q_lo
+         + (uint64_t)((r_hi * 16u + r_lo) / 60u);
 }
 
 __HIGH_CODE
