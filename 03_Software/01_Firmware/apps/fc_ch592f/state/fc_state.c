@@ -71,9 +71,11 @@ void fc_state_update(fc_state_ctx_t *ctx,
         ctx->prev_arm_switch = false;
         return;
     }
+    /* A gap in reception is not a physical switch transition. */
     bool arm_sw      = rx->link_alive && rx->raw.arm;
     bool arm_rising  = arm_sw && !ctx->prev_arm_switch;
-    ctx->prev_arm_switch = arm_sw;
+    if (rx->link_alive) ctx->prev_arm_switch = arm_sw;
+    else if (ctx->state == C2_FC_STATE_DISARMED) ctx->prev_arm_switch = true;
 
     switch (ctx->state) {
         case C2_FC_STATE_DISARMED:
@@ -87,7 +89,7 @@ void fc_state_update(fc_state_ctx_t *ctx,
                 /* 5-Gate Arming Interlock */
                 bool vbat_ok = (vbat_mv < 4500u) || (vbat_mv >= g_fc_cfg.vbat_crit_mv); /* Allow bench USB/3V3 test <4.5V */
                 bool can_arm = imu_mgr_is_gyro_calibrated() &&
-                               rx->link_alive &&
+                               rx->link_alive && rx->radio.stage < 2u &&
                                (rx->raw.throttle <= FC_ARM_MAX_THROTTLE) &&
                                !(faults & C2_FAULT_TILT_HIGH) &&
                                vbat_ok &&
@@ -102,6 +104,12 @@ void fc_state_update(fc_state_ctx_t *ctx,
 
         case C2_FC_STATE_ARMED:
             if (!rx->link_alive) {
+                /* Idle on the last valid frame: cut output and require a
+                 * fresh low-throttle ARM-off frame before the next edge. */
+                if (rx->raw.throttle <= FC_ARM_MAX_THROTTLE) {
+                    fc_state_emergency_stop(ctx);
+                    break;
+                }
                 ctx->failsafe_enter_ms = now_ms;
                 ctx->state = C2_FC_STATE_FAILSAFE;
                 break;
@@ -123,15 +131,17 @@ void fc_state_update(fc_state_ctx_t *ctx,
             break;
 
         case C2_FC_STATE_FAILSAFE:
-            if (rx->link_alive && rx->raw.arm) {
-                ctx->state = C2_FC_STATE_ARMED;
-            } else if ((now_ms - ctx->failsafe_enter_ms) >= FC_FAILSAFE_LAND_MS) {
+            if ((now_ms - ctx->failsafe_enter_ms) >= FC_FAILSAFE_LAND_MS) {
+                fc_state_emergency_stop(ctx);
+            } else if (rx->link_alive && !rx->raw.arm) {
                 ctx->state = C2_FC_STATE_DISARMED;
+            } else if (rx->link_alive) {
+                ctx->state = C2_FC_STATE_ARMED;
             }
             break;
 
         case C2_FC_STATE_CRASH_LOCK:
-            if (!arm_sw) {
+            if (rx->link_alive && !arm_sw) {
                 ctx->state = C2_FC_STATE_DISARMED;
             }
             break;

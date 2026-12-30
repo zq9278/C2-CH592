@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="860" viewBox="0 0 950 860"><rect width="950" height="860" fill="#fafcff"/><style>text{font-family:"Microsoft YaHei",Arial,sans-serif;font-weight:500}</style>
+<text x="32" y="44" font-size="26" fill="#182b44" text-anchor="start">C2-FC20  V2.0   /   CH592F 新板烧录测点</text>
+<text x="32" y="78" font-size="16" fill="#526886" text-anchor="start">元件面朝上，J2 在 U3 上方，方孔在右。按 PCB 坐标绘制，仅显示调试相关线路。</text>
+<rect x="24" y="103" width="535" height="732" rx="18" fill="#103e42"/>
+<polyline fill="none" stroke="#ffda67" stroke-width="10" stroke-linecap="round" points="357.0600779999999,479.74499999999995 357.0600779999999,264.2700779999999"/>
+<polyline fill="none" stroke="#ffda67" stroke-width="10" stroke-linecap="round" points="370.29706799999997,232.31300999999993 398.79007799999994,203.81999999999996"/>
+<polyline fill="none" stroke="#ffda67" stroke-width="10" stroke-linecap="round" points="357.0600779999999,264.2700779999999 360.500346,246.97513800000002 370.2973019999999,232.31324399999988"/>
+<polyline fill="none" stroke="#5df0c3" stroke-width="10" stroke-linecap="round" points="316.714578,220.80450000000002 299.73007799999993,203.81999999999996"/>
+<polyline fill="none" stroke="#5df0c3" stroke-width="10" stroke-linecap="round" points="325.86007800000004,479.74499999999995 325.86007800000004,242.88372599999994"/>
+<polyline fill="none" stroke="#5df0c3" stroke-width="10" stroke-linecap="round" points="325.86007800000004,242.88372599999994 323.483574,230.93436000000003 316.714968,220.80411000000004"/>
+<rect x="107.46000000000004" y="476.82000000000016" width="312" height="312" rx="9" fill="#17273c"/>
+<rect x="384.360078" y="718.6200000000001" width="64.35" height="15.600000000000001" rx="2" fill="#739594"/>
+<text x="370.535078" y="731.4200000000001" font-size="16" fill="#739594" text-anchor="end">1</text>
+<rect x="384.360078" y="687.4200000000002" width="64.35" height="15.600000000000001" rx="2" fill="#739594"/>
+<rect x="384.360078" y="656.22" width="64.35" height="15.600000000000001" rx="2" fill="#739594"/>
+<rect x="384.360078" y="625.0200000000002" width="64.35" height="15.600000000000001" rx="2" fill="#739594"/>
+<rect x="384.360078" y="593.8200000000002" width="64.35" height="15.600000000000001" rx="2" fill="#fe9c81"/>
+<text x="370.535078" y="606.6200000000001" font-size="16" fill="#fe9c81" text-anchor="end">5</text>
+<rect x="384.360078" y="562.6200000000001" width="64.35" height="15.600000000000001" rx="2" fill="#739594"/>
+<rect x="384.360078" y="531.4200000000002" width="64.35" height="15.600000000000001" rx="2" fill="#739594"/>
+<rect x="349.260078" y="447.57000000000005" width="15.600000000000001" height="64.35" rx="2" fill="#ffda67"/>
+<text x="357.06007800000003" y="533.7450000000001" font-size="20" fill="#ffda67" text-anchor="middle">8</text>
+<rect x="318.06007800000003" y="447.57000000000005" width="15.600000000000001" height="64.35" rx="2" fill="#5df0c3"/>
+<text x="325.86007800000004" y="533.7450000000001" font-size="20" fill="#5df0c3" text-anchor="middle">9</text>
+<rect x="286.860078" y="447.57000000000005" width="15.600000000000001" height="64.35" rx="2" fill="#739594"/>
+<rect x="255.66007799999994" y="447.57000000000005" width="15.600000000000001" height="64.35" rx="2" fill="#739594"/>
+<rect x="224.46007800000007" y="447.57000000000005" width="15.600000000000001" height="64.35" rx="2" fill="#739594"/>
+<rect x="193.26007800000002" y="447.57000000000005" width="15.600000000000001" height="64.35" rx="2" fill="#739594"/>
+<rect x="162.060078" y="447.57000000000005" width="15.600000000000001" height="64.35" rx="2" fill="#739594"/>
+<rect x="78.21007800000008" y="531.4200000000002" width="64.35" height="15.600000000000001" rx="2" fill="#739594"/>
+<rect x="78.21007800000008" y="562.6200000000001" width="64.35" height="15.600000000000001" rx="2" fill="#739594"/>
+<rect x="78.21007800000008" y="593.8200000000002" width="64.35" height="15.600000000000001" rx="2" fill="#739594"/>
+<rect x="78.21007800000008" y="625.0200000000002" width="64.35" height="15.600000000000001" rx="2" fill="#739594"/>
+<rect x="78.21007800000008" y="656.22" width="64.35" height="15.600000000000001" rx="2" fill="#739594"/>
+<rect x="78.21007800000008" y="687.4200000000002" width="64.35" height="15.600000000000001" rx="2" fill="#739594"/>
+<rect x="78.21007800000008" y="718.6200000000001" width="64.35" height="15.600000000000001" rx="2" fill="#739594"/>
+<rect x="162.060078" y="753.72" width="15.600000000000001" height="64.35" rx="2" fill="#739594"/>
+<rect x="193.26007800000002" y="753.72" width="15.600000000000001" height="64.35" rx="2" fill="#739594"/>
+<rect x="224.46007800000007" y="753.72" width="15.600000000000001" height="64.35" rx="2" fill="#739594"/>
+<rect x="255.66007799999994" y="753.72" width="15.600000000000001" height="64.35" rx="2" fill="#739594"/>
+<rect x="286.860078" y="753.72" width="15.600000000000001" height="64.35" rx="2" fill="#739594"/>
+<rect x="318.06007800000003" y="753.72" width="15.600000000000001" height="64.35" rx="2" fill="#739594"/>
+<rect x="349.260078" y="753.72" width="15.600000000000001" height="64.35" rx="2" fill="#739594"/>
+<rect x="161.670078" y="164.81999999999996" width="78.0" height="78.0" rx="40" fill="#fe9c81"/>
+<rect x="179.670078" y="182.81999999999996" width="42" height="42" rx="21" fill="#103e42"/>
+<text x="200.670078" y="209.81999999999996" font-size="18" fill="white" text-anchor="middle">1</text>
+<text x="200.670078" y="146.81999999999996" font-size="16" fill="#fe9c81" text-anchor="middle">+3V3</text>
+<rect x="260.73007799999993" y="164.81999999999996" width="78.0" height="78.0" rx="40" fill="#5df0c3"/>
+<rect x="278.73007799999993" y="182.81999999999996" width="42" height="42" rx="21" fill="#103e42"/>
+<text x="299.73007799999993" y="209.81999999999996" font-size="18" fill="white" text-anchor="middle">2</text>
+<text x="299.73007799999993" y="146.81999999999996" font-size="16" fill="#5df0c3" text-anchor="middle">SWDIO</text>
+<rect x="359.79007799999994" y="164.81999999999996" width="78.0" height="78.0" rx="40" fill="#ffda67"/>
+<rect x="377.79007799999994" y="182.81999999999996" width="42" height="42" rx="21" fill="#103e42"/>
+<text x="398.79007799999994" y="209.81999999999996" font-size="18" fill="white" text-anchor="middle">3</text>
+<text x="398.79007799999994" y="146.81999999999996" font-size="16" fill="#ffda67" text-anchor="middle">SWDCK</text>
+<rect x="458.8500779999999" y="164.81999999999996" width="78.0" height="78.0" rx="3" fill="#d9e5f3"/>
+<rect x="476.8500779999999" y="182.81999999999996" width="42" height="42" rx="21" fill="#103e42"/>
+<text x="497.8500779999999" y="209.81999999999996" font-size="18" fill="white" text-anchor="middle">4</text>
+<text x="497.8500779999999" y="146.81999999999996" font-size="16" fill="#d9e5f3" text-anchor="middle">GND</text>
+<text x="48" y="210" font-size="21" fill="white" text-anchor="start">J2</text>
+<text x="264" y="628" font-size="22" fill="white" text-anchor="middle">U3   CH592F</text>
+<text x="264" y="659" font-size="16" fill="#a5c0cd" text-anchor="middle">顶视图</text>
+<text x="594" y="152" font-size="22" fill="#182b44" text-anchor="start">J2 对应关系</text>
+<rect x="596" y="186" width="13" height="13" rx="3" fill="#fe9c81"/>
+<text x="622" y="199" font-size="16" fill="#182b44" text-anchor="start">1    3V3    测量板载电源</text>
+<rect x="596" y="229" width="13" height="13" rx="3" fill="#5df0c3"/>
+<text x="622" y="242" font-size="16" fill="#182b44" text-anchor="start">2    SWDIO    →    U3 第 9 脚</text>
+<rect x="596" y="272" width="13" height="13" rx="3" fill="#ffda67"/>
+<text x="622" y="285" font-size="16" fill="#182b44" text-anchor="start">3    SWDCK   →    U3 第 8 脚</text>
+<rect x="596" y="315" width="13" height="13" rx="3" fill="#d9e5f3"/>
+<text x="622" y="328" font-size="16" fill="#182b44" text-anchor="start">4    GND    方孔，表笔参考地</text>
+<text x="594" y="407" font-size="21" fill="#182b44" text-anchor="start">电压检查</text>
+<text x="594" y="445" font-size="16" fill="#344e69" text-anchor="start">只接电池供电，万用表直流电压档。</text>
+<text x="594" y="476" font-size="16" fill="#344e69" text-anchor="start">黑笔接 4，红笔接 1，预期约 3.3 V。</text>
+<text x="594" y="507" font-size="16" fill="#344e69" text-anchor="start">不需要把探针电源接到 1 脚。</text>
+<text x="594" y="587" font-size="21" fill="#182b44" text-anchor="start">通断检查</text>
+<text x="594" y="625" font-size="16" fill="#344e69" text-anchor="start">断开电池、下载线和串口后再测。</text>
+<text x="594" y="656" font-size="16" fill="#344e69" text-anchor="start">依次检查 2 → 9 和 3 → 8。</text>
+<text x="594" y="687" font-size="16" fill="#344e69" text-anchor="start">检查两条线之间有无短接。</text>
+<text x="594" y="718" font-size="16" fill="#344e69" text-anchor="start">不要用粗表笔跨压相邻芯片引脚。</text>
+</svg>

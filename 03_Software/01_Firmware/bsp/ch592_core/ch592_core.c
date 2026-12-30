@@ -51,6 +51,14 @@ uint8_t c2_core_rf_config(rfConfig_t *cfg) {
     return rc;
 }
 
+bool c2_core_rf_high_active(void) {
+    /* Read-only cross-check for CH59x BLE library v1.4. BB_DevInit sets
+     * BB+44[30:25], RFEND_DevInit sets RFEND+72[31] for boosted TX.
+     * Do not write private RF registers or infer calibrated radiated power. */
+    return ((*(volatile uint32_t *)0x4000C12Cu >> 25) & 63u) == 63u &&
+           (*(volatile uint32_t *)0x4000D048u >> 31) != 0;
+}
+
 void c2_core_init(void) {
     /* 0. Enable internal pull-ups on PB14 (SWDIO) & PB15 (SWDCK) (no external J2 pull-ups on PCB) */
     R32_PB_PD_DRV &= ~(GPIO_Pin_14 | GPIO_Pin_15);
@@ -67,7 +75,9 @@ void c2_core_init(void) {
     c2_core_fix_ble_vtf();
     HAL_Init();
     RF_RoleInit();
-    LL_SetTxPowerLevel(BLE_TX_POWER);
+    /* MCU.c prepares the high-power supply and BLE_LibInit configures
+     * the PA. LL_SetTxPowerLevel only accepts values through 0x3f. */
+    _Static_assert(BLE_TX_POWER == LL_TX_PWR_9_DBM, "CH592 boot power");
     c2_core_fix_ble_vtf();
 
     /* 4. Ensure SysTick is running free at HCLK (60 MHz) with IRQ disabled */

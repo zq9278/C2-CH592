@@ -14,7 +14,7 @@
       <div class="logo-badge">
         <svg width="31" height="31" viewBox="0 0 32 32" fill="currentColor"><path d="M16 1 31 29 16 21 1 29Z" fill="var(--cyan)"/><path d="M16 10v11L7 26Z" fill="#147f96"/></svg>
         C2 Ground Studio
-        <span class="logo-tag">V2.0</span>
+        <span class="logo-tag">V2.0.23</span>
       </div>
     </div>
 
@@ -47,6 +47,7 @@
       <button type="button" class="nav-item" data-tab="pid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6m4 0h8M3 17h11m4 0h3M9 4h4v6H9zM14 14h4v6h-4z"/></svg>PID 调参</button>
       <button type="button" class="nav-item" data-tab="motor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M7 17L17 7M2 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M2 19a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 19a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg>电机测试</button>
       <button type="button" class="nav-item" data-tab="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l3 12-6-3H8l-6 3zM7 7L5 3m12 4 2-4M6 12h4m-2-2v4m8-3v.5m2 1v.5"/></svg>遥控与校准</button>
+      <button type="button" class="nav-item" data-tab="wireless"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-4m5 4v-9m5 9V7m5 13V3"/></svg>无线诊断</button>
       <button type="button" class="nav-item" data-tab="fw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>固件管理</button>
       <button type="button" class="nav-item" data-tab="cli"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2zM6 9l3 3-3 3m6 0h5"/></svg>终端诊断</button>
 
@@ -65,7 +66,7 @@
       <span class="chip" id="chipLoop"><span class="dot"></span>控制环 800 Hz　-- µs</span>
       <span class="chip" id="chipHz"><span class="dot"></span>接收　0 Hz</span>
     </div>
-    <span class="device">C2-FC20　/　CH592F · CH592X　/　BMI270</span>
+    <span class="device">C2-FC20　/　CH592F · CH592X　/　IMU</span>
   </div>
 
   <!-- Main Workspace -->
@@ -76,7 +77,7 @@
       <section class="tab-pane active" id="tab-hud">
         <div class="flight-stage">
           <div class="card-hdr">
-            <div class="model"><small>FLIGHT VIEW</small><h1>C2-FC20</h1><span>190 mm　·　X 型四轴　·　BMI270</span></div>
+            <div class="model"><small>FLIGHT VIEW</small><h1>C2-FC20</h1><span>190 mm　·　X 型四轴　·　IMU</span></div>
             <div class="camera">
               <button class="btn sm" aria-pressed="true" data-camera="iso" id="btnCamIso">等轴视角</button>
               <button class="btn sm" data-camera="top" id="btnCamTop">俯视机架</button>
@@ -134,8 +135,8 @@
             <span class="card-title">实时示波器</span>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
               <select id="selScopeGroup">
-                <option value="gyro">BMI270 陀螺仪 (°/s)</option>
-                <option value="acc">BMI270 加速度 (g)</option>
+                <option value="gyro">IMU 陀螺仪 (°/s)</option>
+                <option value="acc">IMU 加速度 (g)</option>
                 <option value="euler">欧拉角 Roll/Pitch/Yaw (°)</option>
                 <option value="motor">四路电机 PWM (0~2000)</option>
               </select>
@@ -200,12 +201,29 @@
       <section class="tab-pane" id="tab-motor">
         <div class="card c-5">
           <div class="card-hdr">
-            <span class="card-title">C2-FC20 V2.0 物理布局与 BMI270 方向校核</span>
+            <span class="card-title">C2-FC20 V2.0 物理布局与 IMU 方向校核</span>
             <span class="sub">WS2812 = 机头 (+X)</span>
           </div>
+          <section class="props-panel">
+            <div class="card-hdr"><strong>有刷电机安装方式</strong><span class="sub" id="propsStatus" role="status">等待飞控回读</span></div>
+            <div class="props-switch" role="group" aria-label="选择正转和反转电机的安装机位">
+              <button class="btn" id="propsIn" aria-pressed="false" disabled>
+                <strong>方案 A</strong>
+                <span>M1、M4　正转 CW</span><span>M2、M3　反转 CCW</span>
+              </button>
+              <button class="btn" id="propsOut" aria-pressed="false" disabled>
+                <strong>方案 B</strong>
+                <span>M1、M4　反转 CCW</span><span>M2、M3　正转 CW</span>
+              </button>
+            </div>
+            <div class="card-hdr"><div class="sub">俯视机头朝上 · CW 顺时针，CCW 逆时针</div>
+              <button class="btn sm" id="propsSave" title="保存飞控当前全部参数" disabled>保存到飞控</button>
+            </div>
+            <div class="sub">按实际安装选择，飞控随之调整偏航混控。更换机位请先断电。设置前请锁定、收油门并退出电机测试。</div>
+          </section>
           <canvas class="hud-cv" id="cvBoardMap" width="440" height="300"></canvas>
           <div style="display:flex;gap:8px;align-items:center">
-            <label style="color:var(--muted);font-size:12px">BMI270 旋转矩阵 (align):</label>
+            <label style="color:var(--muted);font-size:12px">IMU 旋转矩阵 (align):</label>
             <select id="selAlign" style="flex:1">
               <option value="0">0: CW0</option>
               <option value="1">1: CW90</option>
@@ -234,22 +252,22 @@
 
           <div class="motor-grid">
             <div class="motor-card">
-              <div class="mh"><span>M1 · 前左 FL (PB4 / PWM7)</span><span class="dir-cw" id="mDir1">↻ CW</span></div>
+              <div class="mh"><span>M1 · 前左 FL (PB4 / PWM7)</span><span class="dir-cw" id="mDir1">正转 ↻ CW</span></div>
               <input type="range" class="m-slider" data-m="1" min="0" max="500" value="0" disabled />
               <div style="display:flex;justify-content:space-between" class="sub"><span id="mVal1">0 / 2000</span><span id="mVib1">震动: --</span></div>
             </div>
             <div class="motor-card">
-              <div class="mh"><span>M3 · 前右 FR (PA9 / TMR0)</span><span class="dir-ccw" id="mDir3">↺ CCW</span></div>
+              <div class="mh"><span>M3 · 前右 FR (PA9 / TMR0)</span><span class="dir-ccw" id="mDir3">反转 ↺ CCW</span></div>
               <input type="range" class="m-slider" data-m="3" min="0" max="500" value="0" disabled />
               <div style="display:flex;justify-content:space-between" class="sub"><span id="mVal3">0 / 2000</span><span id="mVib3">震动: --</span></div>
             </div>
             <div class="motor-card">
-              <div class="mh"><span>M2 · 后左 RL (PB7 / PWM9)</span><span class="dir-ccw" id="mDir2">↺ CCW</span></div>
+              <div class="mh"><span>M2 · 后左 RL (PB7 / PWM9)</span><span class="dir-ccw" id="mDir2">反转 ↺ CCW</span></div>
               <input type="range" class="m-slider" data-m="2" min="0" max="500" value="0" disabled />
               <div style="display:flex;justify-content:space-between" class="sub"><span id="mVal2">0 / 2000</span><span id="mVib2">震动: --</span></div>
             </div>
             <div class="motor-card">
-              <div class="mh"><span>M4 · 后右 RR (PA11 / TMR2)</span><span class="dir-cw" id="mDir4">↻ CW</span></div>
+              <div class="mh"><span>M4 · 后右 RR (PA11 / TMR2)</span><span class="dir-cw" id="mDir4">正转 ↻ CW</span></div>
               <input type="range" class="m-slider" data-m="4" min="0" max="500" value="0" disabled />
               <div style="display:flex;justify-content:space-between" class="sub"><span id="mVal4">0 / 2000</span><span id="mVib4">震动: --</span></div>
             </div>
@@ -264,7 +282,49 @@
       </section>
 
       <!-- ==================== TAB 5: RC & ARMING MONITOR ==================== -->
+      <section class="tab-pane" id="tab-wireless">
+        <section class="card c-12">
+          <div class="card-hdr"><span class="card-title">双向链路　<span id="airState" role="status">等待串口</span></span><span class="sub" id="airFresh">配套固件 · 1 Mbps</span></div>
+          <div id="airMetrics"></div>
+          <div id="airSurvey">
+            <div class="airSurveyHead"><strong>信号衰减与干扰</strong><span id="airCause" role="status">等待有效数据</span><button class="btn sm" id="airMark" disabled>记录当前参考</button></div>
+            <div id="airStats"></div>
+            <div id="airHint" class="sub">在近距离无遮挡时记录参考。移动后观察双向信号变化。</div>
+          </div>
+          <div class="sub" id="airSummary"></div>
+        </section>
+        <section class="card c-12">
+          <div class="card-hdr"><span class="card-title">跳频信道　<span id="airMap"></span></span><span class="sub">按物理信道排序　·　首发丢包率　·　硬件 CRC 错误次数</span></div>
+          <div id="airGrid"></div>
+          <div class="sub">首发丢包率按同步跟踪的时隙估算，未同步时不计入。橙色描边表示暂避，仍会定期探测。重发补回率按遥控器重发后飞控新收到的控制包计算。</div>
+        </section>
+        <section class="card c-12">
+          <div class="card-hdr"><span class="card-title">最近 90 秒链路质量</span><span class="sub"><b class="airUp">━━ 控制上行</b>　　 <b class="airDown">━━ 应答回传</b>　　仅在此页采样</span></div>
+          <canvas id="airHistory" aria-label="上行与回传链路质量历史曲线"></canvas>
+          <div class="sub">连续未收到有效控制包时，10 ms 加强跟踪，30 ms 起逐渐减小姿态指令，100 ms 请求回平，300 ms 进入失联处理。回平只控制姿态，无法保持高度或位置。</div>
+        </section>
+      </section>
       <section class="tab-pane" id="tab-rc">
+        <section class="card c-12 rf-settings">
+          <div class="card-hdr">
+            <span class="card-title">无线发射功率</span>
+            <span class="sub" id="rfStatus" role="status">连接飞控串口后读取双端档位</span>
+          </div>
+          <div class="power-row">
+            <label>遥控器 · 控制
+              <output id="rcPowerNow">—</output><select aria-label="遥控器发射功率" id="rcPower" disabled></select>
+            </label>
+            <label>飞控 · 回传
+              <output id="fcPowerNow">—</output><select aria-label="飞控发射功率" id="fcPower" disabled></select>
+            </label>
+            <div class="metric-group">
+              <button class="btn sm" id="rfReset" disabled>恢复 0 dBm</button>
+              <button class="btn sm cyan" id="rfApply" disabled>应用功率</button>
+              <button class="btn sm" id="rfSave" title="保存飞控当前全部参数" disabled>保存到飞控</button>
+            </div>
+          </div>
+          <div class="sub">配套固件为 1 Mbps，协议 v3，默认 +9 dBm。请确保双端速率一致。锁定并收油门后可调。切回 +9 dBm 会保存全部飞控参数并重启，自动重连后请核对双端回报。</div>
+        </section>
         <div class="card c-7">
           <div class="card-hdr">
             <span class="card-title">遥控通道　·　Mode 2</span>
@@ -301,9 +361,9 @@
         </div>
 
         <div class="card c-5">
-          <div class="card-hdr"><span class="card-title">飞控 5 项安全解锁门禁（全绿方可拨上 SW2 解锁）</span></div>
+          <div class="card-hdr"><span class="card-title">飞控 5 项安全解锁门禁（以 ARM 回报为准）</span></div>
           <div class="gate-grid" style="grid-template-columns:1fr 1fr">
-            <div class="gate-item" id="gateImu">1. BMI270 陀螺已校准</div>
+            <div class="gate-item" id="gateImu">1. IMU 陀螺已校准</div>
             <div class="gate-item" id="gateRx">2. 2.4G 遥控链路在线</div>
             <div class="gate-item" id="gateThr">3. 油门归零 (&lt; 5%)</div>
             <div class="gate-item" id="gateTilt">4. 机身水平 (&lt; 25°)</div>
@@ -312,9 +372,9 @@
 
           <div class="card-hdr" style="margin-top:6px"><span class="card-title">C2-Remoter V2.0 遥控手势速查</span></div>
           <div class="hw-summary" style="font-size:11.5px;line-height:1.65">
-            • <b>软开关机</b>：长按左键 <code>SW4 (PWR)</code> 1.0s 开机 / 1.5s 关机 (~22µA)<br/>
+            • <b>软开关机</b>：左键 <code>SW4</code> 按约 1 秒开机，锁定后按约 1.2 秒关机，听到提示音后松手。三声短响表示关机被阻止。闲置 25 分钟自动休眠<br/>
             • <b>摇杆校准</b>：点击左侧「摇杆校准」，跟随提示操作<br/>
-            • <b>一键对频</b>：关机按住右键 <code>SW5 (LED)</code> + 开机 → 四升音配对成功<br/>
+            • <b>重新对频</b>　锁定并收油门，点「飞控进入对频」，60 秒内按住 <code>SW5 (LED)</code> 开机<br/>
             • <b>飞行模式</b>：短按 <code>SW4</code> 切换 稳低(20°) / 稳高(40°) / Acro<br/>
             • <b>微调操作</b>：五向键步进 0.5°；长按 <code>TRIM_OK</code> 2s 归零微调
           </div>
@@ -343,12 +403,13 @@
 
           <div class="wlink-alert" id="wlinkAlert" hidden></div>
 
+          <div class="sub">CH592 整包写入前先复位暂停，片上校验通过后才启动。写入异常或校验不一致时最多整包重试一次。请先锁定、拆桨并断开电机。</div>
           <div class="wlink-targets">
             <div class="wlink-target-card">
               <div class="wlink-target-hdr">
                 <div>
                   <strong>飞控主板 · C2-FC20-CH592</strong>
-                  <span class="sub">CH592F (448KB Flash @ 0x00000000) · J2 4P SWD</span>
+                  <span class="sub">CH592F · 1 Mbps · 默认 +9 dBm · J2 4P SWD</span>
                 </div>
                 <button class="btn cyan" id="btnFlashFc" disabled>烧录飞控固件</button>
               </div>
@@ -359,7 +420,7 @@
               <div class="wlink-target-hdr">
                 <div>
                   <strong>遥控手柄 · C2-Remoter-CH592</strong>
-                  <span class="sub">CH592X (448KB Flash @ 0x00000000) · J2 4P SWD</span>
+                  <span class="sub">CH592X · 1 Mbps · 默认 +9 dBm · J2 4P SWD</span>
                 </div>
                 <button class="btn cyan" id="btnFlashRc" disabled>烧录遥控固件</button>
               </div>
@@ -391,8 +452,8 @@
                 <option value="low">Low (400 kHz)</option>
               </select>
             </label>
-            <label class="wlink-chk"><input type="checkbox" id="chkWlinkErase" /> 烧录前擦除</label>
-            <label class="wlink-chk"><input type="checkbox" id="chkWlinkRun" checked /> 烧录后自动复位运行</label>
+            <label class="wlink-chk"><input type="checkbox" id="chkWlinkErase" /> 额外预擦除固件扇区</label>
+            <label class="wlink-chk"><input type="checkbox" id="chkWlinkRun" checked /> 校验通过后运行</label>
             <span class="sub" id="wlinkToolVer" style="margin-left:auto"></span>
           </div>
 
@@ -483,6 +544,7 @@
             <span class="cmd-chip" data-cmd="help">help</span>
             <span class="cmd-chip" data-cmd="status">status</span>
             <span class="cmd-chip" data-cmd="get">get</span>
+            <span class="cmd-chip" data-cmd="power">power</span>
             <span class="cmd-chip" data-cmd="cal_gyro">cal_gyro</span>
             <span class="cmd-chip" data-cmd="cal_level">cal_level</span>
             <span class="cmd-chip" data-cmd="bind">bind</span>

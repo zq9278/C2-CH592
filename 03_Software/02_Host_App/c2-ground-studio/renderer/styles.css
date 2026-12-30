@@ -206,6 +206,7 @@ kbd { font-size:11px; border:1px solid #ffffff80; padding:1px 4px; border-radius
 [hidden] { display:none !important }
 #rcMonitor { display:grid; gap:14px }
 #rcNotice { color:var(--amber); min-height:16px }
+#rcNotice.normal { color:var(--cyan) }
 #rcMonitor.stale :is(canvas,.kpi-grid) { opacity:.43 }
 #rcCal { display:grid; gap:16px; font-size:13px }
 #calSource { color:var(--cyan) }
@@ -260,3 +261,54 @@ kbd { font-size:11px; border:1px solid #ffffff80; padding:1px 4px; border-radius
 @media(max-width:980px) {
   .wlink-targets { grid-template-columns:1fr }
 }
+
+/* Radio levels and paired prop layouts */
+.rf-settings,.props-panel { gap:10px }
+.power-row { display:grid; grid-template-columns:1fr 1fr auto; gap:12px; align-items:center }
+.power-row label,.props-panel { background:var(--surface); padding:10px 12px; border-radius:12px }
+.power-row label { display:flex; align-items:center; gap:10px; font-weight:600; white-space:nowrap }
+.power-row output { margin-left:auto; color:var(--cyan); font:700 15px Consolas,monospace }
+.power-row select { width:108px; background-color:white }
+.props-panel { display:grid }
+.props-switch { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px }
+.props-switch .btn { flex-direction:column; align-items:flex-start; gap:3px; padding:9px 12px; font-size:12px }
+.props-switch .btn strong { font-size:14px; margin-bottom:2px }
+.props-switch .btn[aria-pressed=true] strong::after { content:"  ✓" }
+.props-panel+.hud-cv { max-height:310px; object-fit:contain; background:var(--night) }
+.props-switch [aria-pressed=true] { color:white; background:var(--blue); border-color:var(--blue) }
+.props-panel .sub,.rf-settings .sub { line-height:1.6 }
+#rfStatus.confirmed,#propsStatus.confirmed { color:var(--green); font-weight:600 }
+@media(max-width:1050px) {
+  .power-row { grid-template-columns:1fr 1fr }
+  .power-row .metric-group { grid-column:span 2; justify-content:flex-end }
+}
+
+/* Live wireless diagnostics */
+#airMetrics,#airGrid { display:grid;gap:10px;font-variant-numeric:tabular-nums }
+#airMetrics { grid-template-columns:repeat(6,minmax(0,1fr)) }
+#airGrid { grid-template-columns:repeat(8,minmax(0,1fr)) }
+#airMetrics>div,#airGrid>div { display:grid;gap:5px;background:var(--surface);border-radius:11px;padding:12px;min-width:0;font-size:12px;color:var(--muted) }
+#airGrid>div { padding:10px 12px }
+#airMetrics strong,#airGrid strong { color:var(--text);font-size:21px;line-height:1.35 }
+#airGrid strong { font-size:18px;color:inherit }
+#airGrid span { font-weight:650 }
+#airMetrics small,#airGrid small { font-size:11px }
+#airState,#airMap { padding:4px 10px;border-radius:7px;background:#eef3ff;color:var(--cyan);font-size:12px }
+#tab-wireless [data-tone=ok] { background:#ebf9f4;color:#066e59 }
+#tab-wireless [data-tone=warn] { background:#fff5e3;color:#94510a }
+#tab-wireless [data-tone=bad] { background:#fff0f2;color:#b71e42 }
+#airGrid .avoided { box-shadow:inset 0 0 0 2px #e08c24 }
+#airHistory { display:block;width:100%;height:clamp(95px,15vh,190px) }
+.airUp { color:var(--cyan) }
+.airDown { color:var(--green) }
+@media(max-width:1400px) { .tabs {gap:7px} .nav-item {font-size:13px;padding:0 4px;gap:5px} }
+@media(max-width:1250px) { .tabs {gap:5px} .nav-item svg {display:none} #airGrid>div {padding:9px} }
+@media(max-width:1100px) { #airGrid {grid-template-columns:repeat(4,minmax(0,1fr))} #airMetrics {grid-template-columns:repeat(3,minmax(0,1fr))} .tabs {overflow-x:auto; min-width:0;scrollbar-width:thin} }
+
+#airSurvey {display:grid;gap:9px;border:1px solid var(--border,#dfe6f3);padding:12px 15px;border-radius:12px}
+.airSurveyHead {display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px}
+#airMark {margin-left:auto}
+#airCause {padding:4px 9px;border-radius:6px;font-size:12px}
+#airStats {display:flex;gap:6px 22px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#airStats b {color:var(--text);font-size:14px;margin-left:6px}
+#airHint {line-height:1.6}

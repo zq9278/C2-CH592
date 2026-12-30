@@ -1,0 +1,10 @@
+perf # armed=0 n=6268 imu=152 attitude=281 ctrl=50 avg=484 peak=552 over=0 gaps=1 max_dt=10121
+perf # armed=0 n=474 imu=156 attitude=284 ctrl=51 avg=492 peak=587 over=0 gaps=0 max_dt=1267
+perf # armed=0 n=506 imu=155 attitude=285 ctrl=51 avg=492 peak=549 over=0 gaps=0 max_dt=1266
+perf # armed=0 n=997 imu=156 attitude=286 ctrl=51 avg=493 peak=585 over=0 gaps=0 max_dt=1269
+perf # armed=0 n=490 imu=156 attitude=286 ctrl=50 avg=493 peak=555 over=0 gaps=0 max_dt=1268
+perf # armed=0 n=490 imu=156 attitude=285 ctrl=50 avg=492 peak=553 over=0 gaps=0 max_dt=1266
+perf # armed=0 n=996 imu=156 attitude=284 ctrl=50 avg=491 peak=553 over=0 gaps=0 max_dt=1269
+perf # armed=0 n=490 imu=155 attitude=284 ctrl=50 avg=491 peak=553 over=0 gaps=0 max_dt=1268
+perf # armed=0 n=506 imu=156 attitude=283 ctrl=51 avg=491 peak=553 over=0 gaps=0 max_dt=1301
+perf # armed=0 n=1011 imu=156 attitude=283 ctrl=51 avg=491 peak=586 over=0 gaps=0 max_dt=1302

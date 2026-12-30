@@ -8,10 +8,10 @@ extern "C" {
 #endif
 
 typedef struct {
-    float q0, q1, q2, q3;
-    float ex_int, ey_int, ez_int;
-    float kp;
-    float ki;
+    int32_t q0, q1, q2, q3; /* unit quaternion, Q28 */
+    int32_t ex_int, ey_int, ez_int; /* Q28 rad/s */
+    int32_t kp;
+    int32_t ki;
     /* Derived Euler angles in FRD body frame (degrees) */
     float roll_deg;    /* +Right wing down */
     float pitch_deg;   /* +Nose up (WS2812 up) */

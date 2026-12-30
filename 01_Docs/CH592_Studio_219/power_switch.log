@@ -1,0 +1,5 @@
+before ["DISARMED","遥控指令　锁定 · ARM=0　｜　距上个有效控制包 3 ms","双端已确认","+9 dBm","+9 dBm","飞控回报 · 方案 A","正转 ↻ CW","反转 ↺ CCW","反转 ↺ CCW","正转 ↻ CW"]
+["DISARMED","遥控指令　锁定 · ARM=0　｜　距上个有效控制包 3 ms","双端已确认","0 dBm","0 dBm","飞控回报 · 方案 A","正转 ↻ CW","反转 ↺ CCW","反转 ↺ CCW","正转 ↻ CW"]
+during ["DISARMED","飞控正在等待对频，通道数据已冻结","正在重启并等待双端重新确认 · 请保持锁定","+9 dBm","—","飞控回报 · 方案 A","正转 ↻ CW","反转 ↺ CCW","反转 ↺ CCW","正转 ↻ CW"]
+["DISARMED","遥控指令　锁定 · ARM=0　｜　距上个有效控制包 2 ms","双端已确认","+9 dBm","+9 dBm","飞控回报 · 方案 A","正转 ↻ CW","反转 ↺ CCW","反转 ↺ CCW","正转 ↻ CW"]
+PASS: packaged app, COM6, 0/0 -> saved reboot -> +9/+9

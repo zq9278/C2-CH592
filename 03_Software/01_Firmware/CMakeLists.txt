@@ -72,7 +72,7 @@ set(CH592_HW_DEFINES
     BLE_BUFF_MAX_LEN=64
     BLE_BUFF_NUM=4
     BLE_TX_NUM_EVENT=1
-    BLE_TX_POWER=0xBF
+    BLE_TX_POWER=LL_TX_PWR_9_DBM
     PERIPHERAL_MAX_CONNECTION=1
     CENTRAL_MAX_CONNECTION=0
 )
@@ -180,7 +180,7 @@ function(add_c2_firmware TARGET_NAME)
     )
 
     add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
-        COMMAND "${CMAKE_OBJCOPY}" -O ihex   $<TARGET_FILE:${TARGET_NAME}> "${CMAKE_BINARY_DIR}/${TARGET_NAME}.hex"
+        COMMAND "${CMAKE_OBJCOPY}" -O ihex --gap-fill=0x00 $<TARGET_FILE:${TARGET_NAME}> "${CMAKE_BINARY_DIR}/${TARGET_NAME}.hex"
         COMMAND "${CMAKE_OBJCOPY}" -O binary $<TARGET_FILE:${TARGET_NAME}> "${CMAKE_BINARY_DIR}/${TARGET_NAME}.bin"
         COMMAND "${CMAKE_SIZE}" --format=berkeley $<TARGET_FILE:${TARGET_NAME}>
         COMMENT "Generating ${TARGET_NAME}.hex / .bin and checking CH592 Flash/RAM usage"

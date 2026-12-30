@@ -1,0 +1,45 @@
+[整包] 探针 #1 · 121368 B @ 0x0 · SHA-256 f294941c5d44b76e9e291a9d1ee3fb8746415c9660d25d610b818fcdf2a4c183
+[第 1/2 次整包写入 · medium] 低速复位并暂停芯片
+Open On-Chip Debugger 0.11.0+dev-snapshot (2026-08-25-16:45)
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+Info : only one transport option; autoselect 'sdi'
+Warn : Transport "sdi" was already selected
+Ready for Remote Connections
+Info : WCH-LinkE  mode:RV version 2.19 
+Info : wlink_init ok
+Info : clock speed 400 kHz
+Info : [wch_riscv.cpu.0] datacount=2 progbufsize=8
+Info : [wch_riscv.cpu.0] Examined RISC-V core; found 1 harts
+Info : [wch_riscv.cpu.0]  XLEN=32, misa=0x40901105
+[wch_riscv.cpu.0] Target successfully examined.
+Info : gdb port disabled
+C2_CLEAN_RESET_OK
+shutdown command invoked
+
+13:47:19 [INFO] Connected to WCH-Link v3.3(v39) (WCH-LinkE-CH32V305)
+13:47:19 [INFO] Attached chip: CH59X [CH592] (ChipID: 0x92000000)
+13:47:19 [INFO] Read C:\Users\zq927\AppData\Local\Temp\c2-image-AwKuXq\image.bin as Binary format
+13:47:19 [INFO] Flashing 121368 bytes to 0x00000000
+13:47:27 [INFO] Flash done
+
+Open On-Chip Debugger 0.11.0+dev-snapshot (2026-08-25-16:45)
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+Info : only one transport option; autoselect 'sdi'
+Warn : Transport "sdi" was already selected
+Ready for Remote Connections
+Info : WCH-LinkE  mode:RV version 2.19 
+Info : wlink_init ok
+Info : clock speed 400 kHz
+Info : [wch_riscv.cpu.0] datacount=2 progbufsize=8
+Info : [wch_riscv.cpu.0] Examined RISC-V core; found 1 harts
+Info : [wch_riscv.cpu.0]  XLEN=32, misa=0x40901105
+[wch_riscv.cpu.0] Target successfully examined.
+Info : gdb port disabled
+C2_FAST_VERIFY_OK 0x773fae2a
+shutdown command invoked
+
+[片上校验] 整包一致 0x773fae2a，已复位启动。

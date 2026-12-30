@@ -24,6 +24,7 @@ extern "C" {
 
 /* Initialize 60 MHz PLL (LDO-only), 64-bit SysTick microsecond clock, WCH BLE/RF_PHY stack & HAL */
 void     c2_core_init(void);
+bool     c2_core_rf_high_active(void);
 
 /* Must be pumped regularly from main loop for WCH RF_PHY / TMOS timers & LSI calibration */
 void     c2_core_poll_tmos(void);

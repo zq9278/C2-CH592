@@ -1,0 +1,12 @@
+t=212953 rx=0 LQ=100 prev=0ms
+$R,{"fc":0,"rc":0,"set":[0,0]}
+# state=2 faults=0x00 imu=3(id=0x26,st=0x01) vbat=7611mV lq=94% loop=485us/1265us
+# rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-54dBm cfg=0 rx=0 ok=40391 crc=110 tx=40391 rsr=1 lrssi=-54 llen=16 lhdr=0x21
+# rx alive=1 arm=0 retry=0 ack_timeout=0 missed=289 duplicate=0
+# raw FF 10 21 BD 0C E0 F3 DC 00 01 80 00 00 E7 E2 C1
+$R,{"fc":0,"rc":0,"set":[0,0]}
+# state=2 faults=0x00 imu=3(id=0x26,st=0x01) vbat=7617mV lq=98% loop=484us/1265us
+# rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-55dBm cfg=0 rx=0 ok=42270 crc=129 tx=42270 rsr=1 lrssi=-55 llen=16 lhdr=0x21
+# rx alive=1 arm=0 retry=0 ack_timeout=0 missed=410 duplicate=0
+# raw FF 10 21 CF 0E E0 E3 D0 00 01 80 00 00 E7 E2 C1
+frames 699

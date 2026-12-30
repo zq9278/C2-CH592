@@ -235,14 +235,14 @@ export function drawBoardMap(canvas, motors, propsOut, rollDeg, pitchDeg) {
   ctx.font = 'bold 11px ui-monospace, Consolas, monospace';
   ctx.fillText('WS2812 NOSE (+X)', cx, cy - 124);
 
-  /* BMI270 & CH592F labels */
+  /* IMU & CH592F labels */
   ctx.fillStyle = '#1b2434';
   ctx.fillRect(cx - 18, cy - 8, 22, 22);
   ctx.fillRect(cx + 10, cy - 20, 18, 14);
   ctx.fillStyle = '#9fc5e8';
   ctx.font = '9px ui-monospace, Consolas, monospace';
   ctx.fillText('592F', cx - 7, cy + 6);
-  ctx.fillText('270', cx + 19, cy - 10);
+  ctx.fillText('IMU', cx + 19, cy - 10);
 
   /* 4 Motors [M1=FL, M2=RL, M3=FR, M4=RR] */
   const mList = [

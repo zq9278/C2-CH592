@@ -1,7 +1,9 @@
 {
   "schema": 1,
-  "packagedAt": "2026-12-29T13:43:03.708Z",
-  "gitCommit": "d0e03c9",
+  "airMbps": 1,
+  "studioVersion": "2.0.23",
+  "packagedAt": "2026-12-30T09:17:16.420Z",
+  "gitCommit": "6070746-dirty",
   "note": "Only latest compiled CH592F (FC) and CH592X (Remote) firmware binaries are bundled.",
   "files": [
     {
@@ -9,36 +11,36 @@
       "target": "fc",
       "chip": "CH592F",
       "format": "ihex",
-      "size": 328826,
-      "mtime": "2026-12-29T13:43:03.588Z",
-      "sha256": "8b19c0ea0542f39f010b6c0b8ba504c3b5dd4edfec2d91f126b4f9a953302d8f"
+      "size": 349780,
+      "mtime": "2026-12-30T09:17:00.674Z",
+      "sha256": "bd02e5cd1fea0969d68d2276cbf43947bbe584cedac71dfd4fb4c3627e5fc73e"
     },
     {
       "name": "c2_fc_ch592f.bin",
       "target": "fc",
       "chip": "CH592F",
       "format": "bin",
-      "size": 116900,
-      "mtime": "2026-12-29T13:43:03.603Z",
-      "sha256": "b8187cfdb85600cb9d52d5df9970da89f948053e48cd5e0070ddd62a8d528786"
+      "size": 124344,
+      "mtime": "2026-12-30T09:17:00.687Z",
+      "sha256": "68f72d968f0b28985dc5a3fbff53081c9ea0cf5b7a3a6406fc77336ec313f5b1"
     },
     {
       "name": "c2_rc_ch592x.hex",
       "target": "rc",
       "chip": "CH592X",
       "format": "ihex",
-      "size": 126293,
-      "mtime": "2026-12-29T13:43:03.534Z",
-      "sha256": "8ae95de26f3b98a78a6a570886fa304d07f1a3ddf24c656e9a193d1ef439a08d"
+      "size": 131934,
+      "mtime": "2026-12-30T08:49:19.022Z",
+      "sha256": "fd51998080b8f07911de38880027f81329e53c997593c7256d7b1ebb5b51816a"
     },
     {
       "name": "c2_rc_ch592x.bin",
       "target": "rc",
       "chip": "CH592X",
       "format": "bin",
-      "size": 44888,
-      "mtime": "2026-12-29T13:43:03.548Z",
-      "sha256": "9988e2497e6ccf7025d67be2621aaeee77886b5f6d2197dfb274faf63dda1950"
+      "size": 46896,
+      "mtime": "2026-12-30T08:49:19.037Z",
+      "sha256": "c8f2810d4a760d00b03d2fd39c5d281e7ff05ea642747f7a9b0235e89aa2d10c"
     }
   ]
 }

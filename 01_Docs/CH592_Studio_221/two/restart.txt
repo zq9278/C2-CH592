@@ -1,0 +1,14 @@
+
+Ready for Remote Connections
+Info : WCH-LinkE  mode:RV version 2.19 
+Info : wlink_init ok
+Info : clock speed 400 kHz
+Info : [wch_riscv.cpu.0] datacount=2 progbufsize=8
+Info : [wch_riscv.cpu.0] Examined RISC-V core; found 1 harts
+Info : [wch_riscv.cpu.0]  XLEN=32, misa=0x40901105
+[wch_riscv.cpu.0] Target successfully examined.
+Info : gdb port disabled
+shutdown command invoked
+
+750 [-66, 98, -73, 95, 0, 2, 0, 0, 2219, 20021, 7892, 2961, 0, 46, 799, 0, 0] [-76, 100, -64, 92, 0, 2, 0, 0, 5005, 911882, 271, 157, 1, 48, 849, 1, 1] {'t': 268183, 'st': 2, 'flt': 0, 'vb': 7567, 'lq': 100, 'rx': [0, 4], 'r': 0.5, 'p': 1.0, 'y': -0.6, 'gx': 0.1, 'gy': -0.1, 'gz': 0.0, 'ax': 0.02, 'ay': -0.01, 'az': -0.97, 'rc': [-14, 10, 0, 0], 'm': [0, 0, 0, 0], 'dt': 499}
+lost 30

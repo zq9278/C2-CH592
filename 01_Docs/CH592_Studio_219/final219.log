@@ -1,0 +1,11 @@
+PASS buttons
+PASS radio
+PASS estop
+PASS stick_calibration
+PASS: v2 pairing, PID and layout retained, v3 levels, CRC fallback and invalid IDs
+PASS: 25-minute idle shutdown boundary, armed/calibration inhibit, millis wrap
+PASS: long hold denied with ARM and FC failsafe, accepted when locked
+PASS: hardware register duties, separation and hard-off
+PASS: failsafe throttle at idle, below and above 35%
+PASS: props-in and props-out yaw signs, both yaw directions
+PASS: six signed rotations and static tilt convergence

@@ -1,0 +1,19 @@
+t=754113 rx=0 LQ=100 prev=0ms
+$R,{"fc":0,"rc":0,"set":[9,9]}
+# state=2 faults=0x00 imu=3(id=0x26,st=0x01) vbat=7607mV lq=100% loop=483us/1265us
+# rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-50dBm cfg=0 rx=0 ok=146856 crc=357 tx=146856 rsr=1 lrssi=-50 llen=16 lhdr=0x21
+# rx alive=1 arm=0 retry=0 ack_timeout=0 missed=830 duplicate=0
+# raw FF 10 21 35 04 E0 F3 DC 00 01 C4 00 18 E7 2A C0
+# state=2 faults=0x00 imu=3(id=0x26,st=0x01) vbat=7631mV lq=98% loop=487us/1265us
+# rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-47dBm cfg=0 rx=0 ok=148846 crc=360 tx=148846 rsr=1 lrssi=-47 llen=16 lhdr=0x21
+# rx alive=1 arm=0 retry=0 ack_timeout=0 missed=840 duplicate=0
+# raw FF 10 21 1A 09 E0 F3 DC 03 01 80 00 00 E7 E2 C0
+$R,{"fc":0,"rc":0,"set":[9,9]}
+t=767153 rx=2 LQ=0 prev=13040ms
+t=769233 rx=0 LQ=0 prev=2080ms
+# state=2 faults=0x00 imu=3(id=0x26,st=0x01) vbat=7621mV lq=99% loop=490us/1265us
+# rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-50dBm cfg=0 rx=0 ok=150284 crc=381 tx=150284 rsr=1 lrssi=-50 llen=16 lhdr=0x21
+# rx alive=1 arm=0 retry=0 ack_timeout=0 missed=890 duplicate=0
+# raw FB 10 21 51 00 E1 E3 9C 00 01 80 00 00 E7 E2 C1
+$R,{"fc":0,"rc":0,"set":[9,9]}
+frames 1384

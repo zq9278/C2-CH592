@@ -38,13 +38,14 @@ static float pid_step(pid_axis_t *ax,
                       float inv_dt_s,
                       bool allow_i) {
     float err = setpoint_dps - meas_dps;
+    float delta_sp = setpoint_dps - ax->prev_setpoint;
 
     /* Proportional */
     float p_term = g->kp * err;
 
     /* Integral with I-term Relax on fast stick moves */
     if (allow_i) {
-        float sp_rate = (setpoint_dps - ax->prev_setpoint) * inv_dt_s;
+        float sp_rate = delta_sp * inv_dt_s;
         float abs_sp_rate = (sp_rate < 0.0f) ? -sp_rate : sp_rate;
         float relax = 1.0f - c2_clampf(abs_sp_rate * 0.0025f, 0.0f, 0.85f);
         ax->integrator = c2_clampf(ax->integrator + g->ki * err * dt_s * relax,
@@ -54,12 +55,16 @@ static float pid_step(pid_axis_t *ax,
     }
 
     /* Derivative-on-measurement (no setpoint kick) + PT1 LPF */
-    float d_raw  = -(meas_dps - ax->prev_meas) * inv_dt_s;
-    float d_filt = pt1_apply(&ax->d_lpf, d_raw);
-    float d_term = g->kd * d_filt;
+    float d_term = 0.0f;
+    if (g->kd != 0.0f) {
+        float d_raw = -(meas_dps - ax->prev_meas) * inv_dt_s;
+        d_term = g->kd * pt1_apply(&ax->d_lpf, d_raw);
+    } else {
+        ax->d_lpf.state = 0.0f;
+    }
 
     /* Feedforward */
-    float ff_term = g->kff * (setpoint_dps - ax->prev_setpoint) * 10.0f;
+    float ff_term = g->kff * delta_sp * 10.0f;
 
     ax->prev_meas     = meas_dps;
     ax->prev_setpoint = setpoint_dps;
@@ -93,7 +98,8 @@ void flight_ctrl_update(const c2_rc_cmd_t *rc,
         stick_r  = 0.0f;
         stick_p  = 0.0f;
         stick_y  = 0.0f;
-        thr_norm = 0.35f; /* Controlled low-throttle level descent */
+        /* 35% is a ceiling, never a request to increase thrust on loss. */
+        if (thr_norm > 0.35f) thr_norm = 0.35f;
     }
 
     float sp_roll_dps, sp_pitch_dps, sp_yaw_dps;

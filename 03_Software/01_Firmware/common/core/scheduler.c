@@ -7,7 +7,7 @@ void c2_sched_init(c2_scheduler_t *s) {
 }
 
 int c2_sched_add(c2_scheduler_t *s, const char *name, c2_task_fn fn, uint32_t period_us) {
-    if (s->count >= C2_SCHED_MAX_TASKS || !fn) return -1;
+    if (s->count >= C2_SCHED_MAX_TASKS || !fn || period_us == 0u) return -1;
     c2_task_t *t = &s->tasks[s->count];
     t->name        = name;
     t->fn          = fn;
@@ -22,8 +22,12 @@ void c2_sched_run(c2_scheduler_t *s, uint32_t now_us) {
     for (uint8_t i = 0; i < s->count; i++) {
         c2_task_t *t = &s->tasks[i];
         if (!t->enabled) continue;
-        if ((uint32_t)(now_us - t->last_run_us) >= t->period_us) {
-            t->last_run_us = now_us;
+        uint32_t elapsed = now_us - t->last_run_us;
+        if (elapsed >= t->period_us) {
+            /* Keep the 5 ms RF phase through normal jitter. After a long stall
+             * skip missed slots, never burst commands back-to-back. */
+            uint32_t late = elapsed - t->period_us;
+            t->last_run_us = late < t->period_us / 2u ? now_us - late : now_us;
             uint32_t t0 = c2_micros();
             t->fn(now_us);
             uint32_t dt = c2_micros() - t0;

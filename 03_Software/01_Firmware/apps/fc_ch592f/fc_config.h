@@ -8,7 +8,7 @@ extern "C" {
 #endif
 
 #define FC_CFG_MAGIC       0x43324643u /* "C2FC" */
-#define FC_CFG_SCHEMA_VER  0x0002u
+#define FC_CFG_SCHEMA_VER  0x0003u
 
 /* Stored at byte offset 27 in the packed v2 config. pid_step receives a
  * pointer to this record, so its type must also allow unaligned loads. */
@@ -61,6 +61,9 @@ typedef struct __attribute__((packed)) {
     uint16_t vbat_warn_mv;         /* Stage-1 warning (default 7000 mV = 3.5V/S) */
     uint16_t vbat_crit_mv;         /* Stage-2 critical (default 6600 mV = 3.3V/S) */
     uint16_t vbat_scale_pm;        /* Fine voltage trim permille (default 1000) */
+    /* Keep the entire v2 prefix byte-compatible for in-place upgrade. */
+    uint8_t  fc_power;
+    uint8_t  rc_power;
 } fc_config_t;
 
 extern fc_config_t g_fc_cfg;

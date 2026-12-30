@@ -1,0 +1,6 @@
+["DISARMED","遥控指令　锁定 · ARM=0　｜　距上个有效控制包 1 ms","双端已确认","0 dBm","0 dBm","飞控回报 · 正桨内旋","↻ CW","↺ CCW","↺ CCW","↻ CW"]
+["DISARMED","遥控指令　锁定 · ARM=0　｜　距上个有效控制包 1 ms","双端已确认","-3 dBm","-5 dBm","飞控回报 · 正桨内旋","↻ CW","↺ CCW","↺ CCW","↻ CW"]
+["DISARMED","遥控指令　锁定 · ARM=0　｜　距上个有效控制包 1 ms","双端已确认","0 dBm","0 dBm","飞控回报 · 正桨内旋","↻ CW","↺ CCW","↺ CCW","↻ CW"]
+["DISARMED","遥控指令　锁定 · ARM=0　｜　距上个有效控制包 1 ms","双端已确认","0 dBm","0 dBm","飞控回报 · 反桨外旋","↺ CCW","↻ CW","↻ CW","↺ CCW"]
+["DISARMED","遥控指令　锁定 · ARM=0　｜　距上个有效控制包 1 ms","双端已确认","0 dBm","0 dBm","飞控回报 · 正桨内旋","↻ CW","↺ CCW","↺ CCW","↻ CW"]
+PASS: packaged app, COM6, independent radio changes and both layouts

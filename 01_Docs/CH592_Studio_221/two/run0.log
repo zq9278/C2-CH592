@@ -1,0 +1,14 @@
+probe 0 c2_fc_ch592f.bin []
+probe 0 c2_rc_ch592x.bin [0, 16384, 32768, 40960]
+c2_rc_ch592x.bin
+
+[整包] 探针 #0 · 46896 B @ 0x0 · SHA-256 e6f6a5250e2452755981918d7009e7ddcaa8642bc06ef8ee0911235692b2d5a3
+[第 1/2 次整包写入 · medium] 低速复位并暂停芯片
+$ wlink.exe -d 0 --chip CH59X --speed medium flash --no-run --address 0x0 C:\Users\zq927\AppData\Local\Temp\c2-image-1aIUuP\image.bin
+16:40:10 [INFO] Connected to WCH-Link v3.3(v39) (WCH-LinkE-CH32V305)
+16:40:10 [INFO] Attached chip: CH59X [CH592] (ChipID: 0x92000000)
+16:40:10 [INFO] Read C:\Users\zq927\AppData\Local\Temp\c2-image-1aIUuP\image.bin as Binary format
+16:40:10 [INFO] Flashing 46896 bytes to 0x00000000
+16:40:13 [INFO] Flash done
+[片上校验] 整包一致 0xcb1083e2，已复位启动。
+{"ok":true,"code":0,"verified":true,"attempts":1,"sha256":"e6f6a5250e2452755981918d7009e7ddcaa8642bc06ef8ee0911235692b2d5a3"}

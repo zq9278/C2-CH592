@@ -16,8 +16,14 @@
 
 static imu_type_t      s_imu_type = IMU_TYPE_NONE;
 static imu_data_t      s_latest;
-static biquad_filter_t s_gyro_lpf[3];
-static pt1_filter_t    s_acc_lpf[3];
+/* Q12 sensor counts and Q28 coefficients. Keep products at 64 bits
+ * through the transposed direct form II sums. */
+#define COEFF_SCALE 268435456.0f
+static int32_t b0, b1, b2, a1, a2, acc_k;
+static int32_t z1[3], z2[3], acc_state[3];
+static inline int32_t rounded_q28(int64_t v) {
+    return (int32_t)((v + (1LL << 27)) >> 28);
+}
 
 /* Gyro zero-bias calibration state */
 static bool    s_gyro_cal_done   = false;
@@ -26,7 +32,7 @@ static uint16_t s_gyro_cal_cnt   = 0;
 static int32_t s_gyro_sum[3]     = {0, 0, 0};
 static int16_t s_gyro_min[3]     = {0, 0, 0};
 static int16_t s_gyro_max[3]     = {0, 0, 0};
-static float   s_gyro_bias[3]    = {0.0f, 0.0f, 0.0f};
+static int32_t s_gyro_bias[3];
 
 /* Level accel calibration state */
 static bool     s_level_cal_active = false;
@@ -34,10 +40,33 @@ static uint16_t s_level_cal_cnt    = 0;
 static int32_t  s_level_sum[3]     = {0, 0, 0};
 
 void imu_mgr_reconfig_filters(void) {
-    for (int i = 0; i < 3; i++) {
-        biquad_init_lpf(&s_gyro_lpf[i], (float)g_fc_cfg.gyro_lpf_hz, (float)IMU_ODR_HZ);
-        pt1_init(&s_acc_lpf[i], (float)g_fc_cfg.acc_lpf_hz, IMU_DT_S);
-    }
+    biquad_filter_t g;
+    pt1_filter_t a;
+    biquad_init_lpf(&g, (float)g_fc_cfg.gyro_lpf_hz, (float)IMU_ODR_HZ);
+    pt1_init(&a, (float)g_fc_cfg.acc_lpf_hz, IMU_DT_S);
+    b0 = (int32_t)(g.b0 * COEFF_SCALE);
+    b1 = (int32_t)(g.b1 * COEFF_SCALE);
+    b2 = (int32_t)(g.b2 * COEFF_SCALE);
+    a1 = (int32_t)(g.a1 * COEFF_SCALE);
+    a2 = (int32_t)(g.a2 * COEFF_SCALE);
+    acc_k = (int32_t)(a.k * COEFF_SCALE);
+    memset(z1, 0, sizeof(z1));
+    memset(z2, 0, sizeof(z2));
+    memset(acc_state, 0, sizeof(acc_state));
+}
+
+static float filtered_gyro(unsigned axis, int16_t raw) {
+    int32_t in = raw * 4096 - s_gyro_bias[axis];
+    int32_t out = rounded_q28((int64_t)b0 * in) + z1[axis];
+    z1[axis] = rounded_q28((int64_t)b1 * in - (int64_t)a1 * out) + z2[axis];
+    z2[axis] = rounded_q28((int64_t)b2 * in - (int64_t)a2 * out);
+    return (float)out * (1.0f / (4096.0f * BMI270_GYRO_LSB_PER_DPS));
+}
+
+static float filtered_acc(unsigned axis, int16_t raw) {
+    int32_t in = (raw - g_fc_cfg.acc_trim_raw[axis]) * 4096;
+    acc_state[axis] += rounded_q28((int64_t)acc_k * (in - acc_state[axis]));
+    return (float)acc_state[axis] * (1.0f / (4096.0f * BMI270_ACC_LSB_PER_G));
 }
 
 const char *imu_mgr_name(void) {
@@ -108,7 +137,7 @@ bool imu_mgr_update(uint32_t now_us, imu_data_t *out) {
             imu_mgr_start_gyro_cal();
         } else if (++s_gyro_cal_cnt >= GYRO_CAL_SAMPLES) {
             for (int i = 0; i < 3; i++) {
-                s_gyro_bias[i] = (float)s_gyro_sum[i] / (float)GYRO_CAL_SAMPLES;
+                s_gyro_bias[i] = (int32_t)((int64_t)s_gyro_sum[i] * 4096 / GYRO_CAL_SAMPLES);
             }
             s_gyro_cal_active = false;
             s_gyro_cal_done   = true;
@@ -129,25 +158,12 @@ bool imu_mgr_update(uint32_t now_us, imu_data_t *out) {
         }
     }
 
-    /* Apply calibration & physical scaling (multiply by reciprocal -> avoid 6x SW __divsf3) */
-    const float inv_gyro = 1.0f / BMI270_GYRO_LSB_PER_DPS;
-    const float inv_acc  = 1.0f / BMI270_ACC_LSB_PER_G;
-    float gx = ((float)body_gyro.x - s_gyro_bias[0]) * inv_gyro;
-    float gy = ((float)body_gyro.y - s_gyro_bias[1]) * inv_gyro;
-    float gz = ((float)body_gyro.z - s_gyro_bias[2]) * inv_gyro;
-
-    float ax = (float)(body_acc.x - g_fc_cfg.acc_trim_raw[0]) * inv_acc;
-    float ay = (float)(body_acc.y - g_fc_cfg.acc_trim_raw[1]) * inv_acc;
-    float az = (float)(body_acc.z - g_fc_cfg.acc_trim_raw[2]) * inv_acc;
-
-    /* Filter */
-    s_latest.gyro_dps.x = biquad_apply(&s_gyro_lpf[0], gx);
-    s_latest.gyro_dps.y = biquad_apply(&s_gyro_lpf[1], gy);
-    s_latest.gyro_dps.z = biquad_apply(&s_gyro_lpf[2], gz);
-
-    s_latest.acc_g.x = pt1_apply(&s_acc_lpf[0], ax);
-    s_latest.acc_g.y = pt1_apply(&s_acc_lpf[1], ay);
-    s_latest.acc_g.z = pt1_apply(&s_acc_lpf[2], az);
+    s_latest.gyro_dps.x = filtered_gyro(0, body_gyro.x);
+    s_latest.gyro_dps.y = filtered_gyro(1, body_gyro.y);
+    s_latest.gyro_dps.z = filtered_gyro(2, body_gyro.z);
+    s_latest.acc_g.x = filtered_acc(0, body_acc.x);
+    s_latest.acc_g.y = filtered_acc(1, body_acc.y);
+    s_latest.acc_g.z = filtered_acc(2, body_acc.z);
 
     if (out) *out = s_latest;
     return true;

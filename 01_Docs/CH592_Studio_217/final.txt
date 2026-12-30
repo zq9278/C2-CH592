@@ -1,0 +1,7 @@
+$R,{"fc":0,"rc":0,"set":[0,0]}
+$P,{"rp":1.65,"ri":1.20,"rd":0.022,"pp":1.75,"pi":1.25,"pd":0.024,"yp":2.80,"yi":1.80,"akp":4.50,"align":7,"idle":120,"vcomp":1,"props_out":0,"glpf":100}
+# state=2 faults=0x00 imu=3(id=0x26,st=0x01) vbat=7587mV lq=100% loop=487us/1265us
+# rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-57dBm cfg=0 rx=0 ok=82586 crc=107 tx=82586 rsr=1 lrssi=-57 llen=16 lhdr=0x21
+# rx alive=1 arm=0 retry=0 ack_timeout=0 missed=277 duplicate=0
+# raw FF 10 21 69 08 E6 23 DB 04 01 4C 00 06 E7 22 C0
+$T,{"t": 430533, "st": 2, "flt": 0, "vb": 7631, "lq": 100, "rx": [0, 3], "r": -2.3, "p": 1.3, "y": 1.0, "gx": 0.5, "gy": -0.1, "gz": 0.0, "ax": 0.02, "ay": 0.04, "az": -0.97, "rc": [-26, -148, 19, 0], "m": [0, 0, 0, 0], "dt": 486}

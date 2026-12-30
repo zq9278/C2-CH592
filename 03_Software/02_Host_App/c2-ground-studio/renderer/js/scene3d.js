@@ -274,7 +274,8 @@ export class QuadScene3D {
     // Visual speed is scaled for legibility, not a measured RPM.
     this.propGroups.forEach(({grp,dir,disc,propMat,trail},i) => {
       const power = THREE.MathUtils.clamp((this.motors[i] || 0) / 2000,0,1);
-      grp.rotation.y -= dir * dt * power * 34;
+      grp.scale.z = this.propsOut ? -1 : 1;
+      grp.rotation.y -= dir * grp.scale.z * dt * power * 34;
       disc.material.opacity = power * .24;
       propMat.opacity = 1 - power * .66;
       trail.opacity = power * .64;

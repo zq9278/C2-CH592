@@ -1,0 +1,28 @@
+frames 16000 bad 0
+t_ms 76453 236443.05 396433
+state 2 2.0 2
+faults 0 0.0 0
+vbat_mv 7559 7621.4 7672
+lq 92 99.81 100
+rx_code 0 0.0 0
+rx_age_ms 0 1.84 44
+roll -27 -26.04 -26
+pitch -149 -147.83 -146
+yaw 18 18.96 19
+throttle 0 0.0 0
+m1 0 0.0 0
+m2 0 0.0 0
+m3 0 0.0 0
+m4 0 0.0 0
+loop_us 472 489.98 555
+interval max 27 avg len 188.8749375
+# armed=0 n=59556 imu=154 attitude=281 ctrl=52 avg=488 peak=592 over=0 gaps=13 max_dt=11388
+# armed=1 n=0 imu=0 attitude=0 ctrl=0 avg=0 peak=0 over=0 gaps=0 max_dt=0
+# state=2 faults=0x00 imu=3(id=0x26,st=0x01) vbat=7660mV lq=100% loop=482us/1265us
+# rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-49dBm cfg=0 rx=0 ok=11798 crc=32 tx=11798 rsr=1 lrssi=-50 llen=16 lhdr=0x21
+# rx alive=1 arm=0 retry=0 ack_timeout=0 missed=120 duplicate=0
+# armed=0 n=253690 imu=154 attitude=283 ctrl=52 avg=490 peak=626 over=0 gaps=4 max_dt=11407
+# armed=1 n=0 imu=0 attitude=0 ctrl=0 avg=0 peak=0 over=0 gaps=0 max_dt=0
+# state=2 faults=0x00 imu=3(id=0x26,st=0x01) vbat=7610mV lq=100% loop=484us/1265us
+# rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-49dBm cfg=0 rx=0 ok=75879 crc=94 tx=75879 rsr=1 lrssi=-53 llen=16 lhdr=0x21
+# rx alive=1 arm=0 retry=0 ack_timeout=0 missed=245 duplicate=0

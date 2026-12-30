@@ -37,10 +37,12 @@ function sha256File(filePath) {
 
 function getFwGitCommit() {
   try {
-    return execSync('git log -n 1 --format=%h -- 03_Software/01_Firmware', {
+    const commit = execSync('git log -n 1 --format=%h -- 03_Software/01_Firmware', {
       cwd: REPO_ROOT,
       encoding: 'utf-8'
     }).trim();
+    const dirty = execSync('git status --porcelain -- 03_Software/01_Firmware', { cwd: REPO_ROOT, encoding:'utf8' }).trim();
+    return dirty ? commit + '-dirty' : commit;
   } catch {
     return '';
   }
@@ -52,6 +54,9 @@ fs.mkdirSync(STAGE_RF_DIR, { recursive: true });
 fs.mkdirSync(STAGE_DRV_DIR, { recursive: true });
 fs.mkdirSync(STAGE_OCD_DIR, { recursive: true });
 
+const radioHeader = path.join(FW_BUILD_DIR, '..', 'common', 'protocol', 'rf_protocol.h');
+const rate = fs.readFileSync(radioHeader, 'utf8').match(/^#define\s+C2_AIR_MBPS\s+([12])\b/m);
+if (!rate || Number(rate[1]) !== 1) throw Error('This 1 Mbps release requires C2_AIR_MBPS=1 on both boards.');
 const manifestFiles = [];
 for (const spec of LATEST_FW_FILES) {
   const src = path.join(FW_BUILD_DIR, spec.name);
@@ -61,6 +66,8 @@ for (const spec of LATEST_FW_FILES) {
   const dst = path.join(STAGE_FW_DIR, spec.name);
   fs.copyFileSync(src, dst);
   const st = fs.statSync(src);
+  if (st.mtimeMs < fs.statSync(radioHeader).mtimeMs)
+    throw Error('Rebuild both boards after changing the radio protocol: ' + spec.name);
   // Preserve original firmware build timestamp
   fs.utimesSync(dst, st.atime, st.mtime);
   manifestFiles.push({
@@ -71,8 +78,19 @@ for (const spec of LATEST_FW_FILES) {
   });
 }
 
+for (const target of ['fc', 'rc']) {
+  const find = format => manifestFiles.find(f => f.target === target && f.format === format);
+  const hex = require('../wlink_bridge').loadFirmwareImageAsBin(path.join(STAGE_FW_DIR, find('ihex').name));
+  const bin = fs.readFileSync(path.join(STAGE_FW_DIR, find('bin').name));
+  if (hex.startAddr !== 0 || !hex.data.equals(bin)) {
+    throw Error('BIN/HEX mismatch, rebuild both firmware targets: ' + target);
+  }
+}
+
 const manifest = {
   schema: 1,
+  airMbps: Number(rate[1]),
+  studioVersion: require('../package.json').version,
   packagedAt: new Date().toISOString(),
   gitCommit: getFwGitCommit(),
   note: 'Only latest compiled CH592F (FC) and CH592X (Remote) firmware binaries are bundled.',
@@ -118,6 +136,9 @@ if (fs.existsSync(wlinkDllSrc)) {
   fs.copyFileSync(wlinkDllSrc, path.join(STAGE_OCD_DIR, 'WCHLinkDll.dll'));
 }
 
+for (const asset of ['openocd.exe','wch-riscv.cfg','WCHLinkDll.dll']) {
+  if (!fs.existsSync(path.join(STAGE_OCD_DIR, asset))) throw Error('Missing required verifier runtime: ' + asset);
+}
 console.log('[stage_release] Staged ONLY latest firmware + wlink runtime into:', STAGE_DIR);
 for (const f of manifestFiles) {
   console.log(`  - ${f.name} (${f.size} B, sha256=${f.sha256.slice(0, 16)}, mtime=${f.mtime})`);

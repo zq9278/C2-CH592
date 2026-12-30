@@ -11,8 +11,7 @@
 #include "math/filter.h"
 #include <string.h>
 
-#define RC_POWER_HOLD_WAKE_MS     800u    /* Hold PB12 >=0.8s to wake from Shutdown */
-#define RC_IDLE_SLEEP_TIMEOUT_MS  300000u /* 5 min idle auto-shutdown when disarmed */
+#define RC_IDLE_SLEEP_TIMEOUT_MS  (25u * 60u * 1000u) /* Disarmed idle timeout */
 #define RC_1S_LOW_MV              3450u
 #define RC_TRIM_STEP_D10          5       /* 0.5 deg per click */
 #define RC_TRIM_LIMIT_D10         120     /* +/- 12.0 deg */
@@ -39,6 +38,8 @@ static void do_soft_shutdown(void) {
         rc_config_save();
         s_trim_dirty = false;
     }
+    hal_rc_led_rf(false);
+    hal_rc_led_md_pwm(0);
     rc_buzzer_play(BUZZ_POWER_OFF);
     uint32_t t0 = c2_millis();
     while (rc_buzzer_is_busy() && (c2_millis() - t0) < 600u) {
@@ -65,7 +66,8 @@ static void adjust_trim(int8_t *trim, int8_t delta) {
 
 /* ---------------- 200 Hz Input & RF Transmit Task ---------------- */
 static void task_tx_200hz(uint32_t now_us) {
-    uint32_t now_ms = now_us / 1000u;
+    C2_UNUSED(now_us);
+    uint32_t now_ms = c2_millis();
 
     if (s_calib_wizard_mode) {
         const c2_cal_pkt_t *status = rc_stick_cal_sample((hal_rc_read_buttons_raw() & RC_BTN_ARM) != 0);
@@ -82,19 +84,32 @@ static void task_tx_200hz(uint32_t now_us) {
     s_cmd.throttle       = s_sticks.throttle;
     s_cmd.trim_roll_d10  = g_rc_cfg.trim_roll_d10;
     s_cmd.trim_pitch_d10 = g_rc_cfg.trim_pitch_d10;
-    s_cmd.cal_level_req  = ((int32_t)(s_cal_level_until - now_ms) > 0);
+    s_cmd.cal_level_req = s_cal_level_until && ((int32_t)(s_cal_level_until - now_ms) > 0);
+    if (!s_cmd.cal_level_req) s_cal_level_until = 0;
 
     rc_rf_send_200hz(&s_cmd, s_rc_vbat_mv, now_ms);
+    if (rc_rf_get_status()->power_restart && !s_cmd.arm && s_cmd.throttle <= 50u &&
+        !(hal_rc_read_buttons_raw() & (RC_BTN_ARM | RC_BTN_KEY_LED | RC_BTN_KEY_PWR | RC_BTN_TRIM_OK))) {
+        /* Only a reboot can restore the HAL boost path after a lower setting.
+         * Preserve unsaved trims and never interpret a held key as a boot combo. */
+        if (s_trim_dirty && !rc_config_save()) return;
+        RF_Shut();
+        SYS_ResetExecute();
+    }
 }
 
 /* ---------------- 50 Hz HMI (Keys, Buzzer, LEDs) Task ---------------- */
 static void task_hmi_50hz(uint32_t now_us) {
-    uint32_t now_ms = now_us / 1000u;
+    uint32_t now_ms = c2_millis();
     rc_keys_update_50hz(now_ms, s_sticks.throttle, &s_keys);
 
     if (s_keys.short_click || s_keys.long_press || s_keys.repeat_tick) {
         s_last_activity_ms = now_ms;
     }
+
+    /* A power hold must also work while waiting for the calibration keys to
+     * release or the saved calibration to exit. Boot holds are consumed above. */
+    if (s_calib_wizard_mode && (s_keys.long_press & RC_BTN_KEY_PWR)) do_soft_shutdown();
 
     /* Handle On-Board Stick Calibration Wizard mode */
     if (s_calib_wizard_mode) {
@@ -113,8 +128,6 @@ static void task_hmi_50hz(uint32_t now_us) {
         } else if (!s_cal_keys_released) {
             // Releasing the boot combination must never count as a save.
             s_cal_keys_released = !(s_keys.stable_mask & (confirm | RC_BTN_KEY_PWR));
-        } else if (s_keys.long_press & RC_BTN_KEY_PWR) {
-            do_soft_shutdown();
         } else if (s_keys.short_click & confirm) {
             if (!((s_keys.stable_mask | hal_rc_read_buttons_raw()) & RC_BTN_ARM) &&
                 rc_stick_cal_finish_and_save()) {
@@ -148,8 +161,17 @@ static void task_hmi_50hz(uint32_t now_us) {
         else if (s_cmd.mode == C2_MODE_ANGLE_HIGH) rc_buzzer_play(BUZZ_MODE_2);
         else                                       rc_buzzer_play(BUZZ_MODE_3);
     }
-    if ((s_keys.long_press & RC_BTN_KEY_PWR) && !s_cmd.arm) {
-        do_soft_shutdown();
+    /* Keep sending the ARM-off frames after a switch transition. Never
+     * drop the transmitter while the aircraft still reports flight. */
+    const rc_rf_status_t *rf = rc_rf_get_status();
+    static uint32_t last_arm_ms;
+    bool flight = s_cmd.arm || (rf->linked && (rf->telem.fc_state == C2_FC_STATE_ARMED ||
+                                                rf->telem.fc_state == C2_FC_STATE_FAILSAFE));
+    rc_rf_flight(flight);
+    if (flight) last_arm_ms = now_ms;
+    if (s_keys.long_press & RC_BTN_KEY_PWR) {
+        if (!flight && now_ms - last_arm_ms >= 250u) do_soft_shutdown();
+        else rc_buzzer_play(BUZZ_POWER_DENIED);
     }
 
     /* 3. SW5 (LED): short click cycles FC RGB effect; long press requests FC level cal (when disarmed) */
@@ -176,8 +198,7 @@ static void task_hmi_50hz(uint32_t now_us) {
     }
 
     /* 5. Periodic Audio Alarms (Interlock, RC 1S Low, FC 2S Low/Crit, Bind Success) */
-    const rc_rf_status_t *rf = rc_rf_get_status();
-    if (rf->bind_just_ok) {
+    if (rc_rf_take_bind_ok()) {
         rc_buzzer_play(BUZZ_BIND_OK);
     }
 
@@ -204,16 +225,34 @@ static void task_hmi_50hz(uint32_t now_us) {
     rc_buzzer_update_50hz(now_ms);
     rc_led_update_50hz(now_ms, rf->linked, rf->bind_mode, false,
                        (rc_low || fc_low || fc_crit), s_cmd.mode, s_cmd.headless);
+    /* Keep the power-sounds-only setting. Indicate stale acknowledgements
+     * with a brief RF LED dropout, leaving the normal loss/bind patterns. */
+    static uint32_t warning_ms;
+    static bool warning;
+    if (rf->linked && now_ms - rf->last_telem_ms >= 30u) {
+        warning_ms = now_ms;
+        warning = true;
+    }
+    if (warning && now_ms - warning_ms >= 240u) warning = false;
+    if (warning && rf->linked && !rf->bind_mode && !(rc_low || fc_low || fc_crit))
+        hal_rc_led_rf(((now_ms / 80u) & 1u) != 0u);
+    if (s_keys.power_held_ms >= 400u) {
+        hal_rc_led_md_pwm((now_ms / (flight ? 70u : 160u)) & 1u ? 1000u : 0u);
+    }
 }
 
 /* ---------------- 10 Hz Battery & Auto-Sleep Monitor ---------------- */
 static void task_power_10hz(uint32_t now_us) {
-    uint32_t now_ms = now_us / 1000u;
+    C2_UNUSED(now_us);
+    uint32_t now_ms = c2_millis();
     uint16_t raw_mv = hal_rc_vbat_read_mv();
     s_rc_vbat_mv    = (uint16_t)pt1_apply(&s_vbat_lpf, (float)raw_mv);
 
-    /* Auto-shutdown after 5 minutes of inactivity while disarmed */
+    /* Auto-shutdown only on sustained inactivity while disarmed */
+    const rc_rf_status_t *rf = rc_rf_get_status();
     if (!s_cmd.arm && !s_calib_wizard_mode &&
+        !(rf->linked && (rf->telem.fc_state == C2_FC_STATE_ARMED ||
+                         rf->telem.fc_state == C2_FC_STATE_FAILSAFE)) &&
         (now_ms - s_last_activity_ms) >= RC_IDLE_SLEEP_TIMEOUT_MS) {
         do_soft_shutdown();
     }
@@ -224,18 +263,20 @@ int main(void) {
     c2_core_init();
     hal_rc_init();
 
-    /*
-     * 2. Anti-accidental-pocket-wake check:
-     *    If woken from Shutdown (RB_RESET_FLAG == RST_STATUS_GPWSM), require SW4 (PB12)
-     *    held continuously for >= 800 ms, else drop immediately back to 22 uA Shutdown.
-     */
+    /* 2. On a GPIO wake, qualify SW4 before enabling joystick power or TX.
+     * A brief contact dropout no longer aborts the entire power-on. */
     if (SYS_GetLastResetSta() == RST_STATUS_GPWSM) {
-        uint32_t t0 = c2_millis();
-        while ((c2_millis() - t0) < RC_POWER_HOLD_WAKE_MS) {
-            if ((hal_rc_read_buttons_raw() & RC_BTN_KEY_PWR) == 0u) {
-                hal_rc_enter_shutdown();
+        rc_wake_filter_t filter = {0};
+        for (;;) {
+            bool down = (hal_rc_read_buttons_raw() & RC_BTN_KEY_PWR) != 0;
+            rc_wake_result_t result = rc_wake_sample(&filter, down);
+            if (filter.pressed == 20u) hal_rc_led_md_pwm(250);
+            if (result == RC_WAKE_ACCEPT) {
+                hal_rc_led_md_pwm(1000);
+                break;
             }
-            c2_delay_ms(20);
+            if (result == RC_WAKE_CANCEL) hal_rc_enter_shutdown();
+            c2_delay_ms(5);
         }
     }
 
@@ -277,14 +318,16 @@ int main(void) {
 
     /* 7. Register cooperative scheduler tasks */
     c2_sched_init(&s_sched);
-    c2_sched_add(&s_sched, "tx",    task_tx_200hz,   5000u);   /* 200 Hz */
+    int tx = c2_sched_add(&s_sched, "tx", task_tx_200hz, C2_RF_PERIOD_US);   /* 200 Hz */
     c2_sched_add(&s_sched, "hmi",   task_hmi_50hz,  20000u);   /* 50 Hz */
     c2_sched_add(&s_sched, "power", task_power_10hz,100000u);  /* 10 Hz */
 
     while (1) {
         c2_core_poll_tmos();
         uint32_t now_us = c2_micros();
-        if (!s_calib_wizard_mode || g_rc_cfg.rf_bound) rc_rf_poll(now_us / 1000u);
+        if (!s_calib_wizard_mode || g_rc_cfg.rf_bound) rc_rf_poll(c2_millis());
+        if (tx >= 0 && !s_calib_wizard_mode)
+            rc_rf_sync_slots(now_us, &s_sched.tasks[tx].last_run_us);
         c2_sched_run(&s_sched, now_us);
     }
 }

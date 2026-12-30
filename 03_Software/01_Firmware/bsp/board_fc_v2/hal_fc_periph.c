@@ -2,6 +2,7 @@
 #include "board_fc_v2.h"
 #include "ch592_core.h"
 #include "core/ringbuf.h"
+#include <string.h>
 
 /* IMU DRDY (PA5 / U4 INT2) ISR state */
 static volatile bool     s_imu_drdy_flag = false;
@@ -163,7 +164,14 @@ void hal_fc_uart1_write(const uint8_t *data, size_t len) {
         if (used > 0u) R8_UART1_IER |= RB_IER_THR_EMPTY;
         return;
     }
-    for (size_t i = 0; i < len; ++i) c2_rb_push(&s_uart1_tx_rb, data[i]);
+    /* Publish the complete frame once, including when it wraps. */
+    uint16_t head = s_uart1_tx_rb.head;
+    size_t first = sizeof(s_uart1_tx_mem) - head;
+    if (first > len) first = len;
+    memcpy(s_uart1_tx_mem + head, data, first);
+    if (len > first) memcpy(s_uart1_tx_mem, data + first, len - first);
+    __asm__ volatile("" ::: "memory");
+    s_uart1_tx_rb.head = (head + len) & s_uart1_tx_rb.mask;
     uart1_fill_tx_fifo_unlocked();
 }
 

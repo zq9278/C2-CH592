@@ -24,7 +24,8 @@ typedef enum {
     BUZZ_WARN_INTERLOCK,
     BUZZ_LOW_BAT_RC,
     BUZZ_LOW_BAT_FC,
-    BUZZ_CRIT_BAT_FC
+    BUZZ_CRIT_BAT_FC,
+    BUZZ_POWER_DENIED
 } rc_melody_id_t;
 
 void rc_buzzer_init(void);

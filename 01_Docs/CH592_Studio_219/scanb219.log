@@ -1,0 +1,139 @@
+[1/2] Building C object apps/rc_ch592x/CMakeFiles/c2_rc_ch592x.dir/link/tx_rf_phy.c.obj
+[2/2] Linking C executable apps\rc_ch592x\c2_rc_ch592x.elf; Generating c2_rc_ch592x.hex / .bin and checking CH592 Flash/RAM usage
+Memory region         Used Size  Region Size  %age Used
+           FLASH:       45704 B       448 KB      9.96%
+             RAM:         26 KB        26 KB    100.00%
+   text	   data	    bss	    dec	    hex	filename
+  45660	     44	  11320	  57024	   dec0	C:/Users/zq927/Documents/project/DIY/C2-CH592/03_Software/01_Firmware/build/apps/rc_ch592x/c2_rc_ch592x.elf
+0.0 $R,{"fc":9,"rc":null,"set":[9,9]}
+0.0 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=2 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x23
+0.6 $R,{"fc":9,"rc":null,"set":[9,9]}
+0.6 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=6 tx=0 rsr=1 lrssi=-9 llen=16 lhdr=0xB1
+1.2 $R,{"fc":9,"rc":null,"set":[9,9]}
+1.2 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=7 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x61
+1.8 $R,{"fc":9,"rc":null,"set":[9,9]}
+1.8 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=8 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+2.4 $R,{"fc":9,"rc":null,"set":[9,9]}
+2.4 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=9 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+3.0 $R,{"fc":9,"rc":null,"set":[9,9]}
+3.0 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=9 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+3.5 $R,{"fc":9,"rc":null,"set":[9,9]}
+3.5 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=9 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+4.1 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=11 tx=0 rsr=1 lrssi=-17 llen=16 lhdr=0x21
+4.2 $R,{"fc":9,"rc":null,"set":[9,9]}
+4.7 $R,{"fc":9,"rc":null,"set":[9,9]}
+4.7 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=11 tx=0 rsr=1 lrssi=-17 llen=16 lhdr=0x21
+5.3 $R,{"fc":9,"rc":null,"set":[9,9]}
+5.3 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=13 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+5.8 $R,{"fc":9,"rc":null,"set":[9,9]}
+5.9 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=14 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+6.4 $R,{"fc":9,"rc":null,"set":[9,9]}
+6.4 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=15 tx=0 rsr=1 lrssi=-5 llen=16 lhdr=0x61
+7.0 $R,{"fc":9,"rc":null,"set":[9,9]}
+7.0 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=15 tx=0 rsr=1 lrssi=-5 llen=16 lhdr=0x61
+7.6 $R,{"fc":9,"rc":null,"set":[9,9]}
+7.6 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=17 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+8.2 $R,{"fc":9,"rc":null,"set":[9,9]}
+8.2 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=17 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+8.8 $R,{"fc":9,"rc":null,"set":[9,9]}
+8.8 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=18 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+9.3 $R,{"fc":9,"rc":null,"set":[9,9]}
+9.3 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=19 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x31
+9.9 $R,{"fc":9,"rc":null,"set":[9,9]}
+9.9 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=21 tx=0 rsr=1 lrssi=-17 llen=16 lhdr=0x21
+10.5 $R,{"fc":9,"rc":null,"set":[9,9]}
+10.5 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=22 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x61
+11.1 $R,{"fc":9,"rc":null,"set":[9,9]}
+11.1 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=24 tx=0 rsr=1 lrssi=-5 llen=16 lhdr=0x21
+11.7 $R,{"fc":9,"rc":null,"set":[9,9]}
+11.7 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=25 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+12.2 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=25 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+12.3 $R,{"fc":9,"rc":null,"set":[9,9]}
+12.8 $R,{"fc":9,"rc":null,"set":[9,9]}
+12.8 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=25 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+13.4 $R,{"fc":9,"rc":null,"set":[9,9]}
+13.4 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=25 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+14.0 $R,{"fc":9,"rc":null,"set":[9,9]}
+14.0 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=25 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+14.5 $R,{"fc":9,"rc":null,"set":[9,9]}
+14.5 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=25 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+15.1 $R,{"fc":9,"rc":null,"set":[9,9]}
+15.1 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=25 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+15.7 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=25 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+15.8 $R,{"fc":9,"rc":null,"set":[9,9]}
+16.3 $R,{"fc":9,"rc":null,"set":[9,9]}
+16.3 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=25 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+16.9 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=26 tx=0 rsr=1 lrssi=-9 llen=16 lhdr=0x21
+16.9 $R,{"fc":9,"rc":null,"set":[9,9]}
+17.5 $R,{"fc":9,"rc":null,"set":[9,9]}
+17.5 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=27 tx=0 rsr=1 lrssi=-69 llen=16 lhdr=0x21
+18.0 $R,{"fc":9,"rc":null,"set":[9,9]}
+18.0 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=28 tx=0 rsr=1 lrssi=-33 llen=16 lhdr=0x21
+18.6 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=0dBm cfg=0 rx=0 ok=0 crc=31 tx=0 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+18.7 $R,{"fc":9,"rc":null,"set":[9,9]}
+19.2 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-59dBm cfg=0 rx=0 ok=1 crc=35 tx=1 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+19.2 $R,{"fc":9,"rc":2,"set":[9,9]}
+19.8 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-59dBm cfg=0 rx=0 ok=1 crc=38 tx=1 rsr=1 lrssi=-33 llen=16 lhdr=0x21
+19.8 $R,{"fc":9,"rc":null,"set":[9,9]}
+20.3 $R,{"fc":9,"rc":null,"set":[9,9]}
+20.4 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-59dBm cfg=0 rx=0 ok=1 crc=40 tx=1 rsr=1 lrssi=-9 llen=16 lhdr=0x21
+21.0 $R,{"fc":9,"rc":1,"set":[9,9]}
+21.0 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-60dBm cfg=0 rx=0 ok=5 crc=50 tx=5 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+21.5 $R,{"fc":9,"rc":1,"set":[9,9]}
+21.5 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-61dBm cfg=0 rx=0 ok=10 crc=62 tx=10 rsr=1 lrssi=-61 llen=16 lhdr=0x21
+22.1 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-62dBm cfg=0 rx=0 ok=15 crc=80 tx=15 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+22.1 $R,{"fc":9,"rc":1,"set":[9,9]}
+22.7 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-63dBm cfg=0 rx=0 ok=17 crc=87 tx=17 rsr=1 lrssi=-33 llen=16 lhdr=0x21
+22.7 $R,{"fc":9,"rc":1,"set":[9,9]}
+23.2 $R,{"fc":9,"rc":1,"set":[9,9]}
+23.2 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-62dBm cfg=0 rx=0 ok=19 crc=97 tx=19 rsr=1 lrssi=-9 llen=16 lhdr=0x21
+23.8 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-67dBm cfg=0 rx=0 ok=32 crc=115 tx=32 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+23.9 $R,{"fc":9,"rc":0,"set":[9,9]}
+24.4 $R,{"fc":9,"rc":0,"set":[9,9]}
+24.4 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-65dBm cfg=0 rx=0 ok=56 crc=145 tx=56 rsr=1 lrssi=-65 llen=16 lhdr=0x21
+25.0 $R,{"fc":9,"rc":0,"set":[9,9]}
+25.0 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-71dBm cfg=0 rx=0 ok=86 crc=188 tx=86 rsr=1 lrssi=-17 llen=16 lhdr=0x21
+25.6 $R,{"fc":9,"rc":0,"set":[9,9]}
+25.6 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-63dBm cfg=0 rx=0 ok=118 crc=231 tx=118 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+26.2 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-65dBm cfg=0 rx=0 ok=152 crc=276 tx=152 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+26.2 $R,{"fc":9,"rc":0,"set":[9,9]}
+26.8 $R,{"fc":9,"rc":-5,"set":[9,9]}
+26.8 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-66dBm cfg=0 rx=0 ok=204 crc=287 tx=204 rsr=1 lrssi=-66 llen=16 lhdr=0x21
+27.3 $R,{"fc":9,"rc":-5,"set":[9,9]}
+27.3 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-67dBm cfg=0 rx=0 ok=294 crc=300 tx=294 rsr=1 lrssi=-67 llen=16 lhdr=0x21
+27.9 $R,{"fc":9,"rc":-5,"set":[9,9]}
+27.9 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-70dBm cfg=0 rx=0 ok=394 crc=310 tx=394 rsr=1 lrssi=-1 llen=24 lhdr=0x21
+28.5 $R,{"fc":9,"rc":-5,"set":[9,9]}
+28.5 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-64dBm cfg=0 rx=0 ok=485 crc=324 tx=485 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+29.0 $R,{"fc":9,"rc":-5,"set":[9,9]}
+29.0 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-65dBm cfg=0 rx=0 ok=585 crc=338 tx=585 rsr=1 lrssi=-65 llen=16 lhdr=0x21
+29.6 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-79dBm cfg=0 rx=0 ok=676 crc=348 tx=676 rsr=1 lrssi=-79 llen=16 lhdr=0x21
+29.7 $R,{"fc":9,"rc":-20,"set":[9,9]}
+30.2 $R,{"fc":9,"rc":-20,"set":[9,9]}
+30.2 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-83dBm cfg=0 rx=0 ok=730 crc=367 tx=730 rsr=1 lrssi=-83 llen=16 lhdr=0x21
+30.8 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-79dBm cfg=0 rx=0 ok=773 crc=378 tx=773 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+30.8 $R,{"fc":9,"rc":-20,"set":[9,9]}
+31.4 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-79dBm cfg=0 rx=0 ok=824 crc=399 tx=824 rsr=1 lrssi=-79 llen=16 lhdr=0x21
+31.4 $R,{"fc":9,"rc":-20,"set":[9,9]}
+32.0 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-81dBm cfg=0 rx=0 ok=880 crc=417 tx=880 rsr=1 lrssi=-81 llen=16 lhdr=0x21
+32.0 $R,{"fc":9,"rc":-20,"set":[9,9]}
+32.5 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-67dBm cfg=0 rx=0 ok=933 crc=439 tx=933 rsr=1 lrssi=-67 llen=16 lhdr=0x21
+32.6 $R,{"fc":9,"rc":0,"set":[9,9]}
+33.1 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-63dBm cfg=0 rx=0 ok=970 crc=483 tx=970 rsr=1 lrssi=-65 llen=16 lhdr=0x21
+33.2 $R,{"fc":9,"rc":0,"set":[9,9]}
+33.7 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-66dBm cfg=0 rx=0 ok=1016 crc=527 tx=1016 rsr=1 lrssi=-65 llen=16 lhdr=0x21
+33.7 $R,{"fc":9,"rc":0,"set":[9,9]}
+34.3 $R,{"fc":9,"rc":0,"set":[9,9]}
+34.3 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-64dBm cfg=0 rx=0 ok=1041 crc=554 tx=1041 rsr=1 lrssi=-17 llen=16 lhdr=0x21
+34.9 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-63dBm cfg=0 rx=0 ok=1075 crc=597 tx=1075 rsr=1 lrssi=-1 llen=16 lhdr=0x21
+34.9 $R,{"fc":9,"rc":0,"set":[9,9]}
+35.4 $R,{"fc":9,"rc":0,"set":[9,9]}
+35.4 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-65dBm cfg=0 rx=0 ok=1106 crc=634 tx=1106 rsr=1 lrssi=-33 llen=16 lhdr=0x21
+36.0 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-62dBm cfg=0 rx=0 ok=1117 crc=654 tx=1117 rsr=1 lrssi=-17 llen=16 lhdr=0x21
+36.1 $R,{"fc":9,"rc":0,"set":[9,9]}
+36.6 $R,{"fc":9,"rc":0,"set":[9,9]}
+36.6 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-67dBm cfg=0 rx=0 ok=1140 crc=694 tx=1140 rsr=1 lrssi=-17 llen=16 lhdr=0x21
+37.2 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-61dBm cfg=0 rx=0 ok=1153 crc=709 tx=1153 rsr=1 lrssi=-65 llen=16 lhdr=0x21
+37.2 $R,{"fc":9,"rc":0,"set":[9,9]}
+37.8 $R,{"fc":9,"rc":0,"set":[9,9]}
+37.8 # rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-61dBm cfg=0 rx=0 ok=1160 crc=721 tx=1160 rsr=1 lrssi=-61 llen=16 lhdr=0x21

@@ -7,13 +7,14 @@
 extern "C" {
 #endif
 
-#define C2_PROTO_VERSION          0x02u
+#define C2_PROTO_VERSION          0x03u
 
 /* Packet types (low nibble of hdr) */
 #define C2_PKT_TYPE_RC            0x01u
 #define C2_PKT_TYPE_BIND_REQ      0x02u
 #define C2_PKT_TYPE_STICK_CAL     0x04u
 #define C2_PKT_TYPE_CMD           0x03u
+#define C2_PKT_TYPE_POWER_ACK     0x0Au
 #define C2_PKT_TYPE_TELEM_ACK     0x08u
 #define C2_PKT_TYPE_BIND_ACK      0x09u
 
@@ -22,7 +23,26 @@ extern "C" {
 #define C2_BIND_RF_CHANNEL        2u    /* 2404 MHz */
 #define C2_FHSS_NUM_CHANNELS      16u
 #define C2_RF_PACKET_RATE_HZ      200u
+/* Build both boards at the same rate. The 1M bench uses a longer TX
+ * quiet period to cover the last byte of the packet and ACK turnaround. */
+#define C2_AIR_MBPS               1
+#if C2_AIR_MBPS == 1
+#define C2_AIR_PHY                LLE_MODE_PHY_1M
+#define C2_TX_QUIET_US            660u
+#elif C2_AIR_MBPS == 2
+#define C2_AIR_PHY                LLE_MODE_PHY_2M
+#define C2_TX_QUIET_US            440u
+#else
+#error Unsupported radio rate
+#endif
 #define C2_RF_PERIOD_US           5000u
+
+/* The retry window is inside the original 5 ms slot. */
+#define C2_RETRY_US               2450u
+#define C2_RETRY_END_US           2750u
+#define C2_RF_LOSS_US             300000u
+#define C2_RC_FLAG_RETRY          (1u << 6)
+#define C2_RF_NO_ACK              255u
 
 /* Uplink RC flags bitmask */
 #define C2_RC_FLAG_ARM            (1u << 0)
@@ -48,7 +68,7 @@ C2_STATIC_ASSERT(sizeof(c2_cal_pkt_t) == 32, "calibration status size");
 void c2_rf_pack_cal(c2_cal_pkt_t *pkt, uint8_t hop);
 bool c2_rf_verify_cal(const c2_cal_pkt_t *pkt);
 
-/* Packed 16-byte Uplink RC Frame (RC -> FC, 200 Hz) */
+/* Packed 24-byte Uplink RC Frame (RC -> FC, 200 Hz) */
 typedef struct __attribute__((packed)) {
     uint8_t  hdr;            /* [7:4]=ver, [3:0]=type */
     uint8_t  seq;            /* Rolling frame sequence */
@@ -59,11 +79,15 @@ typedef struct __attribute__((packed)) {
     int8_t   trim_roll_d10;  /* Roll trim in 0.1 deg (-127..+127) */
     int8_t   trim_pitch_d10; /* Pitch trim in 0.1 deg (-127..+127) */
     uint8_t  rc_vbat_20mv;   /* Remote 1S VBAT / 20mV (e.g., 210 = 4.20V) */
-    uint16_t crc16;          /* CRC-16/CCITT-FALSE over bytes [0..13] */
+    uint16_t avoid;          /* Applied mask indexed by shuffled hop position */
+    uint32_t retries;        /* Retry attempts since remote boot */
+    int8_t   ack_rssi;
+    uint8_t  ack_lq;         /* 255 when no valid return path */
+    uint16_t crc16;
 } c2_rc_pkt_t;
-C2_STATIC_ASSERT(sizeof(c2_rc_pkt_t) == 16, "c2_rc_pkt_t must be 16 bytes");
+C2_STATIC_ASSERT(sizeof(c2_rc_pkt_t) == 24, "c2_rc_pkt_t must be 24 bytes");
 
-/* Packed 12-byte Downlink Telemetry ACK Frame (FC -> RC, piggybacked in LLE_MODE_AUTO) */
+/* Packed 14-byte Downlink Telemetry ACK Frame (FC -> RC, piggybacked in LLE_MODE_AUTO) */
 typedef struct __attribute__((packed)) {
     uint8_t  hdr;            /* [7:4]=ver, [3:0]=C2_PKT_TYPE_TELEM_ACK */
     uint8_t  ack_seq;        /* Echoed RC seq */
@@ -74,9 +98,10 @@ typedef struct __attribute__((packed)) {
     int8_t   roll_deg;       /* Attitude roll in deg (-90..+90) */
     int8_t   pitch_deg;      /* Attitude pitch in deg (-90..+90) */
     uint8_t  active_mode;    /* Active flight_mode | (led_mode << 4) */
-    uint16_t crc16;          /* CRC-16/CCITT-FALSE over bytes [0..9] */
+    uint16_t avoid;          /* FC requests a full map, never an incremental toggle */
+    uint16_t crc16;
 } c2_telem_pkt_t;
-C2_STATIC_ASSERT(sizeof(c2_telem_pkt_t) == 12, "c2_telem_pkt_t must be 12 bytes");
+C2_STATIC_ASSERT(sizeof(c2_telem_pkt_t) == 14, "c2_telem_pkt_t must be 14 bytes");
 
 /* Packed 12-byte Bind Request / Bind ACK Frame */
 typedef struct __attribute__((packed)) {
@@ -85,7 +110,7 @@ typedef struct __attribute__((packed)) {
     uint32_t access_addr;    /* Assigned 32-bit RF access address (in BIND_ACK) */
     uint16_t fhss_seed;      /* Assigned FHSS hop seed (in BIND_ACK) */
     uint16_t rc_uid;         /* Remote unique short ID */
-    uint16_t crc16;          /* CRC-16/CCITT-FALSE over bytes [0..9] */
+    uint16_t crc16;
 } c2_bind_pkt_t;
 C2_STATIC_ASSERT(sizeof(c2_bind_pkt_t) == 12, "c2_bind_pkt_t must be 12 bytes");
 
@@ -107,11 +132,19 @@ typedef struct {
     uint8_t  hop_idx;
 } c2_rc_cmd_t;
 
+bool c2_rf_mask_valid(uint16_t mask);
+uint8_t c2_rf_primary(uint8_t hop, uint8_t seq, uint16_t mask);
+uint8_t c2_rf_backup(const uint8_t *table, uint8_t primary, uint16_t mask, uint8_t seq);
+void c2_rf_seal_control(c2_rc_pkt_t *pkt);
+
 /* Pack/unpack RC control packet */
 void c2_rf_pack_rc(c2_rc_pkt_t *pkt, const c2_rc_cmd_t *cmd, uint16_t rc_vbat_mv);
+void c2_rf_pack_rc_power(c2_rc_pkt_t *pkt, const c2_rc_cmd_t *cmd, uint16_t rc_vbat_mv, uint8_t code);
 bool c2_rf_unpack_rc(const c2_rc_pkt_t *pkt, c2_rc_cmd_t *cmd);
 
 /* Pack/validate telemetry ACK packet */
+void c2_rf_pack_power_ack(c2_telem_pkt_t *pkt, uint8_t code);
+bool c2_rf_verify_power_ack(const c2_telem_pkt_t *pkt);
 void c2_rf_pack_telem(c2_telem_pkt_t *pkt);
 bool c2_rf_verify_telem(const c2_telem_pkt_t *pkt);
 

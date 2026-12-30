@@ -1,0 +1,75 @@
+> status
+# state=2 faults=0x00 imu=3(id=0x26,st=0x01) vbat=7635mV lq=100% loop=486us/1266us
+# rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-54dBm cfg=0 rx=0 ok=9091 crc=23 tx=9091 rsr=1 lrssi=-54 llen=16 lhdr=0x21
+# rx alive=1 arm=0 retry=0 ack_timeout=0 missed=105 duplicate=0
+# raw CF 10 21 35 04 E6 63 DB 04 01 80 00 00 E7 E2 C0
+> power
+$R,{"fc":0,"rc":0,"set":[0,0]}
+> get
+$P,{"rp":1.65,"ri":1.20,"rd":0.022,"pp":1.75,"pi":1.25,"pd":0.024,"yp":2.80,"yi":1.80,"akp":4.50,"align":7,"idle":120,"vcomp":1,"props_out":0,"glpf":100}
+> power 5 5
+# ERR power invalid dBm
+$R,{"fc":0,"rc":0,"set":[0,0]}
+> set props_out 2
+# ERR props_out needs 0/1, disarm and idle
+$P,{"rp":1.65,"ri":1.20,"rd":0.022,"pp":1.75,"pi":1.25,"pd":0.024,"yp":2.80,"yi":1.80,"akp":4.50,"align":7,"idle":120,"vcomp":1,"props_out":0,"glpf":100}
+> power 0 -8
+# OK power requested
+$R,{"fc":0,"rc":0,"set":[0,-8]}
+> power
+$R,{"fc":0,"rc":-8,"set":[0,-8]}
+> status
+# state=2 faults=0x00 imu=3(id=0x26,st=0x01) vbat=7625mV lq=98% loop=488us/1265us
+# rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-60dBm cfg=0 rx=0 ok=9823 crc=26 tx=9822 rsr=1 lrssi=-57 llen=16 lhdr=0x21
+# rx alive=1 arm=0 retry=0 ack_timeout=0 missed=110 duplicate=0
+# raw F8 10 21 91 60 66 63 FB 04 01 40 00 00 E7 E2 C1
+> power -5 -8
+# OK power requested
+$R,{"fc":0,"rc":-8,"set":[-5,-8]}
+> power
+$R,{"fc":-5,"rc":-8,"set":[-5,-8]}
+> status
+# state=2 faults=0x00 imu=3(id=0x26,st=0x01) vbat=7619mV lq=98% loop=485us/1266us
+# rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-56dBm cfg=0 rx=0 ok=10304 crc=31 tx=10304 rsr=1 lrssi=-56 llen=16 lhdr=0x21
+# rx alive=1 arm=0 retry=0 ack_timeout=0 missed=116 duplicate=0
+# raw FF 10 21 25 04 E6 73 DB 04 01 40 00 00 E7 E2 C0
+> power -5 0
+# OK power requested
+$R,{"fc":-5,"rc":-8,"set":[-5,0]}
+> power
+$R,{"fc":-5,"rc":0,"set":[-5,0]}
+> status
+# state=2 faults=0x00 imu=3(id=0x26,st=0x01) vbat=7606mV lq=99% loop=487us/1265us
+# rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-54dBm cfg=0 rx=0 ok=10784 crc=32 tx=10783 rsr=1 lrssi=-58 llen=16 lhdr=0x21
+# rx alive=1 arm=0 retry=0 ack_timeout=0 missed=117 duplicate=0
+# raw FF 10 21 A5 04 E6 63 DB 04 01 80 00 00 27 E2 C0
+> power 0 0
+# OK power requested
+$R,{"fc":-5,"rc":0,"set":[0,0]}
+> power
+$R,{"fc":0,"rc":0,"set":[0,0]}
+> status
+# state=2 faults=0x00 imu=3(id=0x26,st=0x01) vbat=7633mV lq=100% loop=486us/1265us
+# rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-55dBm cfg=0 rx=0 ok=11273 crc=32 tx=11273 rsr=1 lrssi=-55 llen=16 lhdr=0x21
+# rx alive=1 arm=0 retry=0 ack_timeout=0 missed=119 duplicate=0
+# raw FF 10 21 A5 04 E6 63 DB 04 01 80 00 00 27 E2 C0
+> set props_out 1
+# OK set props_out=1.000
+$P,{"rp":1.65,"ri":1.20,"rd":0.022,"pp":1.75,"pi":1.25,"pd":0.024,"yp":2.80,"yi":1.80,"akp":4.50,"align":7,"idle":120,"vcomp":1,"props_out":1,"glpf":100}
+> get
+$P,{"rp":1.65,"ri":1.20,"rd":0.022,"pp":1.75,"pi":1.25,"pd":0.024,"yp":2.80,"yi":1.80,"akp":4.50,"align":7,"idle":120,"vcomp":1,"props_out":1,"glpf":100}
+> power 0 0
+# OK power requested
+$R,{"fc":0,"rc":0,"set":[0,0]}
+> set props_out 0
+# OK set props_out=0.000
+$P,{"rp":1.65,"ri":1.20,"rd":0.022,"pp":1.75,"pi":1.25,"pd":0.024,"yp":2.80,"yi":1.80,"akp":4.50,"align":7,"idle":120,"vcomp":1,"props_out":0,"glpf":100}
+> get
+$P,{"rp":1.65,"ri":1.20,"rd":0.022,"pp":1.75,"pi":1.25,"pd":0.024,"yp":2.80,"yi":1.80,"akp":4.50,"align":7,"idle":120,"vcomp":1,"props_out":0,"glpf":100}
+> power
+$R,{"fc":0,"rc":0,"set":[0,0]}
+> status
+# state=2 faults=0x00 imu=3(id=0x26,st=0x01) vbat=7623mV lq=100% loop=488us/1265us
+# rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-51dBm cfg=0 rx=0 ok=11717 crc=32 tx=11717 rsr=1 lrssi=-51 llen=16 lhdr=0x21
+# rx alive=1 arm=0 retry=0 ack_timeout=0 missed=120 duplicate=0
+# raw FF 10 21 A5 04 E6 63 DB 04 01 80 00 00 27 E2 C0

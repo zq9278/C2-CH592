@@ -155,23 +155,32 @@ void hal_rc_enter_shutdown(void) {
     hal_rc_led_md_pwm(0);
     hal_rc_joystick_pwr(false);
 
-    /* Wait until user releases SW4 (PB12) so we don't immediately re-trigger wake */
-    while ((GPIOB_ReadPortPin(RC_PIN_KEY_PWR)) == 0u) {
-        c2_delay_ms(20);
-    }
-    c2_delay_ms(50);
-
-    /* 2. Minimize GPIO leakage on inactive pins (keep PB12 PU for wake) */
+    /* TMOS/RTC must not wake WFI between RF_Shut and deep shutdown.
+     * SysTick is free-running, so debouncing does not require interrupts. */
+    uint32_t irq_state;
+    SYS_DisableAllIrq(&irq_state);
+    PWR_PeriphWakeUpCfg(DISABLE, RB_SLP_RTC_WAKE | RB_SLP_USB_WAKE | RB_SLP_BAT_WAKE, Long_Delay);
+    R16_PA_INT_EN = 0;
+    R16_PB_INT_EN = 0;
     GPIOA_ModeCfg(GPIO_Pin_All, GPIO_ModeIN_Floating);
     GPIOB_ModeCfg(GPIO_Pin_All & ~RC_PIN_KEY_PWR, GPIO_ModeIN_Floating);
     GPIOB_ModeCfg(RC_PIN_KEY_PWR, GPIO_ModeIN_PU);
 
-    /* 3. Arm PB12 falling-edge wake-up and enter ~22 uA Shutdown (resets on wake) */
-    GPIOB_ITModeCfg(RC_PIN_KEY_PWR, GPIO_ITMode_FallEdge);
-    GPIOB_ClearITFlagBit(RC_PIN_KEY_PWR);
-    PFIC_EnableIRQ(GPIO_B_IRQn);
+    /* Require 80 ms of continuous release. A new press during the old blind
+     * delay used to leave PB12 low before the falling-edge wake was armed. */
+    for (;;) {
+        unsigned released = 0;
+        while (released < 16u) {
+            c2_delay_ms(5);
+            released = GPIOB_ReadPortPin(RC_PIN_KEY_PWR) ? released + 1u : 0u;
+        }
+        GPIOB_ITModeCfg(RC_PIN_KEY_PWR, GPIO_ITMode_FallEdge);
+        PFIC_ClearPendingIRQ(GPIO_B_IRQn);
+        if (GPIOB_ReadPortPin(RC_PIN_KEY_PWR)) break;
+        R16_PB_INT_EN = 0;
+    }
     PWR_PeriphWakeUpCfg(ENABLE, RB_SLP_GPIO_WAKE, Long_Delay);
-
+    PFIC_EnableIRQ(GPIO_B_IRQn);
     LowPower_Shutdown(0);
     /* Should never return; force reset if wakeup returned inline */
     SYS_ResetExecute();

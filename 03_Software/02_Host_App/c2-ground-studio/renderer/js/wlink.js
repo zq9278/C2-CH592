@@ -28,14 +28,16 @@ export function setupWlinkFlasher({ showToast }) {
     return {
       wlinkPath: ($('inpWlinkPath')?.value || '').trim(),
       device: $('selWlinkProbe')?.value || 'auto',
+      probeIdentity: $('selWlinkProbe')?.selectedOptions[0]?.dataset.identity,
       chip: $('selWlinkChip')?.value || 'CH59X',
-      speed: $('selWlinkSpeed')?.value || 'high'
+      speed: $('selWlinkSpeed')?.value || 'medium'
     };
   }
 
   function setBusy(nextBusy) {
     busy = nextBusy;
     const ids = [
+      'selWlinkProbe', 'selWlinkChip', 'selWlinkSpeed', 'chkWlinkErase', 'chkWlinkRun',
       'btnWlinkProbe', 'btnWlinkStatus', 'btnWlinkReset', 'btnWlinkErase',
       'btnWlinkModeRv', 'btnFlashFc', 'btnFlashRc', 'btnFlashCustom',
       'btnWlinkPickFile', 'btnWlinkPickTool', 'btnWlinkErasePower', 'btnWlinkEraseRst',
@@ -78,7 +80,7 @@ export function setupWlinkFlasher({ showToast }) {
         : '未找到 wlink';
     }
 
-    const prevVal = sel.value;
+    const previous = sel.selectedOptions[0]?.dataset.identity;
     sel.innerHTML = '';
 
     const probes = res.probes || [];
@@ -92,21 +94,13 @@ export function setupWlinkFlasher({ showToast }) {
       opt.textContent = '未检测到 WCH-Link 探针';
       sel.appendChild(opt);
     } else {
-      if (rvProbes.length === 1 && probes.length === 1) {
-        const p = rvProbes[0];
-        const opt = document.createElement('option');
-        opt.value = p.selector;
-        opt.textContent = `${p.label}${pnp.driverService ? ` · ${pnp.driverService}` : ''}`;
-        sel.appendChild(opt);
-      } else {
-        probes.forEach((p) => {
-          const opt = document.createElement('option');
-          opt.value = p.selector;
-          opt.textContent = p.label;
-          sel.appendChild(opt);
-        });
+      if (probes.length > 1) sel.add(new Option('请选择目标探针', 'auto'));
+      for (const p of probes) {
+        const opt = new Option(p.label, p.selector);
+        opt.dataset.identity = p.identity;
+        sel.add(opt);
+        if (previous === p.identity) sel.value = p.selector;
       }
-      if ([...sel.options].some((o) => o.value === prevVal)) sel.value = prevVal;
     }
 
     if (uartEl) {
@@ -170,7 +164,9 @@ export function setupWlinkFlasher({ showToast }) {
         : (pnp.driverStatus === 'ok_wch_native' ? 'WCHLinkDrv' : (pnp.driverService || 'RV 模式'));
       chipEl.className = 'chip ok';
       chipEl.innerHTML = `<span class="dot"></span>WCH-Link 已就绪 (${rvProbes.length} 台 · ${drvTag})`;
-      if (dapProbes.length > 0) {
+      if (rvProbes.length > 1) {
+        setAlert('warn', '已连接多只探针，请核对 USB 标识并选择目标板。烧录期间不要拔插探针。');
+      } else if (dapProbes.length > 0) {
         setAlert('warn', `检测到 ${dapProbes.length} 台处于 DAP 模式的 WCH-Link，烧录 CH592 请在下拉框选择 RV 模式探针，或点击「切换 RV 模式」。`);
       } else {
         setAlert('', '');
@@ -192,6 +188,7 @@ export function setupWlinkFlasher({ showToast }) {
 
   async function probe(quiet = false) {
     const res = await window.c2.wlink.probe({ wlinkPath: ($('inpWlinkPath')?.value || '').trim() });
+    if (res.busy || busy) return res;
     renderProbeStatus(res);
     if (!quiet) {
       if (!res.wlinkFound) showToast('未找到 wlink 工具');
@@ -204,9 +201,9 @@ export function setupWlinkFlasher({ showToast }) {
 
   function syncArtifacts(items = []) {
     const pickPreferred = (target) =>
-      items.find((it) => it.target === target && it.name.endsWith('.hex') && it.exists) ||
+      items.find((it) => it.target === target && it.name.endsWith('.bin') && it.exists) ||
       items.find((it) => it.target === target && it.exists) ||
-      items.find((it) => it.target === target && it.name.endsWith('.hex')) ||
+      items.find((it) => it.target === target && it.name.endsWith('.bin')) ||
       null;
 
     artifacts.fc = pickPreferred('fc');
@@ -237,6 +234,8 @@ export function setupWlinkFlasher({ showToast }) {
     }
 
     if (!lastProbe) await probe(true);
+    if (busy) return;
+    if (lastProbe?.probes?.length > 1 && getCommonOpts().device === 'auto') return showToast('请先选择目标板对应的探针');
     if (lastProbe?.pnp?.driverStatus === 'missing_driver') {
       showToast('WCH-Link 驱动未安装（代码28），请先按黄色提示安装驱动');
     }
@@ -251,11 +250,14 @@ export function setupWlinkFlasher({ showToast }) {
       erase: Boolean($('chkWlinkErase')?.checked),
       noRun: !Boolean($('chkWlinkRun')?.checked)
     };
-    const res = await window.c2.wlink.flash(opts);
-    setBusy(false);
+    let res;
+    try { res = await window.c2.wlink.flash(opts); }
+    catch (e) { res = { ok:false, error:e.message }; }
+    finally { setBusy(false); }
+    if (res.canceled) return setProgress(0, '已取消，未确认固件完整性', 'amber');
 
     if (res.ok) {
-      setProgress(100, `烧录成功：${targetLabel || filePath}`, 'green');
+      setProgress(100, `烧录成功${res.verified ? ` · 片上校验通过 · ${res.attempts} 次整包写入` : ''}　${targetLabel || filePath}`, 'green');
       showToast(`✅ ${targetLabel || '固件'} 烧录成功!`);
     } else {
       setProgress(0, res.hint || res.error || `烧录失败 (code ${res.code})`, 'amber');
@@ -267,8 +269,11 @@ export function setupWlinkFlasher({ showToast }) {
     if (busy) return;
     $('wlinkLog').textContent = `=== ${title} ===\n`;
     setBusy(true);
-    const res = await invokeFn(opts);
-    setBusy(false);
+    let res;
+    try { res = await invokeFn(opts); }
+    catch (e) { res = { ok:false, error:e.message }; }
+    finally { setBusy(false); }
+    if (res.canceled) { setProgress(0, '已取消', 'amber'); return res; }
     if (res.ok) {
       setProgress(100, successMsg, 'green');
       showToast(`✅ ${successMsg}`);
@@ -372,7 +377,6 @@ export function setupWlinkFlasher({ showToast }) {
 
   $('btnWlinkCancel').onclick = async () => {
     await window.c2.wlink.cancel();
-    setBusy(false);
   };
 
   $('btnWlinkLogClear').onclick = () => {

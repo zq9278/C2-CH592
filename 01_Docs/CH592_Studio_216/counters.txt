@@ -1,0 +1,12 @@
+# armed=0 n=570 imu=157 attitude=282 ctrl=50 avg=491 peak=585 over=0 gaps=0 max_dt=1267
+# armed=1 n=0 imu=0 attitude=0 ctrl=0 avg=0 peak=0 over=0 gaps=0 max_dt=0
+# state=2 faults=0x00 imu=3(id=0x26,st=0x01) vbat=7618mV lq=97% loop=484us/1265us
+# rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-57dBm cfg=0 rx=0 ok=2030 crc=5 tx=2030 rsr=1 lrssi=-61 llen=16 lhdr=0x21
+# rx alive=1 arm=0 retry=0 ack_timeout=0 missed=11 duplicate=0
+# raw FF 10 21 71 00 A0 8B 1D 06 01 00 00 B0 E6 E2 C1
+# armed=0 n=56129 imu=156 attitude=284 ctrl=50 avg=491 peak=621 over=0 gaps=0 max_dt=1305
+# armed=1 n=0 imu=0 attitude=0 ctrl=0 avg=0 peak=0 over=0 gaps=0 max_dt=0
+# state=2 faults=0x00 imu=3(id=0x26,st=0x01) vbat=7634mV lq=100% loop=489us/1266us
+# rf bound=1 bm=0 aa=0x487E8919 seed=0xF48A rssi=-58dBm cfg=0 rx=0 ok=16023 crc=119 tx=16023 rsr=1 lrssi=-58 llen=16 lhdr=0x21
+# rx alive=1 arm=0 retry=0 ack_timeout=0 missed=222 duplicate=0
+# raw FF 10 21 01 00 80 8B 1D 06 01 00 00 00 E7 E2 C0

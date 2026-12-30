@@ -1,3 +1,5 @@
+import { setupWireless } from './wireless.js';
+import { setupRadio } from './radio.js';
 import { setupCalibration } from './calibration.js';
 import { setupWlinkFlasher } from './wlink.js';
 import { QuadScene3D } from './scene3d.js';
@@ -73,8 +75,11 @@ const calibration=setupCalibration();
 const wlink = setupWlinkFlasher({ showToast });
 let staleTimer;
 let liveState = null;
+const wireless = setupWireless(state);
+const radio = setupRadio({ state, live: () => liveState, calibrating: () => calibration.active(), notify: showToast });
 function invalidateTelemetry(message) {
   liveState = null;
+  radio.render();
   state.lastFlt = -1;
   if ($('chkMotorSafety').checked) {
     resetMotorControls();
@@ -82,6 +87,7 @@ function invalidateTelemetry(message) {
   }
   clearTimeout(staleTimer);
   $('rcMonitor').classList.add('stale');
+  $('rcNotice').classList.remove('normal');
   $('rcNotice').textContent=message;
   $('hudFaultSummary').textContent=message;
   $('hudFaultBadges').replaceChildren();
@@ -156,7 +162,7 @@ function buildParamSliders() {
   toggles.style.cssText = 'display:flex;gap:14px;padding:6px 8px;background:var(--surface);border-radius:7px';
   toggles.innerHTML = `
     <label style="cursor:pointer;font-weight:600"><input type="checkbox" id="chkVcomp" checked> 2S 压降推力补偿 (vcomp)</label>
-    <label style="cursor:pointer;font-weight:600"><input type="checkbox" id="chkPropsOut"> 外旋反桨 (props_out)</label>
+    <label style="cursor:pointer;font-weight:600"><input type="checkbox" id="chkPropsOut"> 电机方案 B（M1 / M4 反转）</label>
   `;
   fltC.appendChild(toggles);
   $('chkVcomp').onchange = () => { state.draftParams.vcomp = $('chkVcomp').checked ? 1 : 0; };
@@ -186,10 +192,11 @@ function refreshDirtyHighlights() {
 }
 
 function updateMotorDirectionLabels() {
-  const po = !!state.draftParams.props_out;
+  const po = !!state.fcParams.props_out;
+  quad3d.propsOut = po;
   const setDir = (id, cw) => {
     const el = $(id);
-    el.textContent = cw ? '↻ CW' : '↺ CCW';
+    el.textContent = cw ? '正转 ↻ CW' : '反转 ↺ CCW';
     el.className = cw ? 'dir-cw' : 'dir-ccw';
   };
   setDir('mDir1', !po); setDir('mDir2', po); setDir('mDir3', po); setDir('mDir4', !po);
@@ -197,16 +204,22 @@ function updateMotorDirectionLabels() {
 
 async function pushDraftParams(alsoSave) {
   if (!state.connected) { showToast('未连接飞控'); return; }
-  const keys = Object.keys(state.draftParams);
+  const draft = { ...state.draftParams };
+  const keys = [...PID_SCHEMA, ...FILTER_SCHEMA].map(item => item.key).concat('align','vcomp','props_out');
+  if (keys.some(k => !Number.isFinite(draft[k])) || ![0,1].includes(draft.props_out)) {
+    return showToast('参数含无效数值，请检查设置');
+  }
   for (const k of keys) {
-    await window.c2.serial.send(`set ${k} ${state.draftParams[k]}`);
+    if (k === 'props_out' && draft[k] === state.fcParams[k]) continue;
+    const response = await window.c2.serial.send(`set ${k} ${draft[k]}`);
+    if (!response.ok) return showToast('参数发送中断，请检查串口');
     await new Promise(r => setTimeout(r, 20));
   }
   if (alsoSave) {
     await window.c2.serial.send('save');
-    showToast('参数已下发并写入 CH592 DataFlash!');
+    // The save result is reported by radio.onReply after the FC acknowledges it.
   } else {
-    showToast('参数已下发生效（未写 Flash）');
+    showToast('已下发参数，请检查回读（未保存）');
   }
 }
 
@@ -275,8 +288,12 @@ function handleTelemetry(d) {
   vbChip.className = 'chip ' + (d.vb < 6600 && d.vb > 4500 ? 'err' : (d.vb < 7000 && d.vb > 4500 ? 'warn' : 'ok'));
   vbChip.innerHTML = `<span class="dot"></span>2S 电压　${vbV} V`;
 
-  $('chipLq').className = 'chip ' + ((d.lq || 0) >= 80 ? 'cyan' : 'warn');
-  $('chipLq').innerHTML = `<span class="dot"></span>链路　${d.lq || 0}%`;
+  const [arm, age] = Array.isArray(d.rx) ? d.rx : [];
+  const binding = arm === 3;
+  const noRx = binding || arm === 2 || !!(d.flt & 64);
+  const linkText = binding ? '对频中' : noRx ? '遥控失联' : age >= 100 ? '控制中断 · ' + age + ' ms' : age >= 30 ? '控制滞后 · ' + age + ' ms' : '链路　' + (d.lq || 0) + '%';
+  $('chipLq').className = 'chip ' + (binding ? 'warn' : noRx ? 'err' : age >= 30 ? 'warn' : d.lq >= 80 ? 'cyan' : 'warn');
+  $('chipLq').innerHTML = '<span class="dot"></span>' + linkText;
 
   const cpuPct = Math.round(((d.dt || 0) / 1250) * 100);
   $('chipLoop').className = 'chip ' + (cpuPct < 55 ? 'ok' : 'warn');
@@ -312,9 +329,13 @@ function handleTelemetry(d) {
 
   /* Fault Badges & 5-Gate Arming Checklist */
   const flt = d.flt || 0;
-  const noRx=!!(flt & 64);
-  $('rcMonitor').classList.toggle('stale',noRx);
-  $('rcNotice').textContent=noRx?'无遥控输入，显示最后一帧。校准时请查看「摇杆校准」。':'';
+  $('rcMonitor').classList.toggle('stale', noRx);
+  const validSwitch = !noRx && (arm === 0 || arm === 1) && Number.isFinite(age);
+  $('rcNotice').textContent = binding ? '飞控正在等待对频，通道数据已冻结' :
+    noRx ? '无有效遥控输入，通道显示最后一帧。校准时请查看「摇杆校准」。' :
+    validSwitch ? '遥控指令　' + (arm ? '解锁请求 · ARM=1' : '锁定 · ARM=0') +
+      '　｜　距上个有效控制包 ' + age + ' ms' : '';
+  $('rcNotice').classList.toggle('normal', validSwitch && !arm && age < 50);
   clearTimeout(staleTimer);
   staleTimer=setTimeout(()=>invalidateTelemetry('遥测中断，数据已冻结'),1200);
   if (flt !== state.lastFlt) {
@@ -339,8 +360,8 @@ function handleTelemetry(d) {
     el.className = 'gate-item ' + (pass ? 'pass' : 'fail');
   };
   setGate('gateImu',  !(flt & ((1 << 0) | (1 << 7))));
-  setGate('gateRx',   !(flt & (1 << 6)));
-  setGate('gateThr', !noRx && (d.rc?.[3] ?? 1000) < 50 && !(flt & (1 << 4)));
+  setGate('gateRx',   !noRx);
+  setGate('gateThr', !noRx && (d.rc?.[3] ?? 1000) <= 50 && !(flt & (1 << 4)));
   setGate('gateTilt', !(flt & (1 << 3)));
   setGate('gateVbat', !(flt & (1 << 2)));
 
@@ -373,6 +394,8 @@ window.c2.serial.onStatus((st) => {
   invalidateTelemetry(st.connected ? '等待遥测' : '未连接，数据已冻结');
   state.connected = st.connected;
   state.mode = st.mode;
+  radio.reset();
+  wireless.reset();
   const c = $('chipConn');
   if (st.connected) {
     c.className = 'chip ok';
@@ -389,7 +412,17 @@ window.c2.serial.onStatus((st) => {
 
 window.c2.serial.onLine((line) => {
   if (line === '# OK estop') showToast('飞控已确认急停，请保持 SW2 上锁并收油门');
-  if (line.startsWith('$C,')) {
+  if (line.startsWith('#')) radio.onReply(line);
+  if (line.startsWith('$W,') || line.startsWith('$H,') || line.startsWith('# air=')) {
+    wireless.accept(line);
+    if (state.activeTab === 'cli') cliAppend(line);
+  } else if (line.startsWith('$R,')) {
+    try {
+      radio.onPower(JSON.parse(line.slice(3)));
+      if (state.activeTab === 'cli') cliAppend(line);
+    }
+    catch { cliAppend('# 功率回报格式错误'); }
+  } else if (line.startsWith('$C,')) {
     try {
       const data=JSON.parse(line.slice(3));
       if (calibration.accept(data) && $('chkMotorSafety').checked) {
@@ -412,7 +445,9 @@ window.c2.serial.onLine((line) => {
     try {
       const p = JSON.parse(line.slice(3));
       state.fcParams = { ...state.fcParams, ...p };
-      state.draftParams = { ...state.fcParams };
+      state.draftParams = radio.onParams(p)
+        ? { ...state.draftParams, props_out: p.props_out }
+        : { ...state.fcParams };
       syncDraftToInputs();
       cliAppend('< [同步飞控参数成功]');
     } catch {}
@@ -481,7 +516,7 @@ function animLoop(nowMs) {
   } else if (state.activeTab === 'pid') {
     drawRateCurve($('cvRateCurve'), 40, state.draftParams.akp);
   } else if (state.activeTab === 'motor') {
-    drawBoardMap($('cvBoardMap'), state.latest.m, state.draftParams.props_out, state.latest.r, state.latest.p);
+    drawBoardMap($('cvBoardMap'), state.latest.m, state.fcParams.props_out, state.latest.r, state.latest.p);
   } else if (state.activeTab === 'rc') {
     if (!$('rcMonitor').hidden) drawGimbals($('cvGimbals'), state.latest.rc);
   }
@@ -542,6 +577,8 @@ function wireEvents() {
         resetMotorControls();
       }
       state.activeTab = tab;
+      if (tab === "wireless") wireless.refresh();
+      radio.render();
       document.querySelector('.workspace').scrollTop = 0;
       $(`tab-${tab}`).classList.add('active');
       if (tab === 'hud') setTimeout(() => quad3d.resize(), 40);
@@ -630,10 +667,10 @@ function wireEvents() {
   };
   $('btnExportCsv').onclick = async () => {
     if (!state.blackbox.length) { showToast('黑匣子为空，请先点顶部「⏺ 录制黑匣子」'); return; }
-    const header = 't_ms,state,faults,vbat_mv,lq,roll,pitch,yaw,gx,gy,gz,ax,ay,az,rc_r,rc_p,rc_y,rc_t,m1,m2,m3,m4,loop_us\n';
+    const header = 't_ms,state,faults,vbat_mv,lq,roll,pitch,yaw,gx,gy,gz,ax,ay,az,rc_r,rc_p,rc_y,rc_t,m1,m2,m3,m4,loop_us,rx_code,rx_age_ms\n';
     const rows = state.blackbox.map(d =>
       [d.t, d.st, d.flt, d.vb, d.lq, d.r, d.p, d.y, d.gx, d.gy, d.gz, d.ax, d.ay, d.az,
-       ...(d.rc || [0,0,0,0]), ...(d.m || [0,0,0,0]), d.dt].join(',')
+       ...(d.rc || [0,0,0,0]), ...(d.m || [0,0,0,0]), d.dt, ...(d.rx || ['', ''])].join(',')
     ).join('\n');
     const res = await window.c2.file.save(`c2_blackbox_${Date.now()}.csv`, [{ name: 'CSV', extensions: ['csv'] }], header + rows);
     if (res.ok) showToast('黑匣子已导出: ' + res.filePath);
@@ -649,14 +686,16 @@ function wireEvents() {
     const timer = setInterval(() => {
       if (state.mode === 'serial') { clearInterval(timer); return; }
       if (idx >= lines.length) { clearInterval(timer); showToast('黑匣子回放结束'); return; }
-      const c = lines[idx++].split(',').map(Number);
+      const fields = lines[idx++].split(',');
+      const c = fields.map(Number);
       handleTelemetry({
         t: c[0], st: c[1], flt: c[2], vb: c[3], lq: c[4],
         r: c[5], p: c[6], y: c[7], gx: c[8], gy: c[9], gz: c[10],
         ax: c[11], ay: c[12], az: c[13],
-        rc: [c[14], c[15], c[16], c[17]], m: [c[18], c[19], c[20], c[21]], dt: c[22]
+        rc: [c[14], c[15], c[16], c[17]], m: [c[18], c[19], c[20], c[21]], dt: c[22],
+        rx: fields[23] && fields[24] ? [c[23], c[24]] : undefined
       });
-    }, 40);
+    }, Math.max(5, Math.min(200, Number(lines[1]?.split(',')[0]) - Number(lines[0].split(',')[0]) || 20)));
   };
 
   /* PID Lab Actions */
@@ -689,9 +728,10 @@ function wireEvents() {
     const al = parseInt($('selAlign').value, 10);
     state.draftParams.align = al;
     await window.appCmd(`set align ${al}`);
-    showToast(`BMI270 align 已设为 ${al}`);
+    showToast(`IMU align 已设为 ${al}`);
   };
   $('chkMotorSafety').onchange = () => {
+    radio.render();
     const en = $('chkMotorSafety').checked;
     if (en && (!state.connected || calibration.active() || liveState!==2)) {
       resetMotorControls();
@@ -806,9 +846,12 @@ async function scanFirmwareArtifacts() {
   }
   if (openBtn) openBtn.textContent = canBuild ? '打开 build 目录' : '打开固件目录';
   if (manifestChip) {
-    if (res.manifest && res.manifest.gitCommit) {
+    if (res.packaged && res.manifest?.airMbps) {
       manifestChip.hidden = false;
-      manifestChip.innerHTML = `<span class="dot"></span>最新固件 · ${res.manifest.gitCommit}`;
+      manifestChip.textContent = '双端 ' + res.manifest.airMbps + ' Mbps · 默认 +9 dBm';
+    } else if (res.manifest && res.manifest.gitCommit) {
+      manifestChip.hidden = false;
+      manifestChip.textContent = '最新固件 · ' + res.manifest.gitCommit;
     } else if (res.packaged) {
       manifestChip.hidden = false;
       manifestChip.innerHTML = '<span class="dot"></span>随包内置最新固件';

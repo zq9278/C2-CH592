@@ -1,6 +1,9 @@
 #include "hmi/buzzer_melody.h"
 #include "hal_rc_periph.h"
 
+/* Keep ordinary trim and mode sounds muted. Power events are explicit feedback. */
+#define RC_POWER_SOUNDS_ONLY  1
+
 typedef struct {
     uint16_t freq_hz;
     uint16_t dur_ms;
@@ -34,6 +37,9 @@ void rc_buzzer_init(void) {
 }
 
 void rc_buzzer_play(rc_melody_id_t id) {
+#if RC_POWER_SOUNDS_ONLY
+    if (id != BUZZ_POWER_ON && id != BUZZ_POWER_OFF && id != BUZZ_POWER_DENIED) return;
+#endif
     switch (id) {
         case BUZZ_POWER_ON:       s_cur_seq = s_mel_pwr_on;   break;
         case BUZZ_POWER_OFF:      s_cur_seq = s_mel_pwr_off;  break;
@@ -47,6 +53,7 @@ void rc_buzzer_play(rc_melody_id_t id) {
         case BUZZ_TRIM_CENTER:    s_cur_seq = s_mel_trim_ctr; break;
         case BUZZ_TRIM_LIMIT:     s_cur_seq = s_mel_trim_lim; break;
         case BUZZ_BIND_OK:        s_cur_seq = s_mel_bind_ok;  break;
+        case BUZZ_POWER_DENIED:
         case BUZZ_WARN_INTERLOCK: s_cur_seq = s_mel_warn;     break;
         case BUZZ_LOW_BAT_RC:     s_cur_seq = s_mel_low_rc;   break;
         case BUZZ_LOW_BAT_FC:     s_cur_seq = s_mel_low_fc;   break;

@@ -24,6 +24,10 @@ static uint16_t u11_to_norm_thr(uint16_t u) {
 }
 
 void c2_rf_pack_rc(c2_rc_pkt_t *pkt, const c2_rc_cmd_t *cmd, uint16_t rc_vbat_mv) {
+    c2_rf_pack_rc_power(pkt, cmd, rc_vbat_mv, 0);
+}
+
+void c2_rf_pack_rc_power(c2_rc_pkt_t *pkt, const c2_rc_cmd_t *cmd, uint16_t rc_vbat_mv, uint8_t code) {
     memset(pkt, 0, sizeof(*pkt));
     pkt->hdr     = (uint8_t)((C2_PROTO_VERSION << 4) | C2_PKT_TYPE_RC);
     pkt->seq     = cmd->seq;
@@ -40,7 +44,7 @@ void c2_rf_pack_rc(c2_rc_pkt_t *pkt, const c2_rc_cmd_t *cmd, uint16_t rc_vbat_mv
     pkt->ch_packed[2] = (uint8_t)((c1 >> 5) | ((c2 & 0x03u) << 6));
     pkt->ch_packed[3] = (uint8_t)((c2 >> 2) & 0xFFu);
     pkt->ch_packed[4] = (uint8_t)((c2 >> 10) | ((c3 & 0x7Fu) << 1));
-    pkt->ch_packed[5] = (uint8_t)((c3 >> 7) & 0x0Fu);
+    pkt->ch_packed[5] = (uint8_t)(((c3 >> 7) & 0x0Fu) | (code << 4));
 
     uint8_t f = 0;
     if (cmd->arm)           f |= C2_RC_FLAG_ARM;
@@ -54,7 +58,12 @@ void c2_rf_pack_rc(c2_rc_pkt_t *pkt, const c2_rc_cmd_t *cmd, uint16_t rc_vbat_mv
     pkt->trim_roll_d10  = cmd->trim_roll_d10;
     pkt->trim_pitch_d10 = cmd->trim_pitch_d10;
     pkt->rc_vbat_20mv   = (uint8_t)C2_MIN((uint32_t)(rc_vbat_mv / 20u), 255u);
-    pkt->crc16          = c2_crc16_ccitt((const uint8_t *)pkt, sizeof(*pkt) - 2u);
+    pkt->ack_lq = C2_RF_NO_ACK;
+    c2_rf_seal_control(pkt);
+}
+
+void c2_rf_seal_control(c2_rc_pkt_t *pkt) {
+    pkt->crc16 = c2_crc16_ccitt((const uint8_t *)pkt, sizeof(*pkt) - 2u);
 }
 
 bool c2_rf_unpack_rc(const c2_rc_pkt_t *pkt, c2_rc_cmd_t *cmd) {
@@ -63,6 +72,8 @@ bool c2_rf_unpack_rc(const c2_rc_pkt_t *pkt, c2_rc_cmd_t *cmd) {
     uint16_t expected = c2_crc16_ccitt((const uint8_t *)pkt, sizeof(*pkt) - 2u);
     if (pkt->crc16 != expected) return false;
 
+    if (pkt->hop_idx >= 16 || !c2_rf_mask_valid(pkt->avoid) ||
+        (pkt->ack_lq > 100 && pkt->ack_lq != C2_RF_NO_ACK)) return false;
     const uint8_t *p = pkt->ch_packed;
     uint16_t c0 = (uint16_t)(p[0] | ((uint16_t)(p[1] & 0x07u) << 8));
     uint16_t c1 = (uint16_t)((p[1] >> 3) | ((uint16_t)(p[2] & 0x3Fu) << 5));
@@ -85,6 +96,19 @@ bool c2_rf_unpack_rc(const c2_rc_pkt_t *pkt, c2_rc_cmd_t *cmd) {
     cmd->seq            = pkt->seq;
     cmd->hop_idx        = pkt->hop_idx & (C2_FHSS_NUM_CHANNELS - 1u);
     return true;
+}
+
+/* A different type keeps a legacy flight/LED mode from ever being a command. */
+void c2_rf_pack_power_ack(c2_telem_pkt_t *pkt, uint8_t code) {
+    pkt->hdr = (C2_PROTO_VERSION << 4) | C2_PKT_TYPE_POWER_ACK;
+    pkt->active_mode = code;
+    pkt->crc16 = c2_crc16_ccitt((const uint8_t *)pkt, sizeof(*pkt) - 2u);
+}
+
+bool c2_rf_verify_power_ack(const c2_telem_pkt_t *pkt) {
+    return pkt->hdr == ((C2_PROTO_VERSION << 4) | C2_PKT_TYPE_POWER_ACK)
+        && pkt->fc_state == C2_FC_STATE_DISARMED
+        && pkt->crc16 == c2_crc16_ccitt((const uint8_t *)pkt, sizeof(*pkt) - 2u);
 }
 
 void c2_rf_pack_telem(c2_telem_pkt_t *pkt) {
@@ -153,4 +177,37 @@ bool c2_rf_verify_cal(const c2_cal_pkt_t *pkt) {
         && pkt->hop_idx < C2_FHSS_NUM_CHANNELS
         && pkt->phase <= C2_CAL_WRITE_ERROR
         && pkt->crc16 == c2_crc16_ccitt((const uint8_t *)pkt, sizeof(*pkt) - 2u);
+}
+
+/* Leave at least twelve usable frequencies. Both ends reconstruct each
+ * slot directly from (sequence, nominal hop, map), even after a missed ACK. */
+bool c2_rf_mask_valid(uint16_t mask) {
+    for (unsigned n=0; mask && n<4; ++n) mask &= mask-1u;
+    return mask == 0;
+}
+
+uint8_t c2_rf_primary(uint8_t hop, uint8_t seq, uint16_t mask) {
+    hop &= 15u;
+    /* Probe each excluded channel once every four sweeps, staggered. */
+    if (!(mask & (1u<<hop)) || (((seq>>4) + hop) & 3u) == 0) return hop;
+    uint8_t i = (hop + 1u + (seq>>4)) & 15u;
+    for (unsigned n=0; n<16; ++n, i=(i+5u)&15u)
+        if (!(mask & (1u<<i))) return i;
+    return hop;
+}
+
+/* Vary the backup on every 16-slot sweep. Fixed pairs can otherwise
+ * repeatedly collide with the same two interferers. Both ends use the
+ * original sequence, including across a lost telemetry response. */
+uint8_t c2_rf_backup(const uint8_t *table, uint8_t primary, uint16_t mask, uint8_t seq) {
+    uint8_t best = primary, distance = 0;
+    for (unsigned n=0; n<16; ++n) {
+        uint8_t i = (primary + 7u + 5u*(seq>>4) + 7u*n)&15u;
+        if (i == primary || (mask & (1u<<i))) continue;
+        int delta = (int)table[i] - table[primary];
+        unsigned d = delta < 0 ? -delta : delta;
+        if (d >= 12u) return i;
+        if (d > distance) { best = i; distance = d; }
+    }
+    return best;
 }

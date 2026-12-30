@@ -37,6 +37,7 @@
 
 /* WS2812B RGB LED (D5 onboard nose LED -> J10 external LED strip) */
 #define FC_PIN_LED_DATA      GPIO_Pin_10  /* PA10 -> TMR1 PWM + DMA */
+#define FC_WS2812_DEFAULT_LEDS (1u + 6u)  /* D5 followed by six LEDs on J10 */
 #define FC_WS2812_MAX_LEDS   8u           /* D5 (idx 0) + up to 7 external strip LEDs */
 
 /* IMU SPI0 Bus (U4: BMI270 primary / QMI8658C compatible) */

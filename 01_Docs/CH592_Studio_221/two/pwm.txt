@@ -1,0 +1,8 @@
+[0, 0, 0, 0] medians -66 100 -66 96 delta retry, recovered, crc, warn 33 17 5 0
+[120, 120, 0, 0] medians -65 100 -63 98 delta retry, recovered, crc, warn 22 13 4 0
+[0, 0, 120, 120] medians -68 100 -67 94 delta retry, recovered, crc, warn 37 26 6 0
+[120, 120, 120, 120] medians -65 100 -64 99 delta retry, recovered, crc, warn 32 23 3 0
+[120, 124, 128, 132] medians -64 100 -63 97 delta retry, recovered, crc, warn 35 24 4 0
+[120, 120, 120, 120] medians -67 100 -66 96 delta retry, recovered, crc, warn 37 26 9 0
+[0, 0, 0, 0] medians -63 100 -63 96 delta retry, recovered, crc, warn 40 20 4 0
+end {'t': 63213, 'st': 2, 'flt': 0, 'vb': 7546, 'lq': 98, 'rx': [0, 0], 'r': 0.5, 'p': 1.0, 'y': 0.0, 'gx': 0.0, 'gy': 0.0, 'gz': 0.0, 'ax': 0.02, 'ay': -0.01, 'az': -0.97, 'rc': [-14, 10, 0, 0], 'm': [0, 0, 0, 0], 'dt': 566}
